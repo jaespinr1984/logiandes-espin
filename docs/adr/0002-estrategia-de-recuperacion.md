@@ -1,8 +1,7 @@
 # ADR-0002: Implementar recuperación Multi-AZ y warm standby selectivo
 
-**Estado:** Aceptado  
-**Fecha:** 2026-11-28  
-**Responsable:** Jorge Andres Espin Reyes  
+
+**Autor:** Jorge Andres Espin Reyes  
 **Proyecto:** LogiAndes
 
 ## Contexto
