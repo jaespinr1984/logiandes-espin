@@ -1,0 +1,73 @@
+# Revisión Well-Architected · LogiAndes (línea base)
+
+Fecha: 2026-11-28 · Revisor: Jorge Espín
+Método: lista de verificación de la Guía de laboratorio 1 aplicada a los pilares de fiabilidad, seguridad, eficiencia del rendimiento, optimización de costos y excelencia operativa. Se evalúa la arquitectura propuesta (`docs/arquitectura.md`) frente a su estado actual (nada desplegado aún).
+
+## Criterio de clasificación
+| Riesgo | Cuándo se asigna |
+|---|---|
+| **Alto (HRI)** | Puede causar caída total, pérdida de datos o una brecha de seguridad, y hoy no tiene mitigación. |
+| **Medio (MRI)** | Degrada un SLO, el costo o la operación, o ya tiene una mitigación parcial. |
+
+## Preguntas revisadas y resultado por pilar
+
+### Fiabilidad
+| Pregunta de la lista | Estado | Hallazgo |
+|---|---|---|
+| ¿Hay redundancia en el cómputo? | No | R-01 |
+| ¿Los datos tienen réplica y respaldo fuera del sitio? | No | R-02 |
+| ¿Existe un plan de recuperación probado? | No | R-03 |
+| ¿Se aíslan las dependencias externas? | Parcial (diseño) | R-04 |
+
+### Seguridad
+| Pregunta | Estado | Hallazgo |
+|---|---|---|
+| ¿El acceso administrativo está restringido y auditado? | No | R-05 |
+| ¿Los secretos se gestionan fuera del código? | No | R-06 |
+| ¿Datos cifrados en tránsito y reposo? | No definido | R-07 |
+| ¿Hay protección en el borde (WAF, límite de tasa)? | No | R-08 |
+
+### Eficiencia del rendimiento
+| Pregunta | Estado | Hallazgo |
+|---|---|---|
+| ¿Los almacenes están separados según su patrón de acceso? | No (BD compartida) | R-09 |
+| ¿Se validó la capacidad con pruebas de carga? | No | R-10 |
+
+### Optimización de costos
+| Pregunta | Estado | Hallazgo |
+|---|---|---|
+| ¿Hay presupuesto y alertas? ¿Recursos etiquetados? | No | R-11 |
+| ¿Se apagan los recursos que no se usan? | No | R-12 |
+
+### Excelencia operativa
+| Pregunta | Estado | Hallazgo |
+|---|---|---|
+| ¿La infraestructura se gestiona como código? | No | R-13 |
+| ¿Hay monitoreo y alertas ligadas a SLO? | No | R-14 |
+| ¿Los cambios pasan por un pipeline con revisión? | No | R-15 |
+
+## Registro de riesgos
+
+| ID | Pilar | Hallazgo | Riesgo | Acción de mejora | Tarea en que se aborda* |
+|---|---|---|---|---|---|
+| R-01 | Fiabilidad | Cómputo en un solo nodo (punto único de falla) | Alto | 2 nodos en 2 zonas detrás de balanceador con health checks | Tarea 2 |
+| R-02 | Fiabilidad | Base de datos sin réplica ni respaldo fuera del sitio | Alto | RDS Multi-AZ + PITR + replicación de respaldos a us-east-2 | Tarea 3 |
+| R-03 | Fiabilidad | Sin plan de recuperación regional probado | Alto | Runbook con IaC + simulacro trimestral midiendo RTO/RPO | Tarea 3 y Proyecto final |
+| R-04 | Fiabilidad | Facturación dependiente en línea del SRI | Medio | Outbox + reintentos con backoff exponencial | Tarea 4 |
+| R-05 | Seguridad | Acceso administrativo sin control | Alto | Bastión único, solo llaves SSH, IP /32, sin root | Tarea 2 |
+| R-06 | Seguridad | Secretos en archivos de configuración | Alto | Secrets Manager + IAM mínimo privilegio; gitleaks en el repo | Tarea 2 (repo) y Tarea 4 |
+| R-07 | Seguridad | Cifrado en reposo/tránsito no definido | Medio | TLS en el ALB; KMS en RDS y S3 | Tarea 3 |
+| R-08 | Seguridad | Portal público sin WAF | Medio | AWS WAF con reglas gestionadas y límite de tasa | Proyecto final |
+| R-09 | Rendimiento | Rastreo y transacciones en la misma BD | Medio | Tabla particionada; separar si p95 de pedidos > 400 ms | Tarea 3 |
+| R-10 | Rendimiento | Sin pruebas de carga para picos 3× | Medio | Prueba k6 + Auto Scaling por CPU | Tarea 5 |
+| R-11 | Costos | Sin presupuesto, alertas ni etiquetas | Medio | AWS Budgets + etiquetas proyecto/entorno | Tarea 2 |
+| R-12 | Costos | Entornos de prueba encendidos 24/7 | Medio | tofu destroy al terminar; HAProxy en dev | Tarea 2 |
+| R-13 | Excelencia operativa | Infraestructura creada a mano | Alto | OpenTofu con módulos y estado remoto | Tarea 2 |
+| R-14 | Excelencia operativa | Sin monitoreo ni alertas sobre SLO | Alto | CloudWatch: métricas, logs y alarmas de burn rate | Tarea 4 |
+| R-15 | Excelencia operativa | Sin CI/CD | Medio | Pipeline con tofu plan en cada PR | Tarea 4 |
+
+\* Asignación tentativa (supuesto): T2 IaC y red, T3 datos y respaldo, T4 observabilidad y CI/CD, T5 escalabilidad.
+
+## Resumen
+- 15 hallazgos: **7 altos** y 8 medios.
+- Todos los altos tienen acción y tarea asignada. La Tarea 2 cierra R-01, R-05, R-13 y parte de R-06.
