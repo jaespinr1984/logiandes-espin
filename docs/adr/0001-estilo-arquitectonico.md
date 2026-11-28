@@ -1,109 +1,67 @@
-# ADR-0001: Adoptar un monolito modular orientado a dominios
+# Documento de arquitectura · Plataforma logística LogiAndes
 
-**Estado:** Aceptado  
-**Fecha:** 2026-11-28  
-**Responsable:** Jorge Andres Espin Reyes  
-**Proyecto:** LogiAndes
+**Entregable 1 del proyecto integrador · Tarea 1**
+Autor: Jorge Espín · Fecha: 2026-11-28 · Versión 1.0
+Repositorio: `https://github.com/<usuario>/logiandes-espin` *(reemplazar por el enlace real)*
 
-## Contexto
+---
 
-LogiAndes necesita una plataforma cloud para gestionar pedidos, rastreo de envíos, confirmación de entregas, facturación e integraciones con servicios externos de pagos, mapas, mensajería y contabilidad.
+## 1. Resumen del caso y alcance
 
-La primera versión de la plataforma debe cumplir los siguientes objetivos:
+**Problema.** LogiAndes es una empresa de logística que hoy necesita una plataforma en la nube para que sus clientes corporativos creen pedidos y consulten su estado, los operadores de despacho asignen rutas y los conductores reporten ubicación y entregas. La plataforma debe emitir comprobantes electrónicos ante el SRI, cobrar mediante una pasarela de pagos y calcular rutas con un proveedor de mapas.
 
-- Disponibilidad mensual igual o superior al 99,90 % para la API de pedidos.
-- RTO máximo de 30 minutos para los servicios transaccionales.
-- RPO máximo de 1 minuto para pedidos y facturas.
-- Capacidad inicial para soportar picos de 250 solicitudes por segundo.
-- Procesamiento de hasta 10 000 eventos de rastreo por minuto.
-- Entrega rápida con un equipo de desarrollo pequeño.
-- Control de los costos y de la complejidad operativa.
-- Posibilidad de evolucionar la arquitectura cuando aumenten la carga y el alcance del negocio.
+**Objetivos de la arquitectura.**
 
-La plataforma requiere consistencia transaccional para evitar pedidos duplicados, facturas repetidas o pérdida de información. Al mismo tiempo, debe desacoplar los procesos que no necesitan una respuesta inmediata, como notificaciones, integración con el ERP y generación de documentos.
+1. Registrar pedidos 24/7 sin perder información.
+2. Mostrar el rastreo de los envíos casi en tiempo real.
+3. Cumplir la facturación electrónica aunque el SRI tenga intermitencias.
+4. Proteger los datos de clientes y pagos.
+5. Ser simple de operar para un equipo pequeño y con costo controlado.
 
-## Características arquitectónicas relacionadas
+**Alcance.** Este documento cubre la arquitectura inicial (línea base): características, objetivos de servicio, vistas C4 de contexto y contenedores, revisión Well-Architected y las tres decisiones principales (ADR). No cubre el diseño interno de cada módulo ni la app móvil en detalle.
 
-La decisión considera principalmente las siguientes características:
+**Supuestos.**
 
-1. **Disponibilidad:** 99,90 % mensual para pedidos y portal.
-2. **Recuperabilidad:** RTO ≤ 30 minutos y RPO ≤ 1 minuto.
-3. **Seguridad:** cifrado, mínimo privilegio y trazabilidad.
-4. **Rendimiento:** latencia p95 inferior a 400 ms para consultas y 700 ms para escrituras.
-5. **Escalabilidad:** soporte de 250 solicitudes por segundo y 10 000 eventos de rastreo por minuto.
-6. **Modificabilidad:** cambios estándar implementados en menos de cinco días.
-7. **Observabilidad:** métricas, logs y trazas en todos los módulos críticos.
-8. **Eficiencia de costos:** evitar infraestructura y operación distribuida innecesarias durante la etapa inicial.
+| Id | Supuesto |
+|----|----------|
+| S1 | Empresa mediana en Ecuador: ~150 clientes corporativos, ~300 conductores, ~5 000 pedidos/día; picos de hasta **3×** en temporada (noviembre–diciembre). |
+| S2 | Equipo de desarrollo de 4 a 6 personas con poca experiencia operando microservicios. |
+| S3 | Se usará **AWS** como proveedor (créditos educativos disponibles). No hay región AWS en Ecuador; se usa `us-east-1` (Virginia). |
+| S4 | La app del conductor guarda las posiciones en el teléfono cuando no hay señal y las reenvía luego. |
+| S5 | Los comprobantes electrónicos deben conservarse **7 años** (normativa tributaria; validar con el área contable). |
+| S6 | El SRI no publica un SLA; se asume una disponibilidad efectiva de ~99 % con ventanas de mantenimiento. |
+| S7 | Presupuesto de nube de producción objetivo: **≤ USD 1 500/mes**. |
 
-## Alternativas consideradas
+---
 
-### 1. Monolito modular
+## 2. Requisitos y características arquitectónicas
 
-Consiste en una sola aplicación desplegable, dividida internamente en módulos orientados al dominio:
+**Requisitos funcionales principales**
 
-- Pedidos.
-- Rastreo.
-- Facturación.
-- Identidad y acceso.
-- Notificaciones.
-- Integraciones externas.
+| Id | Requisito | Actor |
+|----|-----------|-------|
+| RF1 | Crear pedidos y consultar su estado | Cliente corporativo |
+| RF2 | Asignar pedidos a rutas y conductores | Operador de despacho |
+| RF3 | Reportar ubicación y confirmar entregas (foto/firma) | Conductor |
+| RF4 | Calcular rutas y geocodificar direcciones | Sistema → proveedor de mapas |
+| RF5 | Emitir comprobantes electrónicos | Sistema → SRI |
+| RF6 | Cobrar los servicios | Sistema → pasarela de pagos |
 
-Cada módulo mantiene límites claros, interfaces internas y responsabilidad sobre sus propias reglas de negocio.
+**Características arquitectónicas priorizadas (Tabla 1)**
 
-**Ventajas:**
+| Prioridad | Característica | Origen (necesidad de negocio) | Explícita / implícita | Métrica | Objetivo |
+|---|---|---|---|---|---|
+| **1** | **Disponibilidad** | Los clientes registran pedidos 24/7; un pedido no registrado es una venta perdida | Implícita | Solicitudes exitosas (no-5xx) / solicitudes válidas | ≥ 99,9 % mensual (API de pedidos) |
+| **2** | **Seguridad** | Datos personales (LOPDP), datos de pago y certificado de firma electrónica del SRI | Explícita | Hallazgos críticos abiertos; % de datos cifrados | 0 hallazgos críticos > 7 días; 100 % cifrado en tránsito y en reposo |
+| **3** | **Recuperabilidad** | No se pueden perder pedidos ni comprobantes con validez tributaria | Implícita | RTO / RPO medidos en simulacro | BD transaccional: RTO ≤ 1 h, RPO ≤ 15 min ante desastre regional |
+| 4 | Rendimiento | El cliente consulta el estado y el despacho trabaja en tiempo real | Explícita | Latencia p95 de la API; antigüedad de la última posición | p95 < 400 ms; posición visible en < 10 s |
+| 5 | Elasticidad | Picos de temporada de hasta 3× [S1] | Implícita | Carga soportada sin romper el SLO de latencia | 3× la carga base (~90 req/s de rastreo + 15 req/s de pedidos) con p95 < 400 ms |
+| 6 | Interoperabilidad | Integración obligatoria con SRI, pasarela y mapas | Explícita | % comprobantes autorizados en ≤ 1 h | ≥ 99 % mensual |
+| 7 | Operabilidad / observabilidad | Equipo pequeño debe detectar y corregir fallas rápido [S2] | Implícita | Tiempo medio de detección (MTTD) | < 5 min para fallas que consumen presupuesto de error |
+| 8 | Costo | Empresa mediana con presupuesto acotado [S7] | Implícita | Costo mensual de nube (AWS Budgets) | ≤ USD 1 500/mes en producción |
 
-- Simplifica las transacciones ACID.
-- Reduce la complejidad de despliegue y operación.
-- Facilita las pruebas integrales y la depuración.
-- Disminuye el costo inicial de infraestructura.
-- Reduce la necesidad de administrar múltiples redes, contratos y pipelines.
-- Permite una entrega inicial más rápida.
+**Por qué estas tres son las prioritarias.** La disponibilidad del registro de pedidos es lo que genera ingresos; la seguridad es una obligación legal (LOPDP y firma electrónica) y una brecha tendría un impacto mayor que una caída; la recuperabilidad protege los dos activos que no se pueden reconstruir: pedidos y comprobantes. Las demás se atienden, pero ceden ante estas tres cuando hay conflicto (por ejemplo, se acepta más costo para tener base de datos Multi-AZ).
 
-**Desventajas:**
+**Carga estimada (para dimensionar).** 300 conductores × 1 posición cada 10 s = 30 req/s de rastreo; 5 000 pedidos/día ≈ 5 req/s de API en horas pico. En temporada (3×): ~90 y ~15 req/s. Es una carga moderada que no justifica una arquitectura distribuida compleja (ver ADR-0001).
 
-- Los módulos comparten el mismo ciclo de despliegue.
-- Un error grave del proceso puede afectar varios módulos.
-- El escalamiento se realiza inicialmente sobre toda la aplicación.
-- Requiere disciplina para evitar dependencias indebidas entre módulos.
-
-### 2. Arquitectura de microservicios
-
-Cada dominio se implementa y despliega como un servicio independiente.
-
-**Ventajas:**
-
-- Escalamiento independiente por servicio.
-- Mayor aislamiento de fallas.
-- Despliegues autónomos.
-- Posibilidad de utilizar diferentes tecnologías por dominio.
-
-**Desventajas:**
-
-- Incrementa la complejidad de red, seguridad y observabilidad.
-- Requiere manejar consistencia distribuida.
-- Aumenta la cantidad de pipelines y artefactos desplegables.
-- Introduce problemas de comunicación, descubrimiento y versionado de contratos.
-- Eleva el costo operativo para un equipo pequeño.
-- Dificulta las transacciones entre pedidos, entregas y facturación.
-
-### 3. Monolito tradicional en capas
-
-La aplicación se organiza únicamente en capas técnicas, como presentación, lógica de negocio y persistencia.
-
-**Ventajas:**
-
-- Implementación inicial sencilla.
-- Menor cantidad de componentes.
-- Curva de aprendizaje reducida.
-
-**Desventajas:**
-
-- Favorece el acoplamiento entre funcionalidades.
-- No establece límites claros entre dominios.
-- Dificulta la evolución y las pruebas independientes.
-- Puede convertirse rápidamente en un monolito difícil de modificar.
-- Complica una futura extracción de servicios.
-
-## Decisión
-
-Adoptaremos un **monolito modular orientado a dominios**, desplegado en Amazon ECS
+---
