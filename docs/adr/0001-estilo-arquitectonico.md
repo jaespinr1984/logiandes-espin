@@ -8,7 +8,7 @@ Repositorio: `https://github.com/<usuario>/logiandes-espin` *(reemplazar por el 
 
 ## 1. Resumen del caso y alcance
 
-**Problema.** LogiAndes es una empresa de logística que hoy necesita una plataforma en la nube para que sus clientes corporativos creen pedidos y consulten su estado, los operadores de despacho asignen rutas y los conductores reporten ubicación y entregas. La plataforma debe emitir comprobantes electrónicos ante el SRI, cobrar mediante una pasarela de pagos y calcular rutas con un proveedor de mapas.
+**Problema.** LogiAndes es una empresa de logística que hoy en día necesita una plataforma en la nube para que sus clientes corporativos creen pedidos y consulten su estado, los operadores de despacho asignen rutas y los conductores reporten ubicación y entregas. La plataforma debe emitir comprobantes electrónicos ante el SRI, cobrar mediante una pasarela de pagos y calcular rutas con un proveedor de mapas.
 
 **Objetivos de la arquitectura.**
 
