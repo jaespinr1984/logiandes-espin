@@ -1,2 +1,0 @@
-bucket = "REEMPLAZAR-logiandes-tfstate-unico"
-# Las credenciales se obtienen del perfil AWS o variables de entorno.
