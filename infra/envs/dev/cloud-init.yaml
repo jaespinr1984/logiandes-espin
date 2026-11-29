@@ -1,8 +1,0 @@
-# Archivo explicativo. Las plantillas ejecutables se encuentran en modules/compute/.
-# Controles aplicados:
-# PasswordAuthentication no
-# KbdInteractiveAuthentication no
-# PermitRootLogin no
-# PubkeyAuthentication yes
-# AllowUsers deploy
-# Servicio de prueba: Python HTTP en 0.0.0.0:8080, /healthz y /.
