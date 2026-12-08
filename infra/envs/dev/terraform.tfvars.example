@@ -1,0 +1,10 @@
+# Copiar a terraform.tfvars (está en .gitignore) y completar.
+region              = "us-east-1"
+zonas               = ["us-east-1a", "us-east-1b"]
+admin_cidr          = "203.0.113.25/32"        # tu IP pública con /32
+ssh_public_key_path = "~/.ssh/logiandes.pub"   # SOLO la llave pública
+tipo_instancia      = "t3.micro"
+email_alertas       = "tu-correo@ejemplo.com"
+presupuesto_mensual_usd = 10
+
+# state_passphrase NO va aquí: export TF_VAR_state_passphrase='frase-larga-de-16+caracteres'

@@ -1,0 +1,10 @@
+# Ejemplo de configuración parcial del backend remoto (S3).
+# Copiar como backend.hcl (excluido en .gitignore) y ajustar valores.
+# Uso: tofu init -backend-config=backend.hcl
+# No incluir credenciales: se toman de variables de entorno o de ~/.aws.
+
+bucket       = "logiandes-tfstate-<apellido>"
+key          = "dev/infra.tfstate"
+region       = "us-east-1"
+use_lockfile = true
+encrypt      = true
