@@ -1,0 +1,4 @@
+2026-12-08 03:04:19.791 UTC [32] LOG:  starting point-in-time recovery to 2026-12-08 03:04:06.720159+00
+2026-12-08 03:04:20.096 UTC [32] LOG:  recovery stopping before commit of transaction 9502, time 2026-12-08 03:04:10.467178+00
+2026-12-08 03:04:20.487 UTC [32] LOG:  selected new timeline ID: 4
+2026-12-08 03:04:20.544 UTC [32] LOG:  archive recovery complete

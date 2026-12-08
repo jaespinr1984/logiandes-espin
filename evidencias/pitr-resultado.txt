@@ -1,0 +1,5 @@
+Instante objetivo: 2026-12-08 03:04:06.720159+00
+Pedidos esperados: 1050
+Pedidos restaurados: 1050
+Tiempo total de restauracion (RTO PITR): 7 s
+Verificacion: OK, los datos coinciden

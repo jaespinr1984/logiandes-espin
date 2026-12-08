@@ -1,0 +1,14 @@
+{
+  "modo": "sincrono",
+  "synchronous_standby_names": "ANY 1 (\"pg-3\")",
+  "ultimo_ack": 4396,
+  "presentes_en_nuevo_primario": 4396,
+  "escrituras_confirmadas_perdidas": 0,
+  "ids_perdidos": [],
+  "rto_segundos": 29.8,
+  "latencia_p50_ms": 4.15,
+  "latencia_p95_ms": 4.86,
+  "intentos_fallidos_durante_caida": 105,
+  "reintentos_duplicados": 0,
+  "nuevo_primario": "10.0.21.12/32"
+}

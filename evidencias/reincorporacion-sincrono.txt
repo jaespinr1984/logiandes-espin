@@ -1,0 +1,22 @@
++ Cluster: logiandes-pg (7716760757691633713) -----+----+-------------+-----+------------+-----+
+| Member | Host       | Role           | State     | TL | Receive LSN | Lag | Replay LSN | Lag |
++--------+------------+----------------+-----------+----+-------------+-----+------------+-----+
+| pg-1   | 10.0.21.11 | Quorum Standby | streaming |  3 |   0/901F9A8 |   0 |  0/901F9A8 |   0 |
+| pg-2   | 10.0.21.12 | Leader         | running   |  3 |             |     |            |     |
+| pg-3   | 10.0.21.13 | Quorum Standby | streaming |  3 |   0/901F9A8 |   0 |  0/901F9A8 |   0 |
++--------+------------+----------------+-----------+----+-------------+-----+------------+-----+
+  wal_level setting: replica
+  wal_level setting: replica
+2026-12-08 03:01:06,159 INFO: running pg_rewind from pg-2
+2026-12-08 03:01:06,319 INFO: running pg_rewind from dbname=postgres user=postgres host=10.0.21.12 port=5432 target_session_attrs=read-write
+2026-12-08 03:01:08,352 INFO: pg_rewind exit code=0
+2026-12-08 03:01:08,352 INFO:  stderr=pg_rewind: servers diverged at WAL location 0/8044DC0 on timeline 2
+pg_rewind: rewinding from last common checkpoint at 0/50394A8 on timeline 2
+pg_rewind: Done!
+  wal_level setting: replica
+2026-12-08 03:01:08,399 INFO: starting as a secondary
+2026-12-08 03:01:10,072 INFO: no action. I am (pg-1), a secondary, and following a leader (pg-2)
+2026-12-08 03:01:12,403 INFO: no action. I am (pg-1), a secondary, and following a leader (pg-2)
+2026-12-08 03:01:22,456 INFO: no action. I am (pg-1), a secondary, and following a leader (pg-2)
+2026-12-08 03:01:32,455 INFO: no action. I am (pg-1), a secondary, and following a leader (pg-2)
+2026-12-08 03:01:42,957 INFO: no action. I am (pg-1), a secondary, and following a leader (pg-2)

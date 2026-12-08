@@ -1,0 +1,1 @@
+archivados=12 fallidos=18 ultimo=00000003000000000000000D.00000028.backup

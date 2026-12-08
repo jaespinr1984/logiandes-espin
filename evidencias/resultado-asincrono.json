@@ -1,0 +1,14 @@
+{
+  "modo": "asincrono",
+  "synchronous_standby_names": "",
+  "ultimo_ack": 4337,
+  "presentes_en_nuevo_primario": 4337,
+  "escrituras_confirmadas_perdidas": 0,
+  "ids_perdidos": [],
+  "rto_segundos": 32.3,
+  "latencia_p50_ms": 2.65,
+  "latencia_p95_ms": 3.63,
+  "intentos_fallidos_durante_caida": 117,
+  "reintentos_duplicados": 0,
+  "nuevo_primario": "10.0.21.11/32"
+}
