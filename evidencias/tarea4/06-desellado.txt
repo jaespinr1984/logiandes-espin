@@ -1,0 +1,29 @@
+
+===== 1. Reinicio de Vault (simula un reinicio del servidor) =====
+Initialized             true
+Sealed                  true
+Unseal Progress         0/3
+
+===== 2. Con Vault sellado, KES no puede crear ni leer claves en Vault =====
+Error: failed to create key "clave-prueba-sellado": failed to create key
+
+===== 3. Procedimiento de desellado (3 de 5 partes Shamir) =====
+Clave de desellado 1 de 3 aplicada
+Clave de desellado 2 de 3 aplicada
+Clave de desellado 3 de 3 aplicada
+Sealed                  false
+Total Shares            5
+Threshold               3
+Storage Type            raft
+
+===== 4. Servicio restablecido =====
+KES reconectado a Vault despues de 8 s aprox.
+Key
+clave-documentos-2
+clave-evidencias
+clave-minio
+clave-respaldos
+Key: clave-documentos-2
+   - Encryption ✔
+   - Decryption ✔
+Lectura de guia-0002: LOGIANDES-GUIA-0002-DATO-PERSONAL-RUC-1790012345001

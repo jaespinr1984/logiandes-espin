@@ -1,0 +1,132 @@
+
+===== 1. Recrear los nodos PostgreSQL con repo2 (MinIO distribuido) en pgbackrest.conf =====
+ Container etcd-1 Running 
+ Container etcd-3 Running 
+ Container etcd-2 Running 
+ Container pg-2 Recreated 
+ Container pg-1 Recreated 
+ Container pg-3 Recreated 
+ Container logiandes-datos-certs-1 Started 
+ Container pg-3 Started 
+ Container pg-2 Started 
+ Container pg-1 Started 
+Esperando a Patroni...
++ Cluster: logiandes-pg (7716760757691633713) -----+----+-------------+-----+------------+-----+
+| Member | Host       | Role           | State     | TL | Receive LSN | Lag | Replay LSN | Lag |
++--------+------------+----------------+-----------+----+-------------+-----+------------+-----+
+| pg-1   | 10.0.21.11 | Leader         | running   |  4 |             |     |            |     |
+| pg-2   | 10.0.21.12 | Quorum Standby | streaming |  4 |  0/120001D0 |   0 | 0/120001D0 |   0 |
+| pg-3   | 10.0.21.13 | Quorum Standby | streaming |  4 |  0/120001A8 |   0 | 0/120000D8 |   0 |
++--------+------------+----------------+-----------+----+-------------+-----+------------+-----+
+repo2-type=s3
+repo2-s3-endpoint=s3.datos.logiandes.local
+repo2-storage-port=9000
+repo2-s3-bucket=pg-backups
+repo2-s3-region=us-east-2
+repo2-s3-uri-style=path
+repo2-storage-verify-tls=y
+repo2-storage-ca-file=/certs-almacen/ca.crt
+repo2-path=/logiandes
+repo2-cipher-type=aes-256-cbc
+repo2-retention-full=2
+
+===== 2. Datos de control antes del respaldo =====
+Pedidos y ultimo id en el primario: 500 1566
+
+===== 3. Stanza en repo2 y respaldo completo =====
+2026-12-08 03:48:28.425 P00   INFO: stanza-create command begin 2.60.1: --exec-id=174-824c726c --log-level-console=info --log-level-file=detail --pg1-path=/var/lib/postgresql/data/pgdata --pg1-socket-path=/var/run/postgresql --repo1-cipher-pass=<redacted> --repo2-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo2-cipher-type=aes-256-cbc --repo1-path=/logiandes --repo2-path=/logiandes --repo1-s3-bucket=pgbackrest --repo2-s3-bucket=pg-backups --repo1-s3-endpoint=minio --repo2-s3-endpoint=s3.datos.logiandes.local --repo1-s3-key=<redacted> --repo2-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo2-s3-key-secret=<redacted> --repo1-s3-region=us-east-2 --repo2-s3-region=us-east-2 --repo1-s3-uri-style=path --repo2-s3-uri-style=path --repo1-storage-ca-file=/certs/ca.crt --repo2-storage-ca-file=/certs-almacen/ca.crt --repo1-storage-port=9000 --repo2-storage-port=9000 --repo1-storage-verify-tls --repo2-storage-verify-tls --repo1-type=s3 --repo2-type=s3 --stanza=logiandes
+2026-12-08 03:48:28.444 P00   INFO: stanza-create for stanza 'logiandes' on repo1
+2026-12-08 03:48:28.470 P00   INFO: stanza 'logiandes' already exists on repo1 and is valid
+2026-12-08 03:48:28.470 P00   INFO: stanza-create for stanza 'logiandes' on repo2
+2026-12-08 03:48:28.619 P00   INFO: stanza-create command end: completed successfully (200ms)
+2026-12-08 03:48:30.325 P00   INFO: check command begin 2.60.1: --exec-id=194-9d12f88f --log-level-console=info --log-level-file=detail --pg1-path=/var/lib/postgresql/data/pgdata --pg1-socket-path=/var/run/postgresql --repo1-cipher-pass=<redacted> --repo2-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo2-cipher-type=aes-256-cbc --repo1-path=/logiandes --repo2-path=/logiandes --repo1-s3-bucket=pgbackrest --repo2-s3-bucket=pg-backups --repo1-s3-endpoint=minio --repo2-s3-endpoint=s3.datos.logiandes.local --repo1-s3-key=<redacted> --repo2-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo2-s3-key-secret=<redacted> --repo1-s3-region=us-east-2 --repo2-s3-region=us-east-2 --repo1-s3-uri-style=path --repo2-s3-uri-style=path --repo1-storage-ca-file=/certs/ca.crt --repo2-storage-ca-file=/certs-almacen/ca.crt --repo1-storage-port=9000 --repo2-storage-port=9000 --repo1-storage-verify-tls --repo2-storage-verify-tls --repo1-type=s3 --repo2-type=s3 --stanza=logiandes
+2026-12-08 03:48:30.336 P00   INFO: check repo1 configuration (primary)
+2026-12-08 03:48:30.348 P00   INFO: check repo2 configuration (primary)
+2026-12-08 03:48:30.421 P00   INFO: check repo1 archive for WAL (primary)
+2026-12-08 03:48:30.730 P00   INFO: WAL segment 000000040000000000000012 successfully archived to '/logiandes/archive/logiandes/17-1/0000000400000000/000000040000000000000012-9aae7ab409b5d620a653b67f792157dd7e0556ef.zst' on repo1
+2026-12-08 03:48:30.731 P00   INFO: check repo2 archive for WAL (primary)
+2026-12-08 03:48:30.737 P00   INFO: WAL segment 000000040000000000000012 successfully archived to '/logiandes/archive/logiandes/17-1/0000000400000000/000000040000000000000012-9aae7ab409b5d620a653b67f792157dd7e0556ef.zst' on repo2
+2026-12-08 03:48:30.737 P00   INFO: check command end: completed successfully (416ms)
+2026-12-08 03:48:32.541 P00   INFO: backup command begin 2.60.1: --compress-type=zst --exec-id=227-b53325b6 --no-expire-auto --log-level-console=info --log-level-file=detail --pg1-path=/var/lib/postgresql/data/pgdata --pg1-socket-path=/var/run/postgresql --process-max=2 --repo=2 --repo1-cipher-pass=<redacted> --repo2-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo2-cipher-type=aes-256-cbc --repo1-path=/logiandes --repo2-path=/logiandes --repo1-retention-diff=7 --repo1-retention-full=2 --repo2-retention-full=2 --repo1-s3-bucket=pgbackrest --repo2-s3-bucket=pg-backups --repo1-s3-endpoint=minio --repo2-s3-endpoint=s3.datos.logiandes.local --repo1-s3-key=<redacted> --repo2-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo2-s3-key-secret=<redacted> --repo1-s3-region=us-east-2 --repo2-s3-region=us-east-2 --repo1-s3-uri-style=path --repo2-s3-uri-style=path --repo1-storage-ca-file=/certs/ca.crt --repo2-storage-ca-file=/certs-almacen/ca.crt --repo1-storage-port=9000 --repo2-storage-port=9000 --repo1-storage-verify-tls --repo2-storage-verify-tls --repo1-type=s3 --repo2-type=s3 --stanza=logiandes --start-fast --type=full
+2026-12-08 03:48:32.602 P00   INFO: execute backup start: backup begins after the requested immediate checkpoint completes
+2026-12-08 03:48:32.834 P00   INFO: backup start archive = 000000040000000000000014, lsn = 0/14000028
+2026-12-08 03:48:32.834 P00   INFO: check archive for prior segment 000000040000000000000013
+2026-12-08 03:48:56.569 P00   INFO: execute backup stop and wait for all WAL segments to archive
+2026-12-08 03:48:56.679 P00   INFO: backup stop archive = 000000040000000000000014, lsn = 0/14000158
+2026-12-08 03:48:56.715 P00   INFO: check archive for segment(s) 000000040000000000000014:000000040000000000000014
+2026-12-08 03:48:57.093 P00   INFO: new backup label = 20261208-034832F
+2026-12-08 03:48:57.409 P00   INFO: full backup size = 30.2MB, file total = 1281
+2026-12-08 03:48:57.409 P00   INFO: backup command end: completed successfully (24871ms)
+stanza: logiandes
+    status: ok
+    cipher: aes-256-cbc
+
+    db (current)
+        wal archive min/max (17): 000000040000000000000012/000000040000000000000014
+
+        full backup: 20261208-034832F
+            timestamp start/stop: 2026-12-08 03:48:32+00 / 2026-12-08 03:48:56+00
+            wal start/stop: 000000040000000000000014 / 000000040000000000000014
+            database size: 30.2MB, database backup size: 30.2MB
+            repo2: backup set size: 3.6MB, backup size: 3.6MB
+
+===== 4. Verificacion de integridad (pgbackrest verify) =====
+2026-12-08 03:49:01.096 P00   INFO: verify command begin 2.60.1: --exec-id=282-a693eeaa --log-level-console=detail --log-level-file=detail --process-max=2 --repo=2 --repo1-cipher-pass=<redacted> --repo2-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo2-cipher-type=aes-256-cbc --repo1-path=/logiandes --repo2-path=/logiandes --repo1-s3-bucket=pgbackrest --repo2-s3-bucket=pg-backups --repo1-s3-endpoint=minio --repo2-s3-endpoint=s3.datos.logiandes.local --repo1-s3-key=<redacted> --repo2-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo2-s3-key-secret=<redacted> --repo1-s3-region=us-east-2 --repo2-s3-region=us-east-2 --repo1-s3-uri-style=path --repo2-s3-uri-style=path --repo1-storage-ca-file=/certs/ca.crt --repo2-storage-ca-file=/certs-almacen/ca.crt --repo1-storage-port=9000 --repo2-storage-port=9000 --repo1-storage-verify-tls --repo2-storage-verify-tls --repo1-type=s3 --repo2-type=s3 --stanza=logiandes
+2026-12-08 03:49:01.167 P00 DETAIL: path '17-1/0000000300000000' does not contain any valid WAL to be processed
+2026-12-08 03:49:05.009 P00 DETAIL: archiveId: 17-1, wal start: 000000040000000000000012, wal stop: 000000040000000000000014
+2026-12-08 03:49:05.009 P00 DETAIL: statistics: {"http.client":{"total":1},"http.request":{"total":12},"http.session":{"total":1},"socket.client":{"total":1},"socket.session":{"total":1},"tls.client":{"total":1},"tls.session":{"total":1}}
+2026-12-08 03:49:05.009 P00   INFO: verify command end: completed successfully (3916ms)
+
+===== 5. Los archivos del repositorio estan cifrados dos veces =====
+Objeto: pg-backups/logiandes/backup/logiandes/20261208-034832F/backup.manifest
+Name      : backup.manifest
+Encryption: SSE-KMS (arn:aws:kms:clave-respaldos)
+Primeros bytes leidos por la cuenta de auditoria (cifrado de pgBackRest, 'Salted__'):    S   a   l   t   e   d   _   _ 021 242   V   L   6   1   Y 260
+write /dev/stdout: The pipe is being closed.
+
+===== 6. Restauracion de prueba desde repo2 en un contenedor aislado =====
+ Container logiandes-datos-restauracion-run-51dad36c0111 Creating 
+ Container logiandes-datos-restauracion-run-51dad36c0111 Created 
+[03:49:08] Restaurando el ultimo respaldo desde repo2 (MinIO distribuido, bucket pg-backups)
+2026-12-08 03:49:08.449 P00   INFO: restore command begin 2.60.1: --exec-id=13-87999689 --log-level-console=info --log-level-file=detail --pg1-path=/var/lib/postgresql/data/pgdata --process-max=2 --repo=2 --repo1-cipher-pass=<redacted> --repo2-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo2-cipher-type=aes-256-cbc --repo1-path=/logiandes --repo2-path=/logiandes --repo1-s3-bucket=pgbackrest --repo2-s3-bucket=pg-backups --repo1-s3-endpoint=minio --repo2-s3-endpoint=s3.datos.logiandes.local --repo1-s3-key=<redacted> --repo2-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo2-s3-key-secret=<redacted> --repo1-s3-region=us-east-2 --repo2-s3-region=us-east-2 --repo1-s3-uri-style=path --repo2-s3-uri-style=path --repo1-storage-ca-file=/certs/ca.crt --repo2-storage-ca-file=/certs-almacen/ca.crt --repo1-storage-port=9000 --repo2-storage-port=9000 --repo1-storage-verify-tls --repo2-storage-verify-tls --repo1-type=s3 --repo2-type=s3 --spool-path=/var/spool/pgbackrest --stanza=logiandes --target-action=promote --type=immediate
+2026-12-08 03:49:08.495 P00   INFO: repo2: restore backup set 20261208-034832F, recovery will start at 2026-12-08 03:48:32
+2026-12-08 03:49:14.306 P00   INFO: write updated /var/lib/postgresql/data/pgdata/postgresql.auto.conf
+2026-12-08 03:49:14.318 P00   INFO: restore global/pg_control (performed last to ensure aborted restores cannot be started)
+2026-12-08 03:49:14.321 P00   INFO: restore size = 30.2MB, file total = 1281
+2026-12-08 03:49:14.322 P00   INFO: restore command end: completed successfully (5879ms)
+waiting for server to start.... done
+server started
+[03:49:16] Base restaurada y promovida
+ pedidos_restaurados | ultimo_id 
+---------------------+-----------
+                 500 |      1566
+(1 row)
+
+Control en el primario: 500 1566
+Restaurado desde repo2: 500 1566
+Verificacion: OK, los datos coinciden
+
+===== 7. Retencion: la cuenta pgbackrest NO puede borrar; la expiracion usa la cuenta pgbackrest-expira =====
+Respaldos completos en repo2 antes de expirar: 2
+Intento de expirar (retencion 1) con la cuenta pgbackrest:
+2026-12-08 03:49:54.674 P00  ERROR: [039]: repo2: HTTP request failed with 403 (Forbidden):
+                                    <Error><Code>AccessDenied</Code><Message>Access Denied.</Message><Key>logiandes/backup/logiandes/20261208-034832F/backup.manifest</Key><BucketName>pg-backups</BucketName><Resource>/pg-backups/logiandes/backup/logiandes/20261208-034832F/backup.manifest</Resource><RequestId>18EF2AC34E644902</RequestId><HostId>8f14cdd4f90a76b9b56c76bf3d3f7ca8f007f3aed80083bf5760e948716b278d</HostId></Error>
+Respaldos completos despues del intento: 2 (no se borro nada)
+Expiracion con la cuenta pgbackrest-expira:
+2026-12-08 03:49:58.108 P00   INFO: repo2: expire full backup 20261208-034832F
+2026-12-08 03:49:58.560 P00   INFO: repo2: remove expired backup 20261208-034832F
+2026-12-08 03:50:06.234 P00   INFO: repo2: 17-1 remove archive, start = 0000000300000000, stop = 000000040000000000000015
+2026-12-08 03:50:06.249 P00   INFO: repo2: 17-1 remove history file 00000003.history
+2026-12-08 03:50:06.253 P00   INFO: expire command end: completed successfully (8203ms)
+stanza: logiandes
+    status: ok
+    cipher: aes-256-cbc
+
+    db (current)
+        wal archive min/max (17): 000000040000000000000016/000000040000000000000016
+
+        full backup: 20261208-034918F
+            timestamp start/stop: 2026-12-08 03:49:18+00 / 2026-12-08 03:49:50+00
+            wal start/stop: 000000040000000000000016 / 000000040000000000000016
+            database size: 30.2MB, database backup size: 30.2MB
+            repo2: backup set size: 3.6MB, backup size: 3.6MB

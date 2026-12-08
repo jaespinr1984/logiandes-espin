@@ -41,3 +41,7 @@ Adoptaremos **AWS en `us-east-1`**, distribuyendo los nodos en **dos zonas de di
 
 - El entorno `dev` usa **HAProxy en una instancia EC2 pequeña** en lugar de ALB para reducir costos (recomendación de la Guía 2). Esto deja el **balanceador como punto único de falla en dev**; en producción se mantiene ALB (gestionado y multi-zona).
 - Las subredes privadas de aplicación **no tienen salida a Internet** (no se crea NAT Gateway para ahorrar ~USD 32/mes); el servicio de prueba usa Python, que ya viene en la imagen Amazon Linux 2023.
+
+## Actualización (Tarea 4 · residencia de datos)
+
+- La residencia de documentos, evidencias y respaldos se decide en **ADR-0005**: datos en uso en esta región, copia de recuperación cifrada en Ecuador y claves bajo custodia de LogiAndes (Vault). Es coherente con este ADR: no cambia la región de despliegue.

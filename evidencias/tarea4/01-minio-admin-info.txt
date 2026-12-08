@@ -1,0 +1,34 @@
+●  minio1.datos.logiandes.local:9000
+   Uptime: 8 seconds
+   Version: 2026-08-04T00:00:00Z
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+●  minio2.datos.logiandes.local:9000
+   Uptime: 8 seconds
+   Version: 2026-08-04T00:00:00Z
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+●  minio3.datos.logiandes.local:9000
+   Uptime: 7 seconds
+   Version: 2026-08-04T00:00:00Z
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+●  minio4.datos.logiandes.local:9000
+   Uptime: 8 seconds
+   Version: 2026-08-04T00:00:00Z
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+┌──────┬───────────────────────┬─────────────────────┬──────────────┐
+│ Pool │ Drives Usage          │ Erasure stripe size │ Erasure sets │
+│ 1st  │ 0.8% (total: 1.9 TiB) │ 4                   │ 1            │
+└──────┴───────────────────────┴─────────────────────┴──────────────┘
+
+4 drives online, 0 drives offline, EC:2

@@ -1,0 +1,49 @@
+version: v1
+address: 0.0.0.0:7373
+
+admin:
+  identity: ${KES_ADMIN_IDENTITY}
+
+tls:
+  key: /certs/servidor/private.key
+  cert: /certs/servidor/public.crt
+
+policy:
+  minio:
+    allow:
+    - /v1/key/create/clave-*
+    - /v1/key/generate/clave-*
+    - /v1/key/decrypt/clave-*
+    - /v1/key/bulk/decrypt/clave-*
+    - /v1/key/list/*
+    - /v1/status
+    - /v1/metrics
+    - /v1/log/audit
+    - /v1/log/error
+    identities:
+    - ${MINIO_KES_IDENTITY}
+
+cache:
+  expiry:
+    any: 5m
+    unused: 30s
+
+log:
+  error: on
+  audit: on
+
+keystore:
+  vault:
+    endpoint: https://vault.datos.logiandes.local:8200
+    engine: kv
+    version: v1
+    prefix: logiandes
+    approle:
+      engine: approle
+      id: ${VAULT_ROLE_ID}
+      secret: ${VAULT_SECRET_ID}
+      retry: 15s
+    tls:
+      ca: /certs/ca.crt
+    status:
+      ping: 10s

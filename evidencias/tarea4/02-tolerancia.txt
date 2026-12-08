@@ -1,0 +1,71 @@
+
+===== TLS en todas las comunicaciones =====
+--- minio1.datos.logiandes.local:9000
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_128_GCM_SHA256
+Peer certificate: O=LogiAndes, CN=minio
+Verification: OK
+--- minio2.datos.logiandes.local:9000
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_128_GCM_SHA256
+Peer certificate: O=LogiAndes, CN=minio
+Verification: OK
+--- minio3.datos.logiandes.local:9000
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_128_GCM_SHA256
+Peer certificate: O=LogiAndes, CN=minio
+Verification: OK
+--- minio4.datos.logiandes.local:9000
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_128_GCM_SHA256
+Peer certificate: O=LogiAndes, CN=minio
+Verification: OK
+--- kes.datos.logiandes.local:7373
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_128_GCM_SHA256
+Peer certificate: O=LogiAndes, CN=kes
+Verification: OK
+40571943A6740000:error:0A00045C:SSL routines:ssl3_read_bytes:tlsv13 alert certificate required:../ssl/record/rec_layer_s3.c:918:SSL alert number 116
+(KES ademas exige certificado de cliente: mTLS. Sin certificado responde 'certificate required')
+--- vault.datos.logiandes.local:8200
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_128_GCM_SHA256
+Peer certificate: O=LogiAndes, CN=vault
+Verification: OK
+
+--- Intento SIN TLS (HTTP plano) contra minio1:9000
+HTTP/1.0 400 Bad Request
+
+Client sent an HTTP request to an HTTPS server.
+head: error reading 'standard input': Connection reset by peer
+
+
+===== Paridad configurada =====
+MINIO_STORAGE_CLASS_STANDARD=EC:2
+
+4 drives online, 0 drives offline, EC:2
+
+===== Estado inicial (4 de 4 unidades) =====
+Bucket created successfully `logiandes/tolerancia`.
+35 bytes -> `logiandes/tolerancia/base.txt`
+ESCRITURA (4-unidades): OK
+LECTURA de base.txt (4-unidades): OK
+
+===== Se detiene minio4 (queda 3 de 4) =====
+1 node offline, 3 drives online, 1 drive offline, EC:2
+ESCRITURA (3-unidades): OK
+LECTURA de base.txt (3-unidades): OK
+
+===== Se detiene tambien minio3 (queda 2 de 4) =====
+2 nodes offline, 2 drives online, 2 drives offline, EC:2
+ESCRITURA (2-unidades): FALLA
+LECTURA de base.txt (2-unidades): OK
+
+===== Se reinician minio3 y minio4 =====
+4 drives online, 0 drives offline, EC:2
+ESCRITURA (recuperado): OK
+LECTURA de base.txt (recuperado): OK
+[2026-12-08 03:41:02 UTC]    39B STANDARD 3-unidades.txt
+[2026-12-08 03:40:08 UTC]    39B STANDARD 4-unidades.txt
+[2026-12-08 03:40:08 UTC]    35B STANDARD base.txt
+[2026-12-08 03:42:02 UTC]    39B STANDARD recuperado.txt

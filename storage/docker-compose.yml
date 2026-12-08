@@ -1,0 +1,148 @@
+name: logiandes-almacen
+
+x-minio: &minio
+  image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+  restart: unless-stopped
+  command: server --certs-dir /certs/servidor --console-address :9001 https://minio{1...4}.datos.logiandes.local:9000/data
+  environment:
+    MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+    MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    MINIO_STORAGE_CLASS_STANDARD: EC:2
+    MINIO_KMS_KES_ENDPOINT: https://kes.datos.logiandes.local:7373
+    MINIO_KMS_KES_CERT_FILE: /certs/cliente-kes/public.crt
+    MINIO_KMS_KES_KEY_FILE: /certs/cliente-kes/private.key
+    MINIO_KMS_KES_CAPATH: /certs/ca.crt
+    MINIO_KMS_KES_KEY_NAME: clave-minio
+  depends_on:
+    kes:
+      condition: service_started
+
+services:
+  certs:
+    image: postgres:17
+    entrypoint: ["bash", "/scripts/generar-certs.sh"]
+    volumes:
+      - ca-privada:/ca
+      - certs-minio:/certs-minio
+      - certs-kes:/certs-kes
+      - certs-vault:/certs-vault
+      - certs-publicos:/certs-publicos
+      - ./certs:/scripts:ro
+    network_mode: none
+
+  vault:
+    image: hashicorp/vault:2.2.2
+    container_name: vault
+    restart: unless-stopped
+    command: ["server"]
+    environment:
+      SKIP_SETCAP: "true"
+      VAULT_ADDR: https://127.0.0.1:8200
+      VAULT_CACERT: /certs/ca.crt
+    volumes:
+      - vault-datos:/vault/file
+      - certs-vault:/certs:ro
+      - ./vault/vault.hcl:/vault/config/vault.hcl:ro
+      - ./vault/politica-kes.hcl:/vault/politicas/kes.hcl:ro
+    depends_on:
+      certs:
+        condition: service_completed_successfully
+    networks:
+      red-datos:
+        ipv4_address: 10.0.21.36
+        aliases: [vault.datos.logiandes.local]
+
+  kes:
+    image: pgsty/kes:RELEASE.2026-10-26T00-00-00Z
+    container_name: kes
+    restart: unless-stopped
+    command: ["server", "--config", "/config/config.yml"]
+    env_file:
+      - path: ./secretos/kes.env
+        required: false
+    volumes:
+      - certs-kes:/certs:ro
+      - ./kes/config.yml:/config/config.yml:ro
+    depends_on:
+      vault:
+        condition: service_started
+    networks:
+      red-datos:
+        ipv4_address: 10.0.21.35
+        aliases: [kes.datos.logiandes.local]
+
+  minio1:
+    <<: *minio
+    container_name: minio1
+    hostname: minio1
+    volumes:
+      - minio1-datos:/data
+      - certs-minio:/certs:ro
+    networks:
+      red-datos:
+        ipv4_address: 10.0.21.31
+        aliases: [minio1.datos.logiandes.local, s3.datos.logiandes.local]
+
+  minio2:
+    <<: *minio
+    container_name: minio2
+    hostname: minio2
+    volumes:
+      - minio2-datos:/data
+      - certs-minio:/certs:ro
+    networks:
+      red-datos:
+        ipv4_address: 10.0.21.32
+        aliases: [minio2.datos.logiandes.local, s3.datos.logiandes.local]
+
+  minio3:
+    <<: *minio
+    container_name: minio3
+    hostname: minio3
+    volumes:
+      - minio3-datos:/data
+      - certs-minio:/certs:ro
+    networks:
+      red-datos:
+        ipv4_address: 10.0.21.33
+        aliases: [minio3.datos.logiandes.local, s3.datos.logiandes.local]
+
+  minio4:
+    <<: *minio
+    container_name: minio4
+    hostname: minio4
+    volumes:
+      - minio4-datos:/data
+      - certs-minio:/certs:ro
+    networks:
+      red-datos:
+        ipv4_address: 10.0.21.34
+        aliases: [minio4.datos.logiandes.local, s3.datos.logiandes.local]
+
+  cliente-s3:
+    image: pgsty/mc:RELEASE.2026-12-07T07-00-00Z
+    container_name: cliente-s3
+    entrypoint: ["sleep", "infinity"]
+    volumes:
+      - certs-publicos:/root/.mc/certs/CAs:ro
+      - ./politicas:/politicas:ro
+    networks:
+      red-datos:
+        ipv4_address: 10.0.21.37
+
+networks:
+  red-datos:
+    name: logiandes-red-datos
+    external: true
+
+volumes:
+  ca-privada:
+  certs-minio:
+  certs-kes:
+  certs-vault:
+  certs-publicos:
+  vault-datos:
+  minio1-datos:
+  minio2-datos:
+  minio3-datos:
+  minio4-datos:

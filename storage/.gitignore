@@ -1,0 +1,5 @@
+.env
+secretos/*
+!secretos/.gitkeep
+ca-publica/*
+!ca-publica/.gitkeep

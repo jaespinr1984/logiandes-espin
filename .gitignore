@@ -19,3 +19,10 @@ id_ed25519*
 # Evidencias locales pesadas
 *.log
 !evidencias/*.log
+
+# Tarea 4 (almacenamiento)
+storage/secretos/*
+!storage/secretos/.gitkeep
+storage/ca-publica/*
+!storage/ca-publica/.gitkeep
+*.crt

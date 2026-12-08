@@ -1,0 +1,97 @@
+
+===== 1. Claves KMS por dominio (se guardan en Vault a traves de KES) =====
+┌────────────────────────┐
+│ KMS Keys               │
+├─────┬──────────────────┤
+│ S N │ NAME             │
+├─────┼──────────────────┤
+│   1 │ clave-documentos │
+│   2 │ clave-evidencias │
+│   3 │ clave-minio      │
+│   4 │ clave-respaldos  │
+└─────┴──────────────────┘
+
+===== 2. Cifrado por defecto SSE-KMS en cada bucket =====
+Auto encryption configuration has been set successfully for logiandes/documentos
+Auto encryption configuration has been set successfully for logiandes/evidencias
+Auto encryption configuration has been set successfully for logiandes/pg-backups
+Auto encryption 'sse-kms' is enabled with KeyID: clave-documentos
+Auto encryption 'sse-kms' is enabled with KeyID: clave-evidencias
+Auto encryption 'sse-kms' is enabled with KeyID: clave-respaldos
+
+===== 3. Objeto subido con la clave original =====
+2080 bytes -> `logiandes/documentos/2026/10/guia-0001.pdf`
+Name      : guia-0001.pdf
+Size      : 2.0 KiB 
+Encryption: SSE-KMS (arn:aws:kms:clave-documentos)
+Clave usada por guia-0001: arn:aws:kms:clave-documentos
+
+===== 4. El dato en disco esta cifrado (busqueda del texto en las 4 unidades) =====
+Objeto SIN cifrar (bucket tolerancia, base.txt), texto 'objeto': 1 coincidencias
+Objeto CIFRADO (documentos, guia-0001.pdf), texto 'LOGIANDES': 0 coincidencias
+
+===== 5. Rotacion: nueva clave clave-documentos-2 como clave por defecto =====
+Auto encryption configuration has been set successfully for logiandes/documentos
+Auto encryption 'sse-kms' is enabled with KeyID: clave-documentos-2
+2080 bytes -> `logiandes/documentos/2026/10/guia-0002.pdf`
+Clave usada por guia-0001 (objeto antiguo): arn:aws:kms:clave-documentos
+Clave usada por guia-0002 (objeto nuevo):   arn:aws:kms:clave-documentos-2
+Lectura de guia-0001 con la clave original: LOGIANDES-GUIA-0001-DATO-PERSONAL-RUC-1790012345001
+Lectura de guia-0002 con la clave nueva:    LOGIANDES-GUIA-0002-DATO-PERSONAL-RUC-1790012345001
+
+===== 6. Re-cifrado de los objetos antiguos con la clave nueva (copia sobre si mismos) =====
+  re-cifrado: 2026/10/guia-0001.pdf (antes: arn:aws:kms:clave-documentos)
+  re-cifrado: pruebas/borrar-auditoria.txt (antes: sin clave)
+  re-cifrado: pruebas/borrar-pgbackrest-expira.txt (antes: sin clave)
+  re-cifrado: pruebas/borrar-pgbackrest.txt (antes: sin clave)
+  re-cifrado: pruebas/borrar-svc-documentos.txt (antes: sin clave)
+  re-cifrado: pruebas/borrar-svc-evidencias.txt (antes: sin clave)
+  re-cifrado: pruebas/semilla.txt (antes: sin clave)
+  re-cifrado: pruebas/svc-documentos.txt (antes: sin clave)
+Versiones de guia-0001 (la version anterior v1 sigue cifrada con la clave original):
+[2026-12-08 03:45:43 UTC] 2.0KiB STANDARD 355ef426-ec90-4e4a-9153-424dcaa0ca4f v2 PUT guia-0001.pdf
+[2026-12-08 03:45:33 UTC] 2.0KiB STANDARD 63efe188-3fde-451b-957b-e6fd45cb8dcf v1 PUT guia-0001.pdf
+
+===== 7. Verificacion antes de retirar la clave anterior =====
+  2026/10/guia-0001.pdf -> arn:aws:kms:clave-documentos-2
+  2026/10/guia-0002.pdf -> arn:aws:kms:clave-documentos-2
+  pruebas/borrar-auditoria.txt -> arn:aws:kms:clave-documentos-2
+  pruebas/borrar-pgbackrest-expira.txt -> arn:aws:kms:clave-documentos-2
+  pruebas/borrar-pgbackrest.txt -> arn:aws:kms:clave-documentos-2
+  pruebas/borrar-svc-documentos.txt -> arn:aws:kms:clave-documentos-2
+  pruebas/borrar-svc-evidencias.txt -> arn:aws:kms:clave-documentos-2
+  pruebas/semilla.txt -> arn:aws:kms:clave-documentos-2
+  pruebas/svc-documentos.txt -> arn:aws:kms:clave-documentos-2
+Objetos actuales que aun usan otra clave: 0
+
+===== 8. Retiro de la clave anterior =====
+Se eliminan las versiones no actuales (son copias identicas cifradas con la clave vieja)
+Removed `logiandes/documentos/2026/10/guia-0001.pdf` (versionId=63efe188-3fde-451b-957b-e6fd45cb8dcf).
+Removed `logiandes/documentos/pruebas/borrar-auditoria.txt` (versionId=8755a602-b4b5-4fd7-a173-3de9614ec9f8).
+Removed `logiandes/documentos/pruebas/borrar-pgbackrest-expira.txt` (versionId=99eff5cc-c162-4239-9103-4269385b39d9).
+Removed `logiandes/documentos/pruebas/borrar-pgbackrest.txt` (versionId=78c6fbd3-6fbf-4ed0-9586-0cabae79a5eb).
+Removed `logiandes/documentos/pruebas/borrar-svc-documentos.txt` (versionId=0440d450-6ae5-41e6-a569-032c3dda3ee9).
+Removed `logiandes/documentos/pruebas/borrar-svc-evidencias.txt` (versionId=d7d92807-3958-43c0-b2de-9df168ef84c3).
+Removed `logiandes/documentos/pruebas/semilla.txt` (versionId=0a8a6cf9-cb23-40b2-8c50-c3af3820457f).
+Removed `logiandes/documentos/pruebas/svc-documentos.txt` (versionId=6432f8be-024c-44e2-90d9-78a8ab33b138).
+Claves en KES despues del retiro:
+Key
+clave-documentos-2
+clave-evidencias
+clave-minio
+clave-respaldos
+Lectura de guia-0001 tras retirar la clave: LOGIANDES-GUIA-0001-DATO-PERSONAL-RUC-1790012345001
+Lectura de guia-0002 tras retirar la clave: LOGIANDES-GUIA-0002-DATO-PERSONAL-RUC-1790012345001
+2080 bytes -> `logiandes/documentos/2026/10/guia-0003.pdf`
+Clave usada por guia-0003 (subido despues del retiro): arn:aws:kms:clave-documentos-2
+
+===== 9. Jerarquia: claves guardadas en Vault (solo nombres) =====
+Keys
+----
+clave-documentos-2
+clave-evidencias
+clave-minio
+clave-respaldos
+Metadatos de cifrado de guia-0002 (la DEK viaja sellada dentro del objeto):
+"X-Amz-Server-Side-Encryption":"aws:kms"
+"X-Amz-Server-Side-Encryption-Aws-Kms-Key-Id":"arn:aws:kms:clave-documentos-2"}

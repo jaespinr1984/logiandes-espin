@@ -1,0 +1,116 @@
+
+===== Buckets y versionado =====
+Bucket created successfully `logiandes/pg-backups`.
+Bucket created successfully `logiandes/documentos`.
+Bucket created successfully `logiandes/evidencias`.
+logiandes/documentos versioning is enabled
+logiandes/pg-backups versioning is enabled
+pg-backups: logiandes/pg-backups versioning is enabled
+documentos: logiandes/documentos versioning is enabled
+evidencias: logiandes/evidencias is un-versioned
+
+===== Cuotas (volumen estimado en el informe) =====
+Successfully set bucket quota of 2.0 TiB on `documentos`
+Successfully set bucket quota of 1.0 TiB on `evidencias`
+Successfully set bucket quota of 200 GiB on `pg-backups`
+Bucket `pg-backups` has hard quota of 200 GiB
+Bucket `documentos` has hard quota of 2.0 TiB
+Bucket `evidencias` has hard quota of 1.0 TiB
+
+===== Ciclo de vida: versiones antiguas de pg-backups se eliminan a los 30 dias =====
+Lifecycle configuration rule added with ID `dcbnpof4pglc259eudc0` to logiandes/pg-backups.
+┌───────────────────────────────────────────────────────────────────────────────────────┐
+│ Expiration for latest version (Expiration)                                            │
+├──────────────────────┬─────────┬────────┬──────┬────────────────┬─────────────────────┤
+│ ID                   │ STATUS  │ PREFIX │ TAGS │ DAYS TO EXPIRE │ EXPIRE DELETEMARKER │
+├──────────────────────┼─────────┼────────┼──────┼────────────────┼─────────────────────┤
+│ dcbnpof4pglc259eudc0 │ Enabled │ -      │ -    │              0 │ true                │
+└──────────────────────┴─────────┴────────┴──────┴────────────────┴─────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│ Expiration for older versions (NoncurrentVersionExpiration)                     │
+├──────────────────────┬─────────┬────────┬──────┬────────────────┬───────────────┤
+│ ID                   │ STATUS  │ PREFIX │ TAGS │ DAYS TO EXPIRE │ KEEP VERSIONS │
+├──────────────────────┼─────────┼────────┼──────┼────────────────┼───────────────┤
+│ dcbnpof4pglc259eudc0 │ Enabled │ -      │ -    │             30 │             0 │
+└──────────────────────┴─────────┴────────┴──────┴────────────────┴───────────────┘
+
+===== Politicas y cuentas por servicio =====
+Cuenta pgbackrest -> politica pgbackrest
+Cuenta pgbackrest-expira -> politica pgbackrest-expira
+Cuenta svc-documentos -> politica svc-documentos
+Cuenta svc-evidencias -> politica svc-evidencias
+Cuenta auditoria -> politica auditoria-lectura
+enabled    auditoria             auditoria-lectura   
+enabled    pgbackrest            pgbackrest          
+enabled    pgbackrest-expira     pgbackrest-expira   
+enabled    svc-documentos        svc-documentos      
+enabled    svc-evidencias        svc-evidencias      
+
+===== Matriz de pruebas de acceso (permitido y denegado) =====
+CUENTA             OPERACION BUCKET      RESULTADO  ESPERADO   VERIFICACION
+pgbackrest         escribir  pg-backups  PERMITIDO  PERMITIDO  OK
+pgbackrest         leer      pg-backups  PERMITIDO  PERMITIDO  OK
+pgbackrest         listar    pg-backups  PERMITIDO  PERMITIDO  OK
+pgbackrest         borrar    pg-backups  DENEGADO   DENEGADO   OK
+pgbackrest         escribir  documentos  DENEGADO   DENEGADO   OK
+pgbackrest         leer      documentos  DENEGADO   DENEGADO   OK
+pgbackrest         listar    documentos  DENEGADO   DENEGADO   OK
+pgbackrest         borrar    documentos  DENEGADO   DENEGADO   OK
+pgbackrest         escribir  evidencias  DENEGADO   DENEGADO   OK
+pgbackrest         leer      evidencias  DENEGADO   DENEGADO   OK
+pgbackrest         listar    evidencias  DENEGADO   DENEGADO   OK
+pgbackrest         borrar    evidencias  DENEGADO   DENEGADO   OK
+pgbackrest-expira  escribir  pg-backups  PERMITIDO  PERMITIDO  OK
+pgbackrest-expira  leer      pg-backups  PERMITIDO  PERMITIDO  OK
+pgbackrest-expira  listar    pg-backups  PERMITIDO  PERMITIDO  OK
+pgbackrest-expira  borrar    pg-backups  PERMITIDO  PERMITIDO  OK
+pgbackrest-expira  escribir  documentos  DENEGADO   DENEGADO   OK
+pgbackrest-expira  leer      documentos  DENEGADO   DENEGADO   OK
+pgbackrest-expira  listar    documentos  DENEGADO   DENEGADO   OK
+pgbackrest-expira  borrar    documentos  DENEGADO   DENEGADO   OK
+pgbackrest-expira  escribir  evidencias  DENEGADO   DENEGADO   OK
+pgbackrest-expira  leer      evidencias  DENEGADO   DENEGADO   OK
+pgbackrest-expira  listar    evidencias  DENEGADO   DENEGADO   OK
+pgbackrest-expira  borrar    evidencias  DENEGADO   DENEGADO   OK
+svc-documentos     escribir  pg-backups  DENEGADO   DENEGADO   OK
+svc-documentos     leer      pg-backups  DENEGADO   DENEGADO   OK
+svc-documentos     listar    pg-backups  DENEGADO   DENEGADO   OK
+svc-documentos     borrar    pg-backups  DENEGADO   DENEGADO   OK
+svc-documentos     escribir  documentos  PERMITIDO  PERMITIDO  OK
+svc-documentos     leer      documentos  PERMITIDO  PERMITIDO  OK
+svc-documentos     listar    documentos  PERMITIDO  PERMITIDO  OK
+svc-documentos     borrar    documentos  DENEGADO   DENEGADO   OK
+svc-documentos     escribir  evidencias  DENEGADO   DENEGADO   OK
+svc-documentos     leer      evidencias  DENEGADO   DENEGADO   OK
+svc-documentos     listar    evidencias  DENEGADO   DENEGADO   OK
+svc-documentos     borrar    evidencias  DENEGADO   DENEGADO   OK
+svc-evidencias     escribir  pg-backups  DENEGADO   DENEGADO   OK
+svc-evidencias     leer      pg-backups  DENEGADO   DENEGADO   OK
+svc-evidencias     listar    pg-backups  DENEGADO   DENEGADO   OK
+svc-evidencias     borrar    pg-backups  DENEGADO   DENEGADO   OK
+svc-evidencias     escribir  documentos  DENEGADO   DENEGADO   OK
+svc-evidencias     leer      documentos  DENEGADO   DENEGADO   OK
+svc-evidencias     listar    documentos  DENEGADO   DENEGADO   OK
+svc-evidencias     borrar    documentos  DENEGADO   DENEGADO   OK
+svc-evidencias     escribir  evidencias  PERMITIDO  PERMITIDO  OK
+svc-evidencias     leer      evidencias  PERMITIDO  PERMITIDO  OK
+svc-evidencias     listar    evidencias  PERMITIDO  PERMITIDO  OK
+svc-evidencias     borrar    evidencias  DENEGADO   DENEGADO   OK
+auditoria          escribir  pg-backups  DENEGADO   DENEGADO   OK
+auditoria          leer      pg-backups  PERMITIDO  PERMITIDO  OK
+auditoria          listar    pg-backups  PERMITIDO  PERMITIDO  OK
+auditoria          borrar    pg-backups  DENEGADO   DENEGADO   OK
+auditoria          escribir  documentos  DENEGADO   DENEGADO   OK
+auditoria          leer      documentos  PERMITIDO  PERMITIDO  OK
+auditoria          listar    documentos  PERMITIDO  PERMITIDO  OK
+auditoria          borrar    documentos  DENEGADO   DENEGADO   OK
+auditoria          escribir  evidencias  DENEGADO   DENEGADO   OK
+auditoria          leer      evidencias  PERMITIDO  PERMITIDO  OK
+auditoria          listar    evidencias  PERMITIDO  PERMITIDO  OK
+auditoria          borrar    evidencias  DENEGADO   DENEGADO   OK
+
+===== Detalle del error cuando pgbackrest intenta borrar =====
+mc: <ERROR> Failed to remove `pgbackrest/pg-backups/pruebas/semilla.txt`. Access Denied.
+
+===== Detalle del error cuando svc-documentos intenta leer evidencias =====
+mc: <ERROR> Unable to read from `svc-documentos/evidencias/pruebas/semilla.txt`. Insufficient permissions to access this path `https://s3.datos.logiandes.local:9000/evidencias/pruebas/semilla.txt`.

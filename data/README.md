@@ -72,3 +72,7 @@ Para borrar también los datos y empezar de cero:
 ```
 docker compose --profile pitr down -v
 ```
+
+## Cambio de la Tarea 4: segundo repositorio (repo2)
+
+`pgbackrest/pgbackrest.conf` tiene ahora un **repo2** en el clúster MinIO distribuido (`s3.datos.logiandes.local`, bucket `pg-backups`, cuenta `pgbackrest` sin permiso de borrado). El WAL se archiva en los dos repositorios durante la transición. Las credenciales de repo2 (`PGBACKREST_REPO2_*`) las agrega `../storage/05-respaldos.sh` a `data/.env`, y la CA del almacenamiento se monta desde `../storage/ca-publica`. Ver `../storage/README.md`.
