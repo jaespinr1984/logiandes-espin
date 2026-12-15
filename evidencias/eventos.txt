@@ -1,0 +1,4 @@
+23:29:05 INICIO destroy nodo-app-1
+23:30:05 FIN destroy
+23:33:06 INICIO apply (reincorporacion)
+23:33:39 FIN apply

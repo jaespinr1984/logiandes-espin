@@ -1,0 +1,31 @@
+== 1) Intento con contraseña (debe fallar: Permission denied (publickey))
+Warning: Permanently added '18.223.203.72' (ED25519) to the list of known hosts.
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deploy@18.223.203.72: Permission denied (publickey,gssapi-keyex,gssapi-with-mic).
+== 2) Intento como root con la llave (debe fallar)
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+root@18.223.203.72: Permission denied (publickey,gssapi-keyex,gssapi-with-mic).
+== 3) Acceso correcto con llave como deploy (debe funcionar)
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+ip-10-0-1-220.us-east-2.compute.internal
+permitrootlogin no
+passwordauthentication no
+allowusers deploy
+== 4) Nodo de app directo desde Internet (debe fallar por timeout: no tiene IP pública)
+ssh: connect to host 10.0.11.10 port 22: Connection timed out
+== 5) Nodo de app vía bastión con ProxyJump (debe funcionar)
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Warning: Permanently added '10.0.11.10' (ED25519) to the list of known hosts.
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+ip-10-0-11-10.us-east-2.compute.internal
+active

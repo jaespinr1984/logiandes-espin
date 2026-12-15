@@ -1,0 +1,23 @@
+[31m╷[0m[0m
+[31m│[0m [0m[1m[31mError: [0m[0m[1mError acquiring the state lock[0m
+[31m│[0m [0m
+[31m│[0m [0m[0mError message: operation error S3: PutObject, https response error
+[31m│[0m [0mStatusCode: 412, RequestID: 91G5D3P3TATPHTEF, HostID:
+[31m│[0m [0mBJXJ++fJSV8JnpJoobtAfnIQGxjayB4Jgr1r5tuDL9d3UjcIfraH1Fc06w4npCa0w3jeqdperrA=,
+[31m│[0m [0mapi error PreconditionFailed: At least one of the pre-conditions you
+[31m│[0m [0mspecified did not hold
+[31m│[0m [0mLock Info:
+[31m│[0m [0m  ID:        27a0700d-4c50-3ce3-30fe-ff1703bbf925
+[31m│[0m [0m  Path:      logiandes-tfstate-espin/dev/infra.tfstate
+[31m│[0m [0m  Operation: OperationTypePlan
+[31m│[0m [0m  Who:       DESKTOP-T33FMA7\ASUS VIVOBOOK@DESKTOP-T33FMA7
+[31m│[0m [0m  Version:   1.13.10
+[31m│[0m [0m  Created:   2026-11-29 04:27:09.3519164 +0000 UTC
+[31m│[0m [0m  Info:      
+[31m│[0m [0m
+[31m│[0m [0m
+[31m│[0m [0mOpenTofu acquires a state lock to protect the state from being written
+[31m│[0m [0mby multiple users at the same time. Please resolve the issue above and try
+[31m│[0m [0magain. For most commands, you can disable locking with the "-lock=false"
+[31m│[0m [0mflag, but this is not recommended.
+[31m╵[0m[0m

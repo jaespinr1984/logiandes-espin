@@ -1,13 +1,13 @@
 variable "region" {
   description = "Región de AWS (ADR-0003)."
   type        = string
-  default     = "us-east-1"
+  default     = "us-east-2"
 }
 
 variable "zonas" {
   description = "Zonas de disponibilidad para los nodos de aplicación."
   type        = list(string)
-  default     = ["us-east-1a", "us-east-1b"]
+  default     = ["us-east-2a", "us-east-2b"]
 }
 
 variable "admin_cidr" {

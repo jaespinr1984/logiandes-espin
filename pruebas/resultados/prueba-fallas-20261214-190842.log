@@ -1,0 +1,170 @@
+19:08:42 | Inicio de la carga: 50 pedidos/s durante 300 s
+ Container logiandes-espin-carga-run-a352796ad2e6 Creating 
+ Container logiandes-espin-carga-run-a352796ad2e6 Created 
+Enviando 15000 pedidos: 50/s durante 300 s a http://pedidos:8080/pedidos
+  t= 10s  enviados=500  ok=295  errores=0
+  t= 20s  enviados=1000  ok=526  errores=0
+  t= 30s  enviados=1500  ok=851  errores=0
+  t= 40s  enviados=2000  ok=1163  errores=0
+  t= 50s  enviados=2500  ok=1445  errores=0
+  t= 60s  enviados=3000  ok=1753  errores=0
+  t= 70s  enviados=3500  ok=2091  errores=0
+  t= 80s  enviados=4000  ok=2421  errores=0
+  t= 90s  enviados=4500  ok=2817  errores=0
+  t=100s  enviados=5000  ok=3131  errores=0
+  t=110s  enviados=5500  ok=3474  errores=0
+  t=120s  enviados=6000  ok=3769  errores=0
+  t=130s  enviados=6500  ok=4094  errores=0
+  t=140s  enviados=7000  ok=4445  errores=0
+  t=150s  enviados=7500  ok=4855  errores=0
+  t=160s  enviados=8000  ok=5075  errores=0
+  t=170s  enviados=8500  ok=5348  errores=0
+  t=180s  enviados=9000  ok=5619  errores=0
+  t=190s  enviados=9500  ok=5905  errores=0
+  t=200s  enviados=10000  ok=6215  errores=0
+  t=210s  enviados=10500  ok=6495  errores=0
+  t=220s  enviados=11000  ok=6723  errores=0
+  t=230s  enviados=11500  ok=6944  errores=0
+  t=240s  enviados=12000  ok=7210  errores=0
+  t=250s  enviados=12500  ok=7377  errores=0
+  t=260s  enviados=13000  ok=7560  errores=0
+  t=270s  enviados=13500  ok=7731  errores=0
+  t=280s  enviados=14000  ok=7912  errores=0
+  t=290s  enviados=14500  ok=8081  errores=0
+RESUMEN CARGA: {"solicitados": 15000, "aceptados_201": 15000, "errores": 0, "duracion_s": 579.3, "tasa_real": 25.9}
+rabbit@rabbitmq3, status: not under maintenance
+
+Alarms
+
+(none)
+
+Network Partitions
+
+(none)
+
+Listeners
+
+Node: rabbit@rabbitmq1, interface: [::], port: 15672, protocol: http, purpose: HTTP API
+Node: rabbit@rabbitmq1, interface: [::], port: 15692, protocol: http/prometheus, purpose: Prometheus exporter API over HTTP
+Node: rabbit@rabbitmq1, interface: [::], port: 25672, protocol: clustering, purpose: inter-node and CLI tool communication
+Node: rabbit@rabbitmq1, interface: [::], port: 5671, protocol: amqp/ssl, purpose: AMQP 0-9-1 and AMQP 1.0 over TLS
+Node: rabbit@rabbitmq3, interface: [::], port: 15672, protocol: http, purpose: HTTP API
+Node: rabbit@rabbitmq3, interface: [::], port: 15692, protocol: http/prometheus, purpose: Prometheus exporter API over HTTP
+Node: rabbit@rabbitmq3, interface: [::], port: 25672, protocol: clustering, purpose: inter-node and CLI tool communication
+Node: rabbit@rabbitmq3, interface: [::], port: 5671, protocol: amqp/ssl, purpose: AMQP 0-9-1 and AMQP 1.0 over TLS
+
+Feature flags
+
+Flag: classic_mirrored_queue_version, state: enabled
+Flag: classic_queue_type_delivery_support, state: enabled
+Flag: detailed_queues_endpoint, state: enabled
+Flag: direct_exchange_routing_v2, state: enabled
+Flag: drop_unroutable_metric, state: enabled
+Flag: empty_basic_get_metric, state: enabled
+Flag: feature_flags_v2, state: enabled
+Flag: implicit_default_bindings, state: enabled
+Flag: khepri_db, state: disabled
+Flag: listener_records_in_ets, state: enabled
+Flag: maintenance_mode_status, state: enabled
+Flag: message_containers, state: enabled
+Flag: message_containers_deaths_v2, state: enabled
+Flag: quorum_queue, state: enabled
+Flag: quorum_queue_non_voters, state: enabled
+Flag: rabbit_exchange_type_local_random, state: enabled
+Flag: rabbitmq_4.0.0, state: enabled
+Flag: rabbitmq_4.1.0, state: enabled
+Flag: restart_streams, state: enabled
+Flag: stream_filtering, state: enabled
+Flag: stream_queue, state: enabled
+Flag: stream_sac_coordinator_unblock_group, state: enabled
+Flag: stream_single_active_consumer, state: enabled
+Flag: stream_update_config_command, state: enabled
+Flag: tracking_records_in_ets, state: enabled
+Flag: user_limits, state: enabled
+Flag: virtual_host_metadata, state: enabled
+19:12:57 | Se REINCORPORA el nodo rabbitmq2
+19:13:08 | Esperando a que termine la carga...
+19:18:27 | Carga terminada. Esperando 3 minutos para que se vacíen colas, reintentos (hasta 2 min) y outbox...
+19:21:28 | Verificación final
+================ Colas en RabbitMQ (mensajes listos / sin ack) ================
+Timeout: 60.0 seconds ...
+Listing queues for vhost logiandes ...
+name	type	messages_ready	messages_unacknowledged
+q.rastreo.reintento.30s	quorum	0	0
+q.pedidos	quorum	0	1
+q.notificaciones.dlq	quorum	0	0
+q.notificaciones	quorum	0	0
+q.rastreo.dlq	quorum	0	0
+q.notificaciones.reintento.30s	quorum	0	0
+q.facturacion	quorum	0	3
+q.orquestador	quorum	13667	80
+q.facturacion.dlq	quorum	0	0
+q.rastreo.reintento.2m	quorum	0	0
+q.orquestador.reintento.5s	quorum	0	0
+q.rastreo	quorum	0	0
+q.facturacion.reintento.5s	quorum	3	0
+q.pedidos.reintento.5s	quorum	0	0
+q.pedidos.dlq	quorum	0	0
+q.pedidos.reintento.2m	quorum	0	0
+q.rastreo.reintento.5s	quorum	0	0
+q.notificaciones.reintento.5s	quorum	0	0
+q.facturacion.reintento.30s	quorum	2	0
+q.notificaciones.reintento.2m	quorum	0	0
+q.orquestador.reintento.30s	quorum	0	0
+q.pedidos.reintento.30s	quorum	0	0
+q.orquestador.dlq	quorum	0	0
+q.orquestador.reintento.2m	quorum	0	0
+q.facturacion.reintento.2m	quorum	0	0
+
+================ Mensajes en DLQ ================
+q.notificaciones.dlq	0
+q.rastreo.dlq	0
+q.facturacion.dlq	0
+q.pedidos.dlq	0
+q.orquestador.dlq	0
+
+================ Tabla 1: verificación en PostgreSQL ================
+                       metrica                       | esperado | medido | resultado 
+-----------------------------------------------------+----------+--------+-----------
+ Pedidos registrados (N)                             |    15000 |  15000 | OK
+ Eventos PedidoCreado publicados desde el outbox     |    15000 |  15000 | OK
+ Mensajes pendientes en los outbox                   |        0 |     10 | REVISAR
+ Facturación: ReservarCredito procesados (N - DLQ)   |    15000 |  12364 | REVISAR
+ Rastreo: AsignarVehiculo procesados (= facturas)    |    11707 |   7126 | REVISAR
+ Notificaciones enviadas (una por pedido)            |    15000 |   3994 | REVISAR
+ Facturas duplicadas                                 |        0 |      0 | OK
+ Asignaciones de vehículo duplicadas                 |        0 |      0 | OK
+ Notificaciones duplicadas                           |        0 |      0 | OK
+ SAGA en estado no final                             |        0 |  11117 | REVISAR
+ SAGA CONFIRMADO (= pedidos CONFIRMADO)              |     3421 |   1022 | REVISAR
+ SAGA CANCELADO (= pedidos CANCELADO)                |      573 |    236 | REVISAR
+ Compensación C2: facturas ANULADAS (= sin vehículo) |      410 |    410 | OK
+ Pedidos cancelados con factura aún EMITIDA          |        0 |      0 | OK
+ Pedidos con estado distinto al de su SAGA           |        0 |  11117 | REVISAR
+ Duplicados recibidos y descartados (idempotencia)   |          |      7 | info
+(16 rows)
+
+                        motivo                         | pedidos 
+-------------------------------------------------------+---------
+ Cupo de crédito insuficiente (valor 21985.57 > 20000) |       1
+ Cupo de crédito insuficiente (valor 24205.21 > 20000) |       1
+ No hay vehículo disponible para 11708.79 kg           |       1
+ Cupo de crédito insuficiente (valor 21688.57 > 20000) |       1
+ Cupo de crédito insuficiente (valor 24864.21 > 20000) |       1
+ Cupo de crédito insuficiente (valor 24940.98 > 20000) |       1
+ Cupo de crédito insuficiente (valor 28954.11 > 20000) |       1
+ Cupo de crédito insuficiente (valor 28378.53 > 20000) |       1
+ Cupo de crédito insuficiente (valor 22102.67 > 20000) |       1
+ Cupo de crédito insuficiente (valor 28215.54 > 20000) |       1
+(10 rows)
+
+    servicio    | count 
+----------------+-------
+ pedidos        |     2
+ orquestador    |     4
+ facturacion    |     1
+ rastreo        |     0
+ notificaciones |     0
+(5 rows)
+
+19:21:42 | Registro completo guardado en pruebas/resultados/prueba-fallas-20261214-190842.log
