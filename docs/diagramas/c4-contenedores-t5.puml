@@ -1,0 +1,34 @@
+@startuml c4-contenedores-t5
+' Diagrama C4 de contenedores de LogiAndes, actualizado en la Tarea 5
+' Renderizar: https://www.plantuml.com/plantuml  o la extensión PlantUML de VS Code
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title LogiAndes - Diagrama de contenedores (Tarea 5: integración asíncrona)
+
+Person(cliente, "Cliente / Operador", "Registra y consulta pedidos de transporte")
+
+System_Boundary(logiandes, "Plataforma LogiAndes") {
+  Container(pedidos, "Servicio de pedidos", "Python, Flask", "API REST. Productor con outbox. Pasos T1, T4 y C1")
+  Container(orq, "Orquestador SAGA", "Python", "Máquina de estados persistida del flujo de pedido")
+  Container(fact, "Facturación", "Python", "Consumidor idempotente. Reserva y libera cupo (T2/C2)")
+  Container(rast, "Rastreo", "Python", "Consumidor idempotente. Asigna y libera vehículos (T3/C3)")
+  Container(notif, "Notificaciones", "Python", "Consumidor idempotente. Avisa al cliente")
+  ContainerQueue(rmq, "Clúster RabbitMQ", "RabbitMQ 4.x, 3 nodos, colas de quórum, TLS", "Exchanges de eventos y comandos, reintentos, DLX/DLQ")
+  ContainerDb(pg, "PostgreSQL", "PostgreSQL 16 (base de la Tarea 3)", "Un esquema por servicio: datos, outbox y mensajes_procesados")
+  Container(prom, "Prometheus", "Prometheus 3", "Métricas de colas y alerta MensajesEnDLQ")
+}
+
+Rel(cliente, pedidos, "Crea pedidos", "HTTPS/JSON")
+Rel(pedidos, pg, "Pedido + outbox en 1 transacción", "SQL")
+Rel(orq, pg, "Estado de la SAGA + outbox", "SQL")
+Rel(fact, pg, "Facturas + mensajes_procesados", "SQL")
+Rel(rast, pg, "Asignaciones + mensajes_procesados", "SQL")
+Rel(notif, pg, "Notificaciones + mensajes_procesados", "SQL")
+
+Rel(pedidos, rmq, "Publica eventos con confirmación / consume comandos", "AMQPS 5671")
+Rel(orq, rmq, "Consume eventos / publica comandos", "AMQPS 5671")
+Rel(fact, rmq, "Consume comandos / publica eventos", "AMQPS 5671")
+Rel(rast, rmq, "Consume comandos / publica eventos", "AMQPS 5671")
+Rel(notif, rmq, "Consume PedidoConfirmado / PedidoCancelado", "AMQPS 5671")
+Rel(prom, rmq, "Lee métricas", "HTTP 15692")
+@enduml

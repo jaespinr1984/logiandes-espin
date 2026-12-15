@@ -1,0 +1,632 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://logiandes.ec/eventos/v1",
+  "description": "Esquemas v1 de eventos y comandos del flujo de pedido de LogiAndes",
+  "$defs": {
+    "sobre": {
+      "type": "object",
+      "required": [
+        "message_id",
+        "tipo",
+        "version",
+        "correlation_id",
+        "productor",
+        "ocurrido_en",
+        "datos"
+      ],
+      "properties": {
+        "message_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "tipo": {
+          "type": "string"
+        },
+        "version": {
+          "const": 1
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "productor": {
+          "type": "string"
+        },
+        "ocurrido_en": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "datos": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  "mensajes": {
+    "PedidoCreado": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sobre"
+        },
+        {
+          "properties": {
+            "tipo": {
+              "const": "PedidoCreado"
+            },
+            "datos": {
+              "type": "object",
+              "required": [
+                "pedido_id",
+                "cliente",
+                "origen",
+                "destino",
+                "peso_kg",
+                "valor"
+              ],
+              "properties": {
+                "pedido_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "cliente": {
+                  "type": "string"
+                },
+                "origen": {
+                  "type": "string"
+                },
+                "destino": {
+                  "type": "string"
+                },
+                "peso_kg": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "valor": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CreditoReservado": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sobre"
+        },
+        {
+          "properties": {
+            "tipo": {
+              "const": "CreditoReservado"
+            },
+            "datos": {
+              "type": "object",
+              "required": [
+                "pedido_id",
+                "factura_id"
+              ],
+              "properties": {
+                "pedido_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "factura_id": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CreditoRechazado": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sobre"
+        },
+        {
+          "properties": {
+            "tipo": {
+              "const": "CreditoRechazado"
+            },
+            "datos": {
+              "type": "object",
+              "required": [
+                "pedido_id",
+                "motivo"
+              ],
+              "properties": {
+                "pedido_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CreditoLiberado": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sobre"
+        },
+        {
+          "properties": {
+            "tipo": {
+              "const": "CreditoLiberado"
+            },
+            "datos": {
+              "type": "object",
+              "required": [
+                "pedido_id"
+              ],
+              "properties": {
+                "pedido_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "VehiculoAsignado": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sobre"
+        },
+        {
+          "properties": {
+            "tipo": {
+              "const": "VehiculoAsignado"
+            },
+            "datos": {
+              "type": "object",
+              "required": [
+                "pedido_id",
+                "vehiculo"
+              ],
+              "properties": {
+                "pedido_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "vehiculo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "VehiculoNoDisponible": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sobre"
+        },
+        {
+          "properties": {
+            "tipo": {
+              "const": "VehiculoNoDisponible"
+            },
+            "datos": {
+              "type": "object",
+              "required": [
+                "pedido_id",
+                "motivo"
+              ],
+              "properties": {
+                "pedido_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "VehiculoLiberado": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sobre"
+        },
+        {
+          "properties": {
+            "tipo": {
+              "const": "VehiculoLiberado"
+            },
+            "datos": {
+              "type": "object",
+              "required": [
+                "pedido_id"
+              ],
+              "properties": {
+                "pedido_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "PedidoConfirmado": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sobre"
+        },
+        {
+          "properties": {
+            "tipo": {
+              "const": "PedidoConfirmado"
+            },
+            "datos": {
+              "type": "object",
+              "required": [
+                "pedido_id"
+              ],
+              "properties": {
+                "pedido_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "cliente": {
+                  "type": "string"
+                },
+                "vehiculo": {
+                  "type": "string"
+                },
+                "factura_id": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "PedidoCancelado": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sobre"
+        },
+        {
+          "properties": {
+            "tipo": {
+              "const": "PedidoCancelado"
+            },
+            "datos": {
+              "type": "object",
+              "required": [
+                "pedido_id",
+                "motivo"
+              ],
+              "properties": {
+                "pedido_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "cliente": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ReservarCredito": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sobre"
+        },
+        {
+          "properties": {
+            "tipo": {
+              "const": "ReservarCredito"
+            },
+            "datos": {
+              "type": "object",
+              "required": [
+                "pedido_id",
+                "valor"
+              ],
+              "properties": {
+                "pedido_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "cliente": {
+                  "type": "string"
+                },
+                "valor": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "peso_kg": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "vehiculo": {
+                  "type": "string"
+                },
+                "factura_id": {
+                  "type": "integer"
+                },
+                "motivo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AsignarVehiculo": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sobre"
+        },
+        {
+          "properties": {
+            "tipo": {
+              "const": "AsignarVehiculo"
+            },
+            "datos": {
+              "type": "object",
+              "required": [
+                "pedido_id",
+                "peso_kg"
+              ],
+              "properties": {
+                "pedido_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "cliente": {
+                  "type": "string"
+                },
+                "valor": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "peso_kg": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "vehiculo": {
+                  "type": "string"
+                },
+                "factura_id": {
+                  "type": "integer"
+                },
+                "motivo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ConfirmarPedido": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sobre"
+        },
+        {
+          "properties": {
+            "tipo": {
+              "const": "ConfirmarPedido"
+            },
+            "datos": {
+              "type": "object",
+              "required": [
+                "pedido_id"
+              ],
+              "properties": {
+                "pedido_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "cliente": {
+                  "type": "string"
+                },
+                "valor": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "peso_kg": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "vehiculo": {
+                  "type": "string"
+                },
+                "factura_id": {
+                  "type": "integer"
+                },
+                "motivo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "LiberarCredito": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sobre"
+        },
+        {
+          "properties": {
+            "tipo": {
+              "const": "LiberarCredito"
+            },
+            "datos": {
+              "type": "object",
+              "required": [
+                "pedido_id"
+              ],
+              "properties": {
+                "pedido_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "cliente": {
+                  "type": "string"
+                },
+                "valor": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "peso_kg": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "vehiculo": {
+                  "type": "string"
+                },
+                "factura_id": {
+                  "type": "integer"
+                },
+                "motivo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "LiberarVehiculo": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sobre"
+        },
+        {
+          "properties": {
+            "tipo": {
+              "const": "LiberarVehiculo"
+            },
+            "datos": {
+              "type": "object",
+              "required": [
+                "pedido_id"
+              ],
+              "properties": {
+                "pedido_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "cliente": {
+                  "type": "string"
+                },
+                "valor": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "peso_kg": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "vehiculo": {
+                  "type": "string"
+                },
+                "factura_id": {
+                  "type": "integer"
+                },
+                "motivo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CancelarPedido": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sobre"
+        },
+        {
+          "properties": {
+            "tipo": {
+              "const": "CancelarPedido"
+            },
+            "datos": {
+              "type": "object",
+              "required": [
+                "pedido_id",
+                "motivo"
+              ],
+              "properties": {
+                "pedido_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "cliente": {
+                  "type": "string"
+                },
+                "valor": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "peso_kg": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "vehiculo": {
+                  "type": "string"
+                },
+                "factura_id": {
+                  "type": "integer"
+                },
+                "motivo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

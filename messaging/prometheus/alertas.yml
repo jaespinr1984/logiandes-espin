@@ -1,0 +1,21 @@
+groups:
+  - name: logiandes-mensajeria
+    rules:
+      # Alerta visible en http://localhost:9090/alerts cuando hay mensajes en alguna DLQ
+      - alert: MensajesEnDLQ
+        expr: max by (queue) (rabbitmq_detailed_queue_messages_ready{queue=~".*dlq"}) > 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Hay {{ $value }} mensajes en la DLQ {{ $labels.queue }}"
+          description: "Revisar en la consola de RabbitMQ el header x-death / x-ultimo-error."
+
+      # Alerta cuando una cola de negocio acumula demasiados mensajes (consumidor caído o lento)
+      - alert: ColaAcumulada
+        expr: max by (queue) (rabbitmq_detailed_queue_messages_ready{queue=~"q\\.[a-z]+"}) > 1000
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "La cola {{ $labels.queue }} tiene {{ $value }} mensajes pendientes"

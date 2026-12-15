@@ -26,6 +26,14 @@ workspace "LogiAndes" "Arquitectura inicial de la plataforma logística LogiAnde
             secretos  = container "Secretos" "Certificado de firma SRI, llaves de pasarela, credenciales." "AWS Secrets Manager"
             obs       = container "Observabilidad" "Métricas, logs y alarmas sobre SLO." "Amazon CloudWatch"
             bastion   = container "Bastión" "Único acceso administrativo." "EC2 t3.micro (SSH 22 solo IP admin)" "SPOF"
+            # --- Tarea 5: integración asíncrona (RabbitMQ + outbox + SAGA) ---
+            svc_pedidos = container "Servicio de pedidos" "API de pedidos; productor con outbox transaccional (T1, T4, C1)." "Python / Flask" "T5"
+            orquestador = container "Orquestador SAGA" "Máquina de estados persistida del flujo de pedido; envía comandos y compensaciones." "Python" "T5"
+            facturacion = container "Facturación" "Consumidor idempotente: reserva y libera cupo de crédito (T2/C2)." "Python" "T5"
+            rastreo     = container "Rastreo" "Consumidor idempotente: asigna y libera vehículos (T3/C3)." "Python" "T5"
+            notif       = container "Notificaciones" "Consumidor idempotente: avisa al cliente el resultado." "Python" "T5"
+            broker      = container "Clúster RabbitMQ" "3 nodos, colas de quórum, TLS, reintentos con TTL y DLQ por dominio." "RabbitMQ 4.1" "Cola,T5,Redundante"
+            prom        = container "Prometheus" "Métricas por cola y alertas MensajesEnDLQ y ColaAcumulada." "Prometheus 3" "T5"
         }
 
         # Contexto
@@ -54,6 +62,19 @@ workspace "LogiAndes" "Arquitectura inicial de la plataforma logística LogiAnde
         worker    -> sri "Envía comprobantes con reintentos" "HTTPS/SOAP"
         worker    -> docs "Guarda XML autorizado" "HTTPS"
         bastion   -> api "Administración (ProxyJump)" "SSH 22"
+        # Tarea 5: integración asíncrona
+        portal      -> svc_pedidos "Crea pedidos" "HTTPS/JSON"
+        svc_pedidos -> bd_tx "Pedido + outbox en una transacción" "SQL 5432"
+        orquestador -> bd_tx "Estado de la SAGA + outbox" "SQL 5432"
+        facturacion -> bd_tx "Facturas + mensajes_procesados" "SQL 5432"
+        rastreo     -> bd_tx "Asignaciones + mensajes_procesados" "SQL 5432"
+        notif       -> bd_tx "Notificaciones + mensajes_procesados" "SQL 5432"
+        svc_pedidos -> broker "Publica eventos con confirmación; consume comandos" "AMQPS 5671"
+        orquestador -> broker "Consume eventos; publica comandos" "AMQPS 5671"
+        facturacion -> broker "Consume comandos; publica eventos" "AMQPS 5671"
+        rastreo     -> broker "Consume comandos; publica eventos" "AMQPS 5671"
+        notif       -> broker "Consume PedidoConfirmado/PedidoCancelado" "AMQPS 5671"
+        prom        -> broker "Lee métricas de colas" "HTTP 15692"
     }
 
     views {
@@ -65,6 +86,10 @@ workspace "LogiAndes" "Arquitectura inicial de la plataforma logística LogiAnde
             include *
             autoLayout tb
         }
+        container logiandes "ContenedoresT5" "C4 nivel 2 - Integración asíncrona (Tarea 5)" {
+            include cliente operador portal svc_pedidos orquestador facturacion rastreo notif broker prom bd_tx
+            autoLayout lr
+        }
         styles {
             element "Person"         { shape Person background #08427b color #ffffff }
             element "Software System"{ background #1168bd color #ffffff }
@@ -75,6 +100,8 @@ workspace "LogiAndes" "Arquitectura inicial de la plataforma logística LogiAnde
             element "Movil"          { shape MobileDevicePortrait }
             element "Redundante"     { stroke #2e7d32 strokeWidth 6 }
             element "SPOF"           { stroke #c62828 strokeWidth 6 }
+            element "Cola"           { shape Pipe }
+            element "T5"             { background #6a1b9a color #ffffff }
         }
     }
 }

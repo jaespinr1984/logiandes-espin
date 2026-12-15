@@ -1,0 +1,81 @@
+================ Colas en RabbitMQ (mensajes listos / sin ack) ================
+Timeout: 60.0 seconds ...
+Listing queues for vhost logiandes ...
+name	type	messages_ready	messages_unacknowledged
+q.facturacion.dlq	quorum	0	0
+q.rastreo.reintento.2m	quorum	0	0
+q.orquestador.reintento.5s	quorum	0	0
+q.rastreo	quorum	0	0
+q.facturacion.reintento.5s	quorum	0	0
+q.pedidos.reintento.5s	quorum	0	0
+q.pedidos.dlq	quorum	0	0
+q.pedidos.reintento.2m	quorum	0	0
+q.rastreo.reintento.5s	quorum	0	0
+q.notificaciones.reintento.5s	quorum	0	0
+q.facturacion.reintento.30s	quorum	0	0
+q.notificaciones.reintento.2m	quorum	0	0
+q.orquestador.reintento.30s	quorum	0	0
+q.pedidos.reintento.30s	quorum	0	0
+q.orquestador.dlq	quorum	0	0
+q.orquestador.reintento.2m	quorum	0	0
+q.facturacion.reintento.2m	quorum	0	0
+q.rastreo.reintento.30s	quorum	0	0
+q.pedidos	quorum	0	0
+q.notificaciones.dlq	quorum	0	0
+q.notificaciones	quorum	0	0
+q.rastreo.dlq	quorum	0	0
+q.notificaciones.reintento.30s	quorum	0	0
+q.facturacion	quorum	0	0
+q.orquestador	quorum	0	0
+
+================ Mensajes en DLQ ================
+q.notificaciones.dlq	0
+q.rastreo.dlq	0
+q.facturacion.dlq	0
+q.pedidos.dlq	0
+q.orquestador.dlq	0
+
+================ Tabla 1: verificación en PostgreSQL ================
+                       metrica                       | esperado | medido | resultado 
+-----------------------------------------------------+----------+--------+-----------
+ Pedidos registrados (N)                             |    15000 |  15000 | OK
+ Eventos PedidoCreado publicados desde el outbox     |    15000 |  15000 | OK
+ Mensajes pendientes en los outbox                   |        0 |      0 | OK
+ Facturación: ReservarCredito procesados (N - DLQ)   |    15000 |  15000 | OK
+ Rastreo: AsignarVehiculo procesados (= facturas)    |    14224 |  14224 | OK
+ Notificaciones enviadas (una por pedido)            |    15000 |  15000 | OK
+ Facturas duplicadas                                 |        0 |      0 | OK
+ Asignaciones de vehículo duplicadas                 |        0 |      0 | OK
+ Notificaciones duplicadas                           |        0 |      0 | OK
+ SAGA en estado no final                             |        0 |      0 | OK
+ SAGA CONFIRMADO (= pedidos CONFIRMADO)              |    12754 |  12754 | OK
+ SAGA CANCELADO (= pedidos CANCELADO)                |     2246 |   2246 | OK
+ Compensación C2: facturas ANULADAS (= sin vehículo) |     1470 |   1470 | OK
+ Pedidos cancelados con factura aún EMITIDA          |        0 |      0 | OK
+ Pedidos con estado distinto al de su SAGA           |        0 |      0 | OK
+ Duplicados recibidos y descartados (idempotencia)   |          |      7 | info
+(16 rows)
+
+                        motivo                         | pedidos 
+-------------------------------------------------------+---------
+ No hay vehículo disponible para 10949.64 kg           |       2
+ Cupo de crédito insuficiente (valor 28215.54 > 20000) |       1
+ No hay vehículo disponible para 9210.41 kg            |       1
+ Cupo de crédito insuficiente (valor 23291.27 > 20000) |       1
+ Cupo de crédito insuficiente (valor 21688.57 > 20000) |       1
+ No hay vehículo disponible para 10948.23 kg           |       1
+ Cupo de crédito insuficiente (valor 21985.57 > 20000) |       1
+ No hay vehículo disponible para 10537.9 kg            |       1
+ Cupo de crédito insuficiente (valor 26177.8 > 20000)  |       1
+ Cupo de crédito insuficiente (valor 28310.26 > 20000) |       1
+(10 rows)
+
+    servicio    | count 
+----------------+-------
+ pedidos        |     2
+ orquestador    |     4
+ facturacion    |     1
+ rastreo        |     0
+ notificaciones |     0
+(5 rows)
+

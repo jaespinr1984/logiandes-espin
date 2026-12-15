@@ -1,0 +1,204 @@
+"""
+Todo lo de RabbitMQ en un solo lugar:
+  - conectar()          conexión TLS al clúster (prueba los 3 nodos)
+  - relevo_outbox()     publica el outbox con CONFIRMACIONES del broker
+  - consumir()          consumidor con ack manual, prefetch acotado, IDEMPOTENCIA,
+                        reintentos con espera (5 s / 30 s / 2 min) y DLQ
+"""
+import json
+import logging
+import random
+import ssl
+import threading
+import time
+
+import pika
+import pika.exceptions
+
+from . import bd, config
+
+log = logging.getLogger(__name__)
+
+
+class MensajeInvalido(Exception):
+    """Error permanente: reintentar no sirve -> el mensaje va directo a la DLQ."""
+
+
+# ----------------------------------------------------------------------------- conexión
+def conectar():
+    contexto = ssl.create_default_context(cafile=config.TLS_CA)   # verifica el certificado del broker
+    hosts = config.RABBIT_HOSTS[:]
+    random.shuffle(hosts)                                          # reparte clientes entre nodos
+    parametros = [
+        pika.ConnectionParameters(
+            host=h, port=config.RABBIT_PORT, virtual_host=config.RABBIT_VHOST,
+            credentials=pika.PlainCredentials(config.RABBIT_USER, config.RABBIT_PASS),
+            ssl_options=pika.SSLOptions(contexto, server_hostname=h),
+            heartbeat=30, blocked_connection_timeout=60, connection_attempts=1,
+        )
+        for h in hosts
+    ]
+    conexion = pika.BlockingConnection(parametros)                 # si un nodo está caído, usa otro
+    log.info("Conectado a RabbitMQ por TLS (orden de nodos probado: %s)", ",".join(hosts))
+    return conexion
+
+
+def _propiedades(message_id, correlation_id, tipo, headers=None):
+    return pika.BasicProperties(
+        message_id=str(message_id), correlation_id=str(correlation_id), type=tipo,
+        content_type="application/json", delivery_mode=2,        # 2 = persistente
+        app_id=config.SERVICIO, headers=headers or {"version": 1},
+    )
+
+
+# ----------------------------------------------------------------------------- outbox
+def _publicar_lote(canal, tamano=25):
+    with bd.transaccion() as cur:
+        cur.execute(
+            f"SELECT id, message_id, exchange, routing_key, tipo, cuerpo FROM {config.ESQUEMA}.outbox "
+            "WHERE enviado_en IS NULL ORDER BY id LIMIT %s FOR UPDATE SKIP LOCKED",
+            (tamano,),
+        )
+        filas = cur.fetchall()
+        for id_, message_id, exchange, routing_key, tipo, cuerpo in filas:
+            # Con confirm_delivery + mandatory, basic_publish espera el ACK del broker
+            # (la cola de quórum ya replicó el mensaje en la mayoría de nodos) y lanza
+            # excepción si el broker lo rechaza o no hay cola destino.
+            canal.basic_publish(
+                exchange=exchange, routing_key=routing_key,
+                body=json.dumps(cuerpo).encode(),
+                properties=_propiedades(message_id, cuerpo["correlation_id"], tipo),
+                mandatory=True,
+            )
+            cur.execute(f"UPDATE {config.ESQUEMA}.outbox SET enviado_en = now() WHERE id = %s", (id_,))
+        return len(filas)
+
+
+def relevo_outbox():
+    """Hilo que publica sin parar los mensajes pendientes del outbox.
+    Si algo falla, la transacción se deshace y el lote se reenvía (los consumidores
+    descartan el duplicado por message_id): entrega 'al menos una vez'."""
+    while True:
+        try:
+            conexion = conectar()
+            canal = conexion.channel()
+            canal.confirm_delivery()                               # confirmaciones de publicación
+            log.info("Relevo del outbox activo")
+            while True:
+                if _publicar_lote(canal) == 0:
+                    conexion.sleep(0.2)                            # mantiene vivos los heartbeats
+        except Exception as e:  # noqa: BLE001
+            log.warning("Relevo del outbox: %s: %s. Reconectando en 2 s", type(e).__name__, e)
+            time.sleep(2)
+
+
+def iniciar_relevo():
+    """Arranca config.RELEVOS hilos de relevo en paralelo.
+    Cada confirmación de una cola de quórum espera a que la mayoría de nodos escriba el
+    mensaje en disco (unos ms). Con un solo hilo el relevo no alcanzaba la tasa de la
+    prueba de carga; varios hilos con FOR UPDATE SKIP LOCKED toman filas distintas del
+    outbox, así que multiplican el rendimiento sin publicar dos veces la misma fila."""
+    for i in range(config.RELEVOS):
+        threading.Thread(target=relevo_outbox, name=f"relevo-outbox-{i}", daemon=True).start()
+
+
+# ----------------------------------------------------------------------------- consumidor
+def _reintentar_o_dlq(canal, canal_reintentos, entrega, props, cuerpo, dominio, error):
+    headers = dict(props.headers or {})
+    intento = int(headers.get("x-reintento", 0))
+    if intento >= len(config.ESPERAS_REINTENTO):
+        log.error("Mensaje %s agotó %d reintentos -> DLQ (%s)", props.message_id, intento, error)
+        canal.basic_reject(entrega.delivery_tag, requeue=False)   # el DLX lo manda a q.<dominio>.dlq
+        return
+    espera = config.ESPERAS_REINTENTO[intento]
+    headers.update({"x-reintento": intento + 1, "x-ultimo-error": str(error)[:200]})
+    canal_reintentos.basic_publish(
+        exchange=config.EX_REINTENTOS, routing_key=f"{dominio}.{espera}", body=cuerpo,
+        properties=_propiedades(props.message_id, props.correlation_id, props.type, headers),
+        mandatory=True,
+    )
+    canal.basic_ack(entrega.delivery_tag)  # solo después de que el broker confirmó la copia de reintento
+    log.warning("Error transitorio en %s (%s). Reintento %d en %s",
+                props.message_id, error, intento + 1, espera)
+
+
+def _procesar(canal, canal_reintentos, entrega, props, cuerpo, dominio, manejadores):
+    # 1) Validar: un mensaje mal formado nunca va a funcionar -> DLQ directo
+    try:
+        mensaje = json.loads(cuerpo)
+        tipo = props.type or mensaje["tipo"]
+        if not props.message_id or tipo not in manejadores:
+            raise MensajeInvalido(f"tipo desconocido o sin message_id: {tipo}")
+    except (ValueError, KeyError, MensajeInvalido) as e:
+        log.error("Mensaje inválido -> DLQ: %s", e)
+        canal.basic_reject(entrega.delivery_tag, requeue=False)
+        return
+
+    # 2) Procesar de forma IDEMPOTENTE: el message_id se registra en la MISMA
+    #    transacción que el efecto de negocio. Si ya existía, es un duplicado.
+    try:
+        with bd.transaccion() as cur:
+            cur.execute(
+                f"INSERT INTO {config.ESQUEMA}.mensajes_procesados (message_id, tipo) "
+                "VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                (props.message_id, tipo),
+            )
+            if cur.rowcount == 1:
+                manejadores[tipo](cur, mensaje)                   # efecto de negocio (+ outbox)
+            else:
+                cur.execute(
+                    f"INSERT INTO {config.ESQUEMA}.duplicados_descartados (message_id, tipo) VALUES (%s, %s)",
+                    (props.message_id, tipo),
+                )
+                log.info("Duplicado descartado: %s (%s)", props.message_id, tipo)
+        canal.basic_ack(entrega.delivery_tag)                      # ack SOLO tras el COMMIT
+    except MensajeInvalido as e:
+        log.error("Error permanente -> DLQ: %s", e)
+        canal.basic_reject(entrega.delivery_tag, requeue=False)
+    except Exception as e:  # noqa: BLE001  (errores transitorios: BD, red, proveedor externo...)
+        _reintentar_o_dlq(canal, canal_reintentos, entrega, props, cuerpo, dominio, e)
+
+
+def _consumir_uno(cola, dominio, manejadores):
+    """Un consumidor de q.<dominio>; si se cae la conexión, reconecta a otro nodo.
+    Los mensajes sin ack se vuelven a entregar y la idempotencia evita efectos dobles."""
+    while True:
+        try:
+            conexion = conectar()
+            canal = conexion.channel()
+            canal.basic_qos(prefetch_count=config.PREFETCH)        # prefetch acotado
+            canal_reintentos = conexion.channel()
+            canal_reintentos.confirm_delivery()
+
+            def al_recibir(ch, entrega, props, cuerpo):
+                _procesar(ch, canal_reintentos, entrega, props, cuerpo, dominio, manejadores)
+
+            canal.basic_consume(queue=cola, on_message_callback=al_recibir, auto_ack=False)
+            log.info("Consumiendo %s (prefetch=%d)", cola, config.PREFETCH)
+            canal.start_consuming()
+        except Exception as e:  # noqa: BLE001
+            log.warning("Consumidor %s: %s: %s. Reconectando en 2 s", cola, type(e).__name__, e)
+            time.sleep(2)
+
+
+def consumir(dominio, manejadores):
+    """Arranca config.CONSUMIDORES consumidores en paralelo sobre q.<dominio>
+    (patrón competing consumers) y se queda esperando para siempre.
+    Es seguro: cada mensaje lo recibe un solo consumidor, la idempotencia descarta
+    reentregas y el orquestador bloquea la fila de la saga (FOR UPDATE)."""
+    cola = f"q.{dominio}"
+    hilos = [threading.Thread(target=_consumir_uno, args=(cola, dominio, manejadores),
+                              name=f"consumidor-{dominio}-{i}", daemon=True)
+             for i in range(config.CONSUMIDORES)]
+    for h in hilos:
+        h.start()
+    for h in hilos:
+        h.join()
+
+
+def configurar_logs():
+    logging.basicConfig(
+        level=logging.INFO,
+        format=f"%(asctime)s [{config.SERVICIO}] %(levelname)s %(message)s",
+    )
+    logging.getLogger("pika").setLevel(logging.WARNING)

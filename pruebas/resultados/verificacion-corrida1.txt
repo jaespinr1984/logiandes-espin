@@ -1,0 +1,108 @@
+================ Colas en RabbitMQ (mensajes listos / sin ack) ================
+Timeout: 60.0 seconds ...
+Listing queues for vhost logiandes ...
+(0lqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqwqqqqqqqqwqqqqqqqqqqqqqqqqwqqqqqqqqqqqqqqqqqqqqqqqqqk(B
+(0x(B [1mname[0m                           (0x(B [1mtype[0m   (0x(B [1mmessages_ready[0m (0x(B [1mmessages_unacknowledged[0m (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.pedidos                      (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.rastreo                      (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.facturacion.reintento.5s     (0x(B quorum (0x(B 5              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.pedidos.reintento.5s         (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.pedidos.reintento.2m         (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.facturacion.reintento.30s    (0x(B quorum (0x(B 1              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.rastreo.dlq                  (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.orquestador.reintento.30s    (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.facturacion.dlq              (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.rastreo.reintento.30s        (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.rastreo.reintento.2m         (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.orquestador.reintento.5s     (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.pedidos.dlq                  (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.notificaciones.reintento.5s  (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.notificaciones.reintento.30s (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.orquestador.reintento.2m     (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.notificaciones.dlq           (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.notificaciones               (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.rastreo.reintento.5s         (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.notificaciones.reintento.2m  (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.facturacion                  (0x(B quorum (0x(B 0              (0x(B 1                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.orquestador                  (0x(B quorum (0x(B 0              (0x(B 2                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.pedidos.reintento.30s        (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.orquestador.dlq              (0x(B quorum (0x(B 0              (0x(B 0                       (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B q.facturacion.reintento.2m     (0x(B quorum (0x(B 1              (0x(B 0                       (0x(B
+(0mqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqvqqqqqqqqvqqqqqqqqqqqqqqqqvqqqqqqqqqqqqqqqqqqqqqqqqqj(B
+
+================ Mensajes en DLQ ================
+q.rastreo.dlq	0
+q.facturacion.dlq	0
+q.pedidos.dlq	0
+q.notificaciones.dlq	0
+q.orquestador.dlq	0
+
+================ Tabla 1: verificación en PostgreSQL ================
+                       metrica                       | esperado | medido | resultado 
+-----------------------------------------------------+----------+--------+-----------
+ Pedidos registrados (N)                             |    15062 |  15062 | OK
+ Eventos PedidoCreado publicados desde el outbox     |    15062 |  15062 | OK
+ Mensajes pendientes en los outbox                   |        0 |   9396 | REVISAR
+ Facturación: ReservarCredito procesados (N - DLQ)   |    15062 |  15059 | REVISAR
+ Rastreo: AsignarVehiculo procesados (= facturas)    |    14322 |   8566 | REVISAR
+ Notificaciones enviadas (una por pedido)            |    15062 |   5675 | REVISAR
+ Facturas duplicadas                                 |        0 |      0 | OK
+ Asignaciones de vehículo duplicadas                 |        0 |      0 | OK
+ Notificaciones duplicadas                           |        0 |      0 | OK
+ SAGA en estado no final                             |        0 |   9387 | REVISAR
+ SAGA CONFIRMADO (= pedidos CONFIRMADO)              |     4887 |   4887 | OK
+ SAGA CANCELADO (= pedidos CANCELADO)                |      788 |    788 | OK
+ Compensación C2: facturas ANULADAS (= sin vehículo) |      911 |    586 | REVISAR
+ Pedidos cancelados con factura aún EMITIDA          |        0 |      0 | OK
+ Pedidos con estado distinto al de su SAGA           |        0 |   9387 | REVISAR
+ Duplicados recibidos y descartados (idempotencia)   |          |      3 | info
+(16 rows)
+
+                        motivo                         | pedidos 
+-------------------------------------------------------+---------
+ No hay vehículo disponible para 9035.28 kg            |       1
+ Cupo de crédito insuficiente (valor 26061.3 > 20000)  |       1
+ Cupo de crédito insuficiente (valor 27038.59 > 20000) |       1
+ Cupo de crédito insuficiente (valor 22131.44 > 20000) |       1
+ Cupo de crédito insuficiente (valor 21755.41 > 20000) |       1
+ Cupo de crédito insuficiente (valor 24108.57 > 20000) |       1
+ Cupo de crédito insuficiente (valor 24992.51 > 20000) |       1
+ Cupo de crédito insuficiente (valor 21493.91 > 20000) |       1
+ Cupo de crédito insuficiente (valor 24100.65 > 20000) |       1
+ Cupo de crédito insuficiente (valor 27147.07 > 20000) |       1
+(10 rows)
+
+    servicio    | count 
+----------------+-------
+ pedidos        |     0
+ orquestador    |     0
+ facturacion    |     2
+ rastreo        |     0
+ notificaciones |     1
+(5 rows)
+

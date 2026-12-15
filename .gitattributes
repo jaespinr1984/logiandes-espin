@@ -1,5 +1,13 @@
+# Por defecto: texto con fin de línea LF; binarios sin tocar
 * text=auto eol=lf
 *.png binary
 *.docx binary
 *.pdf binary
 *.zip binary
+
+# Tarea 5: los scripts .sh y la configuración se ejecutan dentro de contenedores Linux (LF)
+*.sh   text eol=lf
+*.conf text eol=lf
+enabled_plugins text eol=lf
+# Los scripts de PowerShell usan fin de línea de Windows
+*.ps1  text eol=crlf

@@ -1,0 +1,198 @@
+### 1. Estado del clúster (3 nodos)
+Cluster status of node rabbit@rabbitmq1 ...
+Basics
+
+Cluster name: rabbit@rabbitmq1
+Total CPU cores available cluster-wide: 24
+
+Cluster Tags
+
+(none)
+
+Disk Nodes
+
+rabbit@rabbitmq1
+rabbit@rabbitmq2
+rabbit@rabbitmq3
+
+Running Nodes
+
+rabbit@rabbitmq1
+rabbit@rabbitmq2
+rabbit@rabbitmq3
+
+Versions
+
+rabbit@rabbitmq1: RabbitMQ 4.1.8 on Erlang 27.3.4.20
+rabbit@rabbitmq2: RabbitMQ 4.1.8 on Erlang 27.3.4.20
+rabbit@rabbitmq3: RabbitMQ 4.1.8 on Erlang 27.3.4.20
+
+CPU Cores
+
+Node: rabbit@rabbitmq1, available CPU cores: 8
+Node: rabbit@rabbitmq2, available CPU cores: 8
+Node: rabbit@rabbitmq3, available CPU cores: 8
+
+Maintenance status
+
+Node: rabbit@rabbitmq1, status: not under maintenance
+Node: rabbit@rabbitmq2, status: not under maintenance
+Node: rabbit@rabbitmq3, status: not under maintenance
+
+Alarms
+
+(none)
+
+Network Partitions
+
+(none)
+
+Listeners
+
+Node: rabbit@rabbitmq1, interface: [::], port: 15672, protocol: http, purpose: HTTP API
+Node: rabbit@rabbitmq1, interface: [::], port: 15692, protocol: http/prometheus, purpose: Prometheus exporter API over HTTP
+Node: rabbit@rabbitmq1, interface: [::], port: 25672, protocol: clustering, purpose: inter-node and CLI tool communication
+Node: rabbit@rabbitmq1, interface: [::], port: 5671, protocol: amqp/ssl, purpose: AMQP 0-9-1 and AMQP 1.0 over TLS
+Node: rabbit@rabbitmq2, interface: [::], port: 15672, protocol: http, purpose: HTTP API
+Node: rabbit@rabbitmq2, interface: [::], port: 15692, protocol: http/prometheus, purpose: Prometheus exporter API over HTTP
+Node: rabbit@rabbitmq2, interface: [::], port: 25672, protocol: clustering, purpose: inter-node and CLI tool communication
+Node: rabbit@rabbitmq2, interface: [::], port: 5671, protocol: amqp/ssl, purpose: AMQP 0-9-1 and AMQP 1.0 over TLS
+Node: rabbit@rabbitmq3, interface: [::], port: 15672, protocol: http, purpose: HTTP API
+Node: rabbit@rabbitmq3, interface: [::], port: 15692, protocol: http/prometheus, purpose: Prometheus exporter API over HTTP
+Node: rabbit@rabbitmq3, interface: [::], port: 25672, protocol: clustering, purpose: inter-node and CLI tool communication
+Node: rabbit@rabbitmq3, interface: [::], port: 5671, protocol: amqp/ssl, purpose: AMQP 0-9-1 and AMQP 1.0 over TLS
+
+Feature flags
+
+Flag: classic_mirrored_queue_version, state: enabled
+Flag: classic_queue_type_delivery_support, state: enabled
+Flag: detailed_queues_endpoint, state: enabled
+Flag: direct_exchange_routing_v2, state: enabled
+Flag: drop_unroutable_metric, state: enabled
+Flag: empty_basic_get_metric, state: enabled
+Flag: feature_flags_v2, state: enabled
+Flag: implicit_default_bindings, state: enabled
+Flag: khepri_db, state: disabled
+Flag: listener_records_in_ets, state: enabled
+Flag: maintenance_mode_status, state: enabled
+Flag: message_containers, state: enabled
+Flag: message_containers_deaths_v2, state: enabled
+Flag: quorum_queue, state: enabled
+Flag: quorum_queue_non_voters, state: enabled
+Flag: rabbit_exchange_type_local_random, state: enabled
+Flag: rabbitmq_4.0.0, state: enabled
+Flag: rabbitmq_4.1.0, state: enabled
+Flag: restart_streams, state: enabled
+Flag: stream_filtering, state: enabled
+Flag: stream_queue, state: enabled
+Flag: stream_sac_coordinator_unblock_group, state: enabled
+Flag: stream_single_active_consumer, state: enabled
+Flag: stream_update_config_command, state: enabled
+Flag: tracking_records_in_ets, state: enabled
+Flag: user_limits, state: enabled
+Flag: virtual_host_metadata, state: enabled
+
+### 2. Colas y su tipo (quorum)
+Timeout: 60.0 seconds ...
+Listing queues for vhost logiandes ...
+(0lqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqwqqqqqqqqk(B
+(0x(B [1mname[0m                           (0x(B [1mtype[0m   (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.facturacion.dlq              (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.rastreo.reintento.30s        (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.rastreo.reintento.2m         (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.pedidos                      (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.orquestador.reintento.5s     (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.notificaciones.dlq           (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.rastreo                      (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.facturacion.reintento.5s     (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.pedidos.reintento.5s         (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.pedidos.dlq                  (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.pedidos.reintento.2m         (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.notificaciones               (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.rastreo.reintento.5s         (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.notificaciones.reintento.5s  (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.facturacion.reintento.30s    (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.rastreo.dlq                  (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.notificaciones.reintento.30s (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.notificaciones.reintento.2m  (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.facturacion                  (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.orquestador.reintento.30s    (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.orquestador                  (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.pedidos.reintento.30s        (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.orquestador.reintento.2m     (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.orquestador.dlq              (0x(B quorum (0x(B
+(0tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqqu(B
+(0x(B q.facturacion.reintento.2m     (0x(B quorum (0x(B
+(0mqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqvqqqqqqqqj(B
+
+### 3. Réplicas de una cola de quórum
+Status of quorum queue q.facturacion on node rabbit@rabbitmq1 ...
+(0lqqqqqqqqqqqqqqqqqqwqqqqqqqqqqqqwqqqqqqqqqqqqwqqqqqqqqqqqqqqqqwqqqqqqqqqqqqqqwqqqqqqqqqqqqqqwqqqqqqqqqqqqqqwqqqqqqqqqqqqqqqqwqqqqqqwqqqqqqqqqqqqqqqqqk(B
+(0x(B [1mNode Name[0m        (0x(B [1mRaft State[0m (0x(B [1mMembership[0m (0x(B [1mLast Log Index[0m (0x(B [1mLast Written[0m (0x(B [1mLast Applied[0m (0x(B [1mCommit Index[0m (0x(B [1mSnapshot Index[0m (0x(B [1mTerm[0m (0x(B [1mMachine Version[0m (0x(B
+(0tqqqqqqqqqqqqqqqqqqnqqqqqqqqqqqqnqqqqqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqnqqqqqqqqqqqqqqnqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqnqqqqqqqqqqqqqqqqqu(B
+(0x(B rabbit@rabbitmq1 (0x(B leader     (0x(B voter      (0x(B 3              (0x(B 3            (0x(B 3            (0x(B 3            (0x(B -1             (0x(B 1    (0x(B 7               (0x(B
+(0tqqqqqqqqqqqqqqqqqqnqqqqqqqqqqqqnqqqqqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqnqqqqqqqqqqqqqqnqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqnqqqqqqqqqqqqqqqqqu(B
+(0x(B rabbit@rabbitmq2 (0x(B follower   (0x(B voter      (0x(B 3              (0x(B 3            (0x(B 3            (0x(B 3            (0x(B -1             (0x(B 1    (0x(B 7               (0x(B
+(0tqqqqqqqqqqqqqqqqqqnqqqqqqqqqqqqnqqqqqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqnqqqqqqqqqqqqqqnqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqnqqqqqqnqqqqqqqqqqqqqqqqqu(B
+(0x(B rabbit@rabbitmq3 (0x(B follower   (0x(B voter      (0x(B 3              (0x(B 3            (0x(B 3            (0x(B 3            (0x(B -1             (0x(B 1    (0x(B 7               (0x(B
+(0mqqqqqqqqqqqqqqqqqqvqqqqqqqqqqqqvqqqqqqqqqqqqvqqqqqqqqqqqqqqqqvqqqqqqqqqqqqqqvqqqqqqqqqqqqqqvqqqqqqqqqqqqqqvqqqqqqqqqqqqqqqqvqqqqqqvqqqqqqqqqqqqqqqqqj(B
+
+### 4. Listeners (5671 = AMQP sobre TLS)
+Asking node rabbit@rabbitmq1 to report its protocol listeners ...
+Interface: [::], port: 15672, protocol: http, purpose: HTTP API
+Interface: [::], port: 15692, protocol: http/prometheus, purpose: Prometheus exporter API over HTTP
+Interface: [::], port: 25672, protocol: clustering, purpose: inter-node and CLI tool communication
+Interface: [::], port: 5671, protocol: amqp/ssl, purpose: AMQP 0-9-1 and AMQP 1.0 over TLS
+
+### 5. Usuarios
+Listing users ...
+user	tags
+orquestador	[]
+admin	[administrator]
+rastreo	[]
+notificaciones	[]
+pedidos	[]
+facturacion	[]
+
+### 6. Permisos por usuario en el vhost
+Listing permissions for vhost "logiandes" ...
+user	configure	write	read
+orquestador	^$	^(logiandes\.comandos|logiandes\.reintentos)$	^(q\.orquestador)$
+rastreo	^$	^(logiandes\.eventos|logiandes\.reintentos)$	^(q\.rastreo)$
+admin	.*	.*	.*
+facturacion	^$	^(logiandes\.eventos|logiandes\.reintentos)$	^(q\.facturacion)$
+pedidos	^$	^(logiandes\.eventos|logiandes\.reintentos)$	^(q\.pedidos)$
+notificaciones	^$	^(logiandes\.reintentos)$	^(q\.notificaciones)$
+
+### 7. Políticas
+Listing policies for vhost "logiandes" ...
+vhost	name	pattern	apply-to	definition	priority
+logiandes	limite-entregas	^q\.[a-z]+$	quorum_queues	{"delivery-limit":5}	10
+logiandes	retencion-dlq	\.dlq$	quorum_queues	{"max-length":100000,"overflow":"reject-publish"}	10
+
+### 8. Conexiones de los servicios (TLS)
+Listing connections ...
