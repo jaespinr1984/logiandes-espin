@@ -9,6 +9,7 @@ import logging
 import os
 
 from comun import bd, config, mensajeria
+from comun.salud import iniciar_salud
 
 log = logging.getLogger("rastreo")
 CAPACIDAD_MAX_KG = float(os.environ.get("CAPACIDAD_MAX_KG", "8000"))
@@ -46,6 +47,7 @@ def liberar_vehiculo(cur, msg):                                   # compensació
 
 if __name__ == "__main__":
     mensajeria.configurar_logs()
+    iniciar_salud()                     # /salud en el puerto 8081 (sondas y prueba de políticas)
     mensajeria.iniciar_relevo()
     mensajeria.consumir("rastreo", {"AsignarVehiculo": asignar_vehiculo,
                                     "LiberarVehiculo": liberar_vehiculo})

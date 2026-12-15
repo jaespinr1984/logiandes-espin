@@ -1,0 +1,189 @@
+# =====================================================================================
+# Políticas de autorización por identidad (Linkerd), derivadas del diagrama C4 de contenedores.
+#
+# Base: el namespace usa default-inbound-policy=all-authenticated (mTLS ESTRICTO): nada que no
+# traiga un certificado de la malla puede entrar. Encima, cada puerto declarado aquí como Server
+# solo acepta las identidades (ServiceAccount) listadas: todo lo demás recibe 403 (HTTP) o se
+# cierra la conexión (TCP). Un Server sin AuthorizationPolicy = nadie de la malla puede entrar
+# (las sondas de kubelet siguen autorizadas automáticamente por Linkerd).
+#
+# Matriz (quién -> a quién):
+#   gateway            -> pedidos:8080 (API)      y keycloak:8080 (login / token)
+#   pedidos            -> keycloak:8080 (JWKS)    y facturacion:8081 (consulta de salud)
+#   5 servicios        -> rabbitmq:5671 (AMQPS)   y postgres:5432
+#   keycloak           -> postgres:5432
+#   rabbitmq-init      -> rabbitmq:15672 (API de administración)
+#   orquestador, rastreo, notificaciones :8081 -> nadie
+# =====================================================================================
+---
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata: {name: pedidos-api, namespace: logiandes}
+spec:
+  podSelector: {matchLabels: {app: pedidos}}
+  port: 8080
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata: {name: pedidos-api-desde-gateway-identidades, namespace: logiandes}
+spec:
+  identityRefs:
+    - {kind: ServiceAccount, name: gateway}
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata: {name: pedidos-api-desde-gateway, namespace: logiandes}
+spec:
+  targetRef: {group: policy.linkerd.io, kind: Server, name: pedidos-api}
+  requiredAuthenticationRefs:
+    - {group: policy.linkerd.io, kind: MeshTLSAuthentication, name: pedidos-api-desde-gateway-identidades}
+---
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata: {name: facturacion-salud, namespace: logiandes}
+spec:
+  podSelector: {matchLabels: {app: facturacion}}
+  port: 8081
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata: {name: facturacion-salud-desde-pedidos-identidades, namespace: logiandes}
+spec:
+  identityRefs:
+    - {kind: ServiceAccount, name: pedidos}
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata: {name: facturacion-salud-desde-pedidos, namespace: logiandes}
+spec:
+  targetRef: {group: policy.linkerd.io, kind: Server, name: facturacion-salud}
+  requiredAuthenticationRefs:
+    - {group: policy.linkerd.io, kind: MeshTLSAuthentication, name: facturacion-salud-desde-pedidos-identidades}
+---
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata: {name: orquestador-salud, namespace: logiandes}
+spec:
+  podSelector: {matchLabels: {app: orquestador}}
+  port: 8081
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata: {name: rastreo-salud, namespace: logiandes}
+spec:
+  podSelector: {matchLabels: {app: rastreo}}
+  port: 8081
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata: {name: notificaciones-salud, namespace: logiandes}
+spec:
+  podSelector: {matchLabels: {app: notificaciones}}
+  port: 8081
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata: {name: keycloak-http, namespace: logiandes}
+spec:
+  podSelector: {matchLabels: {app: keycloak}}
+  port: 8080
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata: {name: keycloak-desde-gateway-y-pedidos-identidades, namespace: logiandes}
+spec:
+  identityRefs:
+    - {kind: ServiceAccount, name: gateway}
+    - {kind: ServiceAccount, name: pedidos}
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata: {name: keycloak-desde-gateway-y-pedidos, namespace: logiandes}
+spec:
+  targetRef: {group: policy.linkerd.io, kind: Server, name: keycloak-http}
+  requiredAuthenticationRefs:
+    - {group: policy.linkerd.io, kind: MeshTLSAuthentication, name: keycloak-desde-gateway-y-pedidos-identidades}
+---
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata: {name: postgres-sql, namespace: logiandes}
+spec:
+  podSelector: {matchLabels: {app: postgres}}
+  port: 5432
+  proxyProtocol: opaque
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata: {name: postgres-desde-servicios-identidades, namespace: logiandes}
+spec:
+  identityRefs:
+    - {kind: ServiceAccount, name: pedidos}
+    - {kind: ServiceAccount, name: orquestador}
+    - {kind: ServiceAccount, name: facturacion}
+    - {kind: ServiceAccount, name: rastreo}
+    - {kind: ServiceAccount, name: notificaciones}
+    - {kind: ServiceAccount, name: keycloak}
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata: {name: postgres-desde-servicios, namespace: logiandes}
+spec:
+  targetRef: {group: policy.linkerd.io, kind: Server, name: postgres-sql}
+  requiredAuthenticationRefs:
+    - {group: policy.linkerd.io, kind: MeshTLSAuthentication, name: postgres-desde-servicios-identidades}
+---
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata: {name: rabbitmq-amqps, namespace: logiandes}
+spec:
+  podSelector: {matchLabels: {app: rabbitmq}}
+  port: 5671
+  proxyProtocol: opaque
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata: {name: rabbitmq-desde-servicios-identidades, namespace: logiandes}
+spec:
+  identityRefs:
+    - {kind: ServiceAccount, name: pedidos}
+    - {kind: ServiceAccount, name: orquestador}
+    - {kind: ServiceAccount, name: facturacion}
+    - {kind: ServiceAccount, name: rastreo}
+    - {kind: ServiceAccount, name: notificaciones}
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata: {name: rabbitmq-desde-servicios, namespace: logiandes}
+spec:
+  targetRef: {group: policy.linkerd.io, kind: Server, name: rabbitmq-amqps}
+  requiredAuthenticationRefs:
+    - {group: policy.linkerd.io, kind: MeshTLSAuthentication, name: rabbitmq-desde-servicios-identidades}
+---
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata: {name: rabbitmq-admin, namespace: logiandes}
+spec:
+  podSelector: {matchLabels: {app: rabbitmq}}
+  port: 15672
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata: {name: rabbitmq-admin-desde-init-identidades, namespace: logiandes}
+spec:
+  identityRefs:
+    - {kind: ServiceAccount, name: rabbitmq-init}
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata: {name: rabbitmq-admin-desde-init, namespace: logiandes}
+spec:
+  targetRef: {group: policy.linkerd.io, kind: Server, name: rabbitmq-admin}
+  requiredAuthenticationRefs:
+    - {group: policy.linkerd.io, kind: MeshTLSAuthentication, name: rabbitmq-admin-desde-init-identidades}

@@ -1,0 +1,95 @@
+{
+  "realm": "logiandes",
+  "displayName": "LogiAndes",
+  "enabled": true,
+  "sslRequired": "external",
+  "accessTokenLifespan": 300,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      {"name": "cliente-corporativo", "description": "Empresa cliente: crea y consulta sus pedidos"},
+      {"name": "despachador", "description": "Operador de LogiAndes: crea, consulta y despacha pedidos"},
+      {"name": "auditor", "description": "Solo lectura para auditoría"}
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "portal-web",
+      "name": "Portal web de LogiAndes (SPA)",
+      "description": "Cliente público: flujo de código de autorización con PKCE (S256)",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["https://portal.logiandes.local/*", "http://localhost:3000/*"],
+      "webOrigins": ["https://portal.logiandes.local", "http://localhost:3000"],
+      "attributes": {"pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "https://portal.logiandes.local/*"},
+      "protocolMappers": [
+        {"name": "audiencia-api-pedidos", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+         "config": {"included.client.audience": "api-pedidos", "access.token.claim": "true", "id.token.claim": "false"}}
+      ]
+    },
+    {
+      "clientId": "integracion-farmasur",
+      "name": "Integración corporativa FarmaSur",
+      "description": "Cliente confidencial: credenciales de cliente (máquina a máquina)",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {"name": "audiencia-api-pedidos", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+         "config": {"included.client.audience": "api-pedidos", "access.token.claim": "true", "id.token.claim": "false"}}
+      ]
+    },
+    {
+      "clientId": "auditoria-reportes",
+      "name": "Reportes de auditoría",
+      "description": "Cliente confidencial de solo lectura (rol auditor)",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {"name": "audiencia-api-pedidos", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+         "config": {"included.client.audience": "api-pedidos", "access.token.claim": "true", "id.token.claim": "false"}}
+      ]
+    },
+    {
+      "clientId": "pruebas-caducidad",
+      "name": "Solo para la prueba de token caducado",
+      "description": "Tokens de 10 segundos para demostrar la verificación de exp",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "attributes": {"access.token.lifespan": "10"},
+      "protocolMappers": [
+        {"name": "audiencia-api-pedidos", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+         "config": {"included.client.audience": "api-pedidos", "access.token.claim": "true", "id.token.claim": "false"}}
+      ]
+    },
+    {
+      "clientId": "api-pedidos",
+      "name": "API de pedidos (audiencia)",
+      "description": "Representa al recurso protegido; no emite tokens",
+      "publicClient": false,
+      "bearerOnly": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false
+    }
+  ],
+  "users": [
+    {"username": "service-account-integracion-farmasur", "enabled": true,
+     "serviceAccountClientId": "integracion-farmasur", "realmRoles": ["cliente-corporativo"]},
+    {"username": "service-account-auditoria-reportes", "enabled": true,
+     "serviceAccountClientId": "auditoria-reportes", "realmRoles": ["auditor"]},
+    {"username": "service-account-pruebas-caducidad", "enabled": true,
+     "serviceAccountClientId": "pruebas-caducidad", "realmRoles": ["cliente-corporativo"]}
+  ]
+}

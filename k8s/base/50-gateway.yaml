@@ -1,0 +1,63 @@
+# Borde único de LogiAndes: Nginx + ModSecurity v3 + OWASP CRS v4 (imagen oficial del CRS).
+#  - TLS en el borde (certificado de api/auth.logiandes.local generado por 01-secretos.sh)
+#  - CRS en modo de BLOQUEO (MODSEC_RULE_ENGINE=On), nivel de paranoia 2 con exclusiones acotadas
+#  - limitación de tasa por IP con respuesta 429 (ver gateway/default.conf.template)
+#  - es parte de la malla: sus llamadas a pedidos y Keycloak salen con mTLS e identidad "gateway"
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: gateway, namespace: logiandes}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata: {name: gateway, namespace: logiandes, labels: {app: gateway}}
+spec:
+  type: LoadBalancer            # en Docker Desktop queda publicado en https://localhost:443
+  selector: {app: gateway}
+  ports: [{name: https, port: 443, targetPort: 8443}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: gateway, namespace: logiandes, labels: {app: gateway}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: gateway}}
+  template:
+    metadata:
+      labels: {app: gateway}
+      annotations:
+        # El tráfico de Internet entra directo a Nginx (TLS + WAF) sin pasar por el proxy de
+        # entrada: así Nginx ve la IP real del cliente para limitar la tasa. Las conexiones
+        # SALIENTES del gateway sí van por la malla (mTLS con identidad "gateway").
+        config.linkerd.io/skip-inbound-ports: "8443"
+    spec:
+      serviceAccountName: gateway
+      containers:
+        - name: gateway
+          image: owasp/modsecurity-crs:4.25.2-nginx-lts
+          env:
+            - {name: MODSEC_RULE_ENGINE, value: "On"}          # On = bloqueo · DetectionOnly = solo registra
+            - {name: BLOCKING_PARANOIA, value: "2"}       # PL2 + exclusiones acotadas (ADR 0009)
+            - {name: PARANOIA, value: "2"}
+            - {name: ANOMALY_INBOUND, value: "5"}
+            - {name: ANOMALY_OUTBOUND, value: "4"}
+            - {name: ALLOWED_METHODS, value: "GET HEAD POST OPTIONS PUT PATCH DELETE"}
+            - {name: MODSEC_AUDIT_LOG_FORMAT, value: JSON}
+            - {name: MODSEC_AUDIT_LOG, value: /dev/stdout}
+            - {name: MODSEC_AUDIT_ENGINE, value: RelevantOnly}
+          ports: [{containerPort: 8443, name: https}]
+          readinessProbe:
+            tcpSocket: {port: 8443}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          volumeMounts:
+            - {name: nginx, mountPath: /etc/nginx/templates/conf.d/default.conf.template, subPath: default.conf.template}
+            - {name: nginx, mountPath: /etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf, subPath: REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf}
+            - {name: tls, mountPath: /etc/nginx/tls, readOnly: true}
+      volumes:
+        - name: nginx
+          configMap: {name: gateway-nginx}
+        - name: tls
+          secret: {secretName: gateway-tls}

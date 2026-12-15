@@ -1,0 +1,75 @@
+# LogiAndes · Borde único: TLS + ModSecurity con OWASP CRS + limitación de tasa por IP.
+# ModSecurity y el CRS los carga la imagen owasp/modsecurity-crs a nivel http (aplican a todos
+# los server{} de este archivo). El modo (DetectionOnly / On) y el nivel de paranoia se fijan con
+# las variables MODSEC_RULE_ENGINE y BLOCKING_PARANOIA del Deployment.
+
+# ---------- Limitación de tasa por IP ----------
+# Límites por debajo de la capacidad medida del servicio de pedidos en este laboratorio
+# (~24 solicitudes/s con 1 réplica, medido en la primera prueba de ráfaga): el borde corta
+# antes de que el backend se sature.
+# api: 10 solicitudes/s sostenidas por IP + ráfaga de 20; el exceso recibe 429 al instante.
+limit_req_zone $binary_remote_addr zone=api_por_ip:10m rate=10r/s;
+# auth (Keycloak): 5/s + ráfaga de 10, para frenar fuerza bruta contra el login y el token.
+limit_req_zone $binary_remote_addr zone=auth_por_ip:10m rate=5r/s;
+limit_req_status 429;
+limit_req_log_level warn;
+
+# ---------- API pública: https://api.logiandes.local ----------
+server {
+    listen 8443 ssl;
+    server_name api.logiandes.local;
+
+    ssl_certificate     /etc/nginx/tls/tls.crt;
+    ssl_certificate_key /etc/nginx/tls/tls.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    client_max_body_size 64k;
+
+    location /api/ {
+        limit_req zone=api_por_ip burst=20 nodelay;
+        proxy_pass http://pedidos.logiandes.svc.cluster.local:8080;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Request-ID      $request_id;
+    }
+
+    location / {
+        return 404;
+    }
+}
+
+# ---------- Identidad: https://auth.logiandes.local (Keycloak) ----------
+server {
+    listen 8443 ssl;
+    server_name auth.logiandes.local;
+
+    ssl_certificate     /etc/nginx/tls/tls.crt;
+    ssl_certificate_key /etc/nginx/tls/tls.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    location / {
+        limit_req zone=auth_por_ip burst=10 nodelay;
+        proxy_pass http://keycloak.logiandes.svc.cluster.local:8080;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Host  $host;
+        proxy_set_header X-Forwarded-Port  443;
+        proxy_set_header X-Request-ID      $request_id;
+        proxy_buffer_size 128k;
+        proxy_buffers 8 128k;
+        proxy_busy_buffers_size 256k;
+    }
+}
+
+# ---------- Cualquier otro nombre: se cierra la conexión ----------
+server {
+    listen 8443 ssl default_server;
+    server_name _;
+    ssl_certificate     /etc/nginx/tls/tls.crt;
+    ssl_certificate_key /etc/nginx/tls/tls.key;
+    return 444;
+}

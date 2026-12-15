@@ -1,0 +1,304 @@
+# Servicios de la Tarea 5 en Kubernetes: una ServiceAccount (= identidad en la malla) por servicio.
+# La imagen se construye en tu PC con:  docker build -t logiandes/servicios:t6 services/
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: pedidos, namespace: logiandes}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata: {name: pedidos, namespace: logiandes, labels: {app: pedidos}}
+spec:
+  selector: {app: pedidos}
+  ports: [{name: http, port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pedidos, namespace: logiandes, labels: {app: pedidos}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: pedidos}}
+  template:
+    metadata:
+      labels: {app: pedidos}
+    spec:
+      serviceAccountName: pedidos
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: pedidos
+          image: logiandes/servicios:t6
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "pedidos.app"]
+          ports: [{containerPort: 8080, name: http}]
+          env:
+            - {name: SERVICIO, value: pedidos}
+            - {name: RABBIT_HOSTS, value: rabbitmq}
+            - {name: RABBIT_USER, value: pedidos}
+            - name: RABBIT_PASS
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: PASS_PEDIDOS}}
+            - name: DB_DSN
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: DB_DSN}}
+            - {name: TLS_CA, value: /tls/ca.crt}
+            - {name: PUERTO_SALUD, value: "8081"}
+            - {name: AUTH_REQUERIDA, value: "true"}
+            - {name: JWKS_URL, value: "http://keycloak.logiandes.svc.cluster.local:8080/realms/logiandes/protocol/openid-connect/certs"}
+            - {name: OIDC_ISSUER, value: "https://auth.logiandes.local/realms/logiandes"}
+            - {name: OIDC_AUDIENCE, value: "api-pedidos"}
+          readinessProbe:
+            httpGet: {path: /salud, port: 8080}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /salud, port: 8080}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - {name: rabbitmq-ca, mountPath: /tls, readOnly: true}
+      volumes:
+        - name: rabbitmq-ca
+          secret:
+            secretName: rabbitmq-tls
+            items: [{key: ca.crt, path: ca.crt}]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: orquestador, namespace: logiandes}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata: {name: orquestador, namespace: logiandes, labels: {app: orquestador}}
+spec:
+  selector: {app: orquestador}
+  ports: [{name: salud, port: 8081, targetPort: 8081}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: orquestador, namespace: logiandes, labels: {app: orquestador}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: orquestador}}
+  template:
+    metadata:
+      labels: {app: orquestador}
+    spec:
+      serviceAccountName: orquestador
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: orquestador
+          image: logiandes/servicios:t6
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "orquestador.app"]
+          ports: [{containerPort: 8081, name: salud}]
+          env:
+            - {name: SERVICIO, value: orquestador}
+            - {name: RABBIT_HOSTS, value: rabbitmq}
+            - {name: RABBIT_USER, value: orquestador}
+            - name: RABBIT_PASS
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: PASS_ORQUESTADOR}}
+            - name: DB_DSN
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: DB_DSN}}
+            - {name: TLS_CA, value: /tls/ca.crt}
+            - {name: PUERTO_SALUD, value: "8081"}
+          readinessProbe:
+            httpGet: {path: /salud, port: 8081}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /salud, port: 8081}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - {name: rabbitmq-ca, mountPath: /tls, readOnly: true}
+      volumes:
+        - name: rabbitmq-ca
+          secret:
+            secretName: rabbitmq-tls
+            items: [{key: ca.crt, path: ca.crt}]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: facturacion, namespace: logiandes}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata: {name: facturacion, namespace: logiandes, labels: {app: facturacion}}
+spec:
+  selector: {app: facturacion}
+  ports: [{name: salud, port: 8081, targetPort: 8081}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: facturacion, namespace: logiandes, labels: {app: facturacion}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: facturacion}}
+  template:
+    metadata:
+      labels: {app: facturacion}
+    spec:
+      serviceAccountName: facturacion
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: facturacion
+          image: logiandes/servicios:t6
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "facturacion.app"]
+          ports: [{containerPort: 8081, name: salud}]
+          env:
+            - {name: SERVICIO, value: facturacion}
+            - {name: RABBIT_HOSTS, value: rabbitmq}
+            - {name: RABBIT_USER, value: facturacion}
+            - name: RABBIT_PASS
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: PASS_FACTURACION}}
+            - name: DB_DSN
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: DB_DSN}}
+            - {name: TLS_CA, value: /tls/ca.crt}
+            - {name: PUERTO_SALUD, value: "8081"}
+            - {name: PROB_FALLO_TRANSITORIO, value: "0.05"}
+            - {name: LIMITE_CREDITO, value: "20000"}
+          readinessProbe:
+            httpGet: {path: /salud, port: 8081}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /salud, port: 8081}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - {name: rabbitmq-ca, mountPath: /tls, readOnly: true}
+      volumes:
+        - name: rabbitmq-ca
+          secret:
+            secretName: rabbitmq-tls
+            items: [{key: ca.crt, path: ca.crt}]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: rastreo, namespace: logiandes}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata: {name: rastreo, namespace: logiandes, labels: {app: rastreo}}
+spec:
+  selector: {app: rastreo}
+  ports: [{name: salud, port: 8081, targetPort: 8081}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: rastreo, namespace: logiandes, labels: {app: rastreo}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: rastreo}}
+  template:
+    metadata:
+      labels: {app: rastreo}
+    spec:
+      serviceAccountName: rastreo
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: rastreo
+          image: logiandes/servicios:t6
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "rastreo.app"]
+          ports: [{containerPort: 8081, name: salud}]
+          env:
+            - {name: SERVICIO, value: rastreo}
+            - {name: RABBIT_HOSTS, value: rabbitmq}
+            - {name: RABBIT_USER, value: rastreo}
+            - name: RABBIT_PASS
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: PASS_RASTREO}}
+            - name: DB_DSN
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: DB_DSN}}
+            - {name: TLS_CA, value: /tls/ca.crt}
+            - {name: PUERTO_SALUD, value: "8081"}
+            - {name: CAPACIDAD_MAX_KG, value: "8000"}
+          readinessProbe:
+            httpGet: {path: /salud, port: 8081}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /salud, port: 8081}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - {name: rabbitmq-ca, mountPath: /tls, readOnly: true}
+      volumes:
+        - name: rabbitmq-ca
+          secret:
+            secretName: rabbitmq-tls
+            items: [{key: ca.crt, path: ca.crt}]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: notificaciones, namespace: logiandes}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata: {name: notificaciones, namespace: logiandes, labels: {app: notificaciones}}
+spec:
+  selector: {app: notificaciones}
+  ports: [{name: salud, port: 8081, targetPort: 8081}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: notificaciones, namespace: logiandes, labels: {app: notificaciones}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: notificaciones}}
+  template:
+    metadata:
+      labels: {app: notificaciones}
+    spec:
+      serviceAccountName: notificaciones
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: notificaciones
+          image: logiandes/servicios:t6
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "notificaciones.app"]
+          ports: [{containerPort: 8081, name: salud}]
+          env:
+            - {name: SERVICIO, value: notificaciones}
+            - {name: RABBIT_HOSTS, value: rabbitmq}
+            - {name: RABBIT_USER, value: notificaciones}
+            - name: RABBIT_PASS
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: PASS_NOTIFICACIONES}}
+            - name: DB_DSN
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: DB_DSN}}
+            - {name: TLS_CA, value: /tls/ca.crt}
+            - {name: PUERTO_SALUD, value: "8081"}
+          readinessProbe:
+            httpGet: {path: /salud, port: 8081}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /salud, port: 8081}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - {name: rabbitmq-ca, mountPath: /tls, readOnly: true}
+      volumes:
+        - name: rabbitmq-ca
+          secret:
+            secretName: rabbitmq-tls
+            items: [{key: ca.crt, path: ca.crt}]

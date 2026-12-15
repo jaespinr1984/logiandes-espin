@@ -26,3 +26,6 @@ storage/secretos/*
 storage/ca-publica/*
 !storage/ca-publica/.gitkeep
 *.crt
+
+# Tarea 6: credenciales, claves y certificados generados en local (NUNCA al repositorio)
+.secretos/

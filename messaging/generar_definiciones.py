@@ -121,7 +121,13 @@ def generar():
 
 
 if __name__ == "__main__":
-    ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "definiciones.json")
-    with open(ruta, "w", encoding="utf-8") as f:
-        json.dump(generar(), f, indent=2, ensure_ascii=False)
-    print(f"Escrito {ruta}")
+    carpeta = os.path.dirname(os.path.abspath(__file__))
+    d = generar()
+    with open(os.path.join(carpeta, "definiciones.json"), "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=2, ensure_ascii=False)
+    # Tarea 6 (Kubernetes): solo la topología, SIN usuarios ni hashes de contraseñas.
+    # Los usuarios los crea el Job rabbitmq-init con contraseñas aleatorias del Secret.
+    topologia = {k: v for k, v in d.items() if k not in ("users", "permissions")}
+    with open(os.path.join(carpeta, "definiciones-topologia.json"), "w", encoding="utf-8") as f:
+        json.dump(topologia, f, indent=2, ensure_ascii=False)
+    print("Escritos definiciones.json y definiciones-topologia.json")

@@ -1,0 +1,70 @@
+# PostgreSQL 16 con volumen persistente. Una base "logiandes" (servicios de la Tarea 5,
+# un esquema por servicio) y una base "keycloak" con su propio usuario.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: postgres, namespace: logiandes}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: postgres-keycloak-init, namespace: logiandes}
+data:
+  02-keycloak.sh: |
+    #!/bin/sh
+    # Crea la base y el usuario propios de Keycloak (contraseña desde el Secret, nunca en el repo)
+    set -e
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<EOSQL
+      CREATE USER keycloak WITH PASSWORD '${KEYCLOAK_DB_PASSWORD}';
+      CREATE DATABASE keycloak OWNER keycloak;
+    EOSQL
+---
+apiVersion: v1
+kind: Service
+metadata: {name: postgres, namespace: logiandes, labels: {app: postgres}}
+spec:
+  selector: {app: postgres}
+  ports: [{name: postgres, port: 5432, targetPort: 5432}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: postgres, namespace: logiandes}
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: {matchLabels: {app: postgres}}
+  template:
+    metadata:
+      labels: {app: postgres}
+    spec:
+      serviceAccountName: postgres
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports: [{containerPort: 5432, name: postgres}]
+          env:
+            - {name: POSTGRES_DB, value: logiandes}
+            - {name: POSTGRES_USER, value: logiandes}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: POSTGRES_PASSWORD}}
+            - name: KEYCLOAK_DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: KEYCLOAK_DB_PASSWORD}}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          readinessProbe:
+            exec: {command: ["pg_isready", "-U", "logiandes", "-d", "logiandes"]}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          volumeMounts:
+            - {name: datos, mountPath: /var/lib/postgresql/data}
+            - {name: init, mountPath: /docker-entrypoint-initdb.d, readOnly: true}
+      volumes:
+        - name: init
+          projected:
+            sources:
+              - configMap: {name: db-init, items: [{key: init.sql, path: 01-init.sql}]}
+              - configMap: {name: postgres-keycloak-init, items: [{key: 02-keycloak.sh, path: 02-keycloak.sh}]}
+  volumeClaimTemplates:
+    - metadata: {name: datos}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 2Gi}}

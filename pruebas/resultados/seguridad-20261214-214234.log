@@ -1,0 +1,100 @@
+
+[1;33m################ PRUEBA 0 · Control positivo: tráfico legítimo con token válido ################[0m
+[1;32m    OK[0m GET con token cliente-corporativo: 200
+
+[1;33m################ PRUEBA 1 · Inyección SQL  ->  403 del WAF ################[0m
+    curl "https://api.logiandes.local/api/pedidos?id=1' OR '1'='1"
+[1;32m    OK[0m Inyección SQL: 403
+    Registro de ModSecurity (reglas del CRS):
+      "ruleId":"932240"
+      "ruleId":"942100"
+      "ruleId":"942130"
+      "ruleId":"942180"
+      "ruleId":"942330"
+      "ruleId":"942370"
+      "ruleId":"942390"
+      "ruleId":"942520"
+      "ruleId":"949110"
+      [id "949110"] [rev ""] [msg "Inbound Anomaly Score Exceeded (Total Score: 40)"]
+
+[1;33m################ PRUEBA 2 · XSS  ->  403 del WAF ################[0m
+    curl "https://api.logiandes.local/api/pedidos?q=<script>alert(1)</script>"
+[1;32m    OK[0m XSS: 403
+    Registro de ModSecurity (reglas del CRS):
+      "ruleId":"941100"
+      "ruleId":"941110"
+      "ruleId":"941160"
+      "ruleId":"941320"
+      "ruleId":"941390"
+      "ruleId":"942100"
+      "ruleId":"942130"
+      "ruleId":"942131"
+      "ruleId":"942180"
+      "ruleId":"942330"
+      "ruleId":"942370"
+      "ruleId":"942390"
+      "ruleId":"942520"
+      "ruleId":"949110"
+      [id "949110"] [rev ""] [msg "Inbound Anomaly Score Exceeded (Total Score: 30)"]
+      [id "949110"] [rev ""] [msg "Inbound Anomaly Score Exceeded (Total Score: 40)"]
+
+[1;33m################ PRUEBA 3 · Ráfaga (HTTP flood): 200 solicitudes/s durante 30 s desde una IP  ->  429 ################[0m
+         http_req_duration..............: avg=743.03ms p(95)=4.24s  max=16.74s  
+         http_reqs......................: 5779   181.133701/s
+         respuestas_200.................: 320    10.029899/s
+         respuestas_429.................: 5459   171.103802/s
+    Registro del borde (limit_req):
+      solicitudes limitadas registradas: 964
+    ¿Servicio estable tras la ráfaga? GET -> 200
+[1;32m    OK[0m Servicio estable tras ráfaga: 200
+
+[1;33m################ PRUEBA 4 · Sin token / token alterado / token caducado  ->  401 ################[0m
+[1;32m    OK[0m Sin token: 401
+[1;32m    OK[0m Token con firma alterada: 401
+    Token de 10 s obtenido; esperando 20 s a que caduque...
+[1;32m    OK[0m Token caducado: 401
+    Registro del servicio de pedidos:
+      2026-12-15 02:43:19,358 [pedidos] INFO 10.244.0.27 - - [15/Dec/2026 02:43:19] "[31m[1mGET /api/pedidos HTTP/1.1[0m" 401 -
+      2026-12-15 02:43:40,044 [pedidos] WARNING 401 GET /api/pedidos ip=10.244.0.1 request_id=71276d2879fbe759429e552268ea9457 motivo=token caducado (exp)
+      2026-12-15 02:43:40,045 [pedidos] INFO 10.244.0.27 - - [15/Dec/2026 02:43:40] "[31m[1mGET /api/pedidos HTTP/1.1[0m" 401 -
+
+[1;33m################ PRUEBA 5 · Rol insuficiente: token de auditor contra operación de escritura  ->  403 ################[0m
+[1;32m    OK[0m Auditor LEE (permitido): 200
+[1;32m    OK[0m Auditor ESCRIBE (denegado): 403
+[1;32m    OK[0m Cliente corporativo ESCRIBE (permitido): 201
+    Registro del servicio de pedidos:
+      2026-12-15 02:43:40,863 [pedidos] WARNING 403 POST /api/pedidos ip=10.244.0.1 request_id=d161ec4a0856c25a16b367035fe3fb01 motivo=rol insuficiente: tiene ['auditor'], requiere uno de ['cliente-corporativo', 'despachador']
+      2026-12-15 02:43:40,863 [pedidos] INFO 10.244.0.27 - - [15/Dec/2026 02:43:40] "[31m[1mPOST /api/pedidos HTTP/1.1[0m" 403 -
+
+[1;33m################ PRUEBA 6 · Conexión sin certificado: pod FUERA de la malla llama a facturación  ->  rechazada ################[0m
+    (Se usa /salud/detalle: Linkerd siempre deja pasar la ruta exacta de la sonda de kubelet, /salud)
+    Política de entrada del proxy de facturación: all-authenticated
+    Salida del pod sin malla: warning: couldn't attach to pod/sin-malla, falling back to streaming logs: Internal error occurred: Internal error occurred: error attaching to container: container is in CONTAINER_EXITED state 
+[1;31m    ERROR[0m Pod sin certificado -> facturación: esperado rechazada, obtenido warning: couldn't attach to pod/sin-malla, falling back to streaming logs: Internal error occurred: Internal error occurred: error attaching to container: container is in CONTAINER_EXITED state 
+    Registro del proxy de facturación:
+      [  1919.995384s]  INFO ThreadId(01) inbound:server{port=8081}: linkerd_app_inbound::policy::http: Request denied server.group=policy.linkerd.io server.kind=server server.name=facturacion-salud route.group= route.kind=default route.name=default client.tls=None(NoClientHello) client.ip=10.244.0.39
+      [  1919.996077s]  INFO ThreadId(01) inbound:server{port=8081}:rescue{client.addr=10.244.0.39:57208}: linkerd_app_core::errors::respond: HTTP/1.1 request failed error=client 10.244.0.39:57208: server: 10.244.0.29:8081: unauthorized request on route error.sources=[unauthorized request on route] path="/salud/detalle"
+
+[1;33m################ PRUEBA 7 · Identidad no autorizada: notificaciones -> facturación  ->  403 por política ################[0m
+[1;32m    OK[0m notificaciones -> facturación (no autorizada): 403
+[1;32m    OK[0m pedidos -> facturación (autorizada): 200
+    Registro del proxy de facturación:
+      [  1919.996077s]  INFO ThreadId(01) inbound:server{port=8081}:rescue{client.addr=10.244.0.39:57208}: linkerd_app_core::errors::respond: HTTP/1.1 request failed error=client 10.244.0.39:57208: server: 10.244.0.29:8081: unauthorized request on route error.sources=[unauthorized request on route] path="/salud/detalle"
+      [  1924.154764s]  INFO ThreadId(01) linkerd_app_inbound::policy::http: Request denied server.group=policy.linkerd.io server.kind=server server.name=facturacion-salud route.group= route.kind=default route.name=default client.tls=Some(Established { client_id: Some(ClientId(Dns(Name("notificaciones.logiandes.serviceaccount.identity.linkerd.cluster.local")))), negotiated_protocol: Some("transport.l5d.io/v1") }) client.ip=10.244.0.31
+      [  1924.154973s]  INFO ThreadId(01) rescue{client.addr=10.244.0.31:47340}: linkerd_app_core::errors::respond: HTTP/2.0 request failed error=client 10.244.0.31:47340: server: 10.244.0.29:4143: unauthorized request on route error.sources=[unauthorized request on route] path="/salud/detalle"
+
+[1;36m================ RESUMEN ================[0m
+OK      | GET con token cliente-corporativo | esperado 200 | obtenido 200
+OK      | Inyección SQL | esperado 403 | obtenido 403
+OK      | XSS | esperado 403 | obtenido 403
+OK      | Servicio estable tras ráfaga | esperado 200 | obtenido 200
+OK      | Sin token | esperado 401 | obtenido 401
+OK      | Token con firma alterada | esperado 401 | obtenido 401
+OK      | Token caducado | esperado 401 | obtenido 401
+OK      | Auditor LEE (permitido) | esperado 200 | obtenido 200
+OK      | Auditor ESCRIBE (denegado) | esperado 403 | obtenido 403
+OK      | Cliente corporativo ESCRIBE (permitido) | esperado 201 | obtenido 201
+REVISAR | Pod sin certificado -> facturación | esperado rechazada | obtenido warning: couldn't attach to pod/sin-malla, falling back to streaming logs: Internal error occurred: Internal error occurred: error attaching to container: container is in CONTAINER_EXITED state 
+OK      | notificaciones -> facturación (no autorizada) | esperado 403 | obtenido 403
+OK      | pedidos -> facturación (autorizada) | esperado 200 | obtenido 200
+Registro completo: C:/Users/ASUS VIVOBOOK/logiandes-espin/pruebas/resultados/seguridad-20261214-214234.log

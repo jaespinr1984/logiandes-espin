@@ -1,0 +1,18 @@
+
+[1;33m################ PRUEBA 0 · Control positivo: tráfico legítimo con token válido ################[0m
+[1;32m    OK[0m GET con token cliente-corporativo: 200
+
+[1;33m################ PRUEBA 6 · Conexión sin certificado: pod FUERA de la malla llama a facturación  ->  rechazada ################[0m
+    (Se usa /salud/detalle: Linkerd siempre deja pasar la ruta exacta de la sonda de kubelet, /salud)
+    Política de entrada del proxy de facturación: all-authenticated
+    Salida del pod sin malla: 403
+[1;32m    OK[0m Pod sin certificado -> facturación: rechazada
+    Registro del proxy de facturación:
+      [  1924.154973s]  INFO ThreadId(01) rescue{client.addr=10.244.0.31:47340}: linkerd_app_core::errors::respond: HTTP/2.0 request failed error=client 10.244.0.31:47340: server: 10.244.0.29:4143: unauthorized request on route error.sources=[unauthorized request on route] path="/salud/detalle"
+      [  2011.424573s]  INFO ThreadId(01) inbound:server{port=8081}: linkerd_app_inbound::policy::http: Request denied server.group=policy.linkerd.io server.kind=server server.name=facturacion-salud route.group= route.kind=default route.name=default client.tls=None(NoClientHello) client.ip=10.244.0.40
+      [  2011.424899s]  INFO ThreadId(01) inbound:server{port=8081}:rescue{client.addr=10.244.0.40:60950}: linkerd_app_core::errors::respond: HTTP/1.1 request failed error=client 10.244.0.40:60950: server: 10.244.0.29:8081: unauthorized request on route error.sources=[unauthorized request on route] path="/salud/detalle"
+
+[1;36m================ RESUMEN ================[0m
+OK      | GET con token cliente-corporativo | esperado 200 | obtenido 200
+OK      | Pod sin certificado -> facturación | esperado rechazada | obtenido rechazada
+Registro completo: C:/Users/ASUS VIVOBOOK/logiandes-espin/pruebas/resultados/seguridad-20261214-214511.log

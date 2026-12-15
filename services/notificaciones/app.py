@@ -4,6 +4,7 @@ Escucha PedidoConfirmado y PedidoCancelado y "envía" (registra) un aviso al cli
 No publica nada, por eso no necesita relevo de outbox.
 """
 from comun import mensajeria
+from comun.salud import iniciar_salud
 
 
 def notificar(cur, msg):
@@ -20,4 +21,5 @@ def notificar(cur, msg):
 
 if __name__ == "__main__":
     mensajeria.configurar_logs()
+    iniciar_salud()                     # /salud en el puerto 8081 (sondas y prueba de políticas)
     mensajeria.consumir("notificaciones", {"PedidoConfirmado": notificar, "PedidoCancelado": notificar})

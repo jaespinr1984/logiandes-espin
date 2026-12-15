@@ -52,6 +52,9 @@ CREATE TABLE IF NOT EXISTS pedidos.pedidos (
   creado_en      timestamptz   NOT NULL DEFAULT now(),
   actualizado_en timestamptz   NOT NULL DEFAULT now()
 );
+-- Tarea 6: texto libre escrito por el cliente (provoca falsos positivos en el WAF)
+ALTER TABLE pedidos.pedidos ADD COLUMN IF NOT EXISTS direccion_entrega text NULL;
+ALTER TABLE pedidos.pedidos ADD COLUMN IF NOT EXISTS observaciones     text NULL;
 
 -- ===== Orquestador de la SAGA (máquina de estados persistida) =====
 CREATE TABLE IF NOT EXISTS orquestador.sagas (

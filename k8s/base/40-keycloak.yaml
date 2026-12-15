@@ -1,0 +1,68 @@
+# Keycloak (proveedor OIDC) con base de datos persistente en el PostgreSQL del proyecto.
+# Importa el realm "logiandes" al arrancar (clientes, roles). Los secretos de los clientes
+# confidenciales NO están en el repositorio: los genera k8s/scripts/03-clientes-keycloak.sh.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: keycloak, namespace: logiandes}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata: {name: keycloak, namespace: logiandes, labels: {app: keycloak}}
+spec:
+  selector: {app: keycloak}
+  ports: [{name: http, port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: keycloak, namespace: logiandes, labels: {app: keycloak}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: keycloak}}
+  template:
+    metadata:
+      labels: {app: keycloak}
+    spec:
+      serviceAccountName: keycloak
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.4
+          args:
+            - start
+            - --import-realm
+            - --http-enabled=true
+            - --http-port=8080
+            - --hostname=https://auth.logiandes.local   # emisor (iss) fijo de los tokens
+            - --proxy-headers=xforwarded                # detrás del borde Nginx
+            - --health-enabled=true
+          env:
+            - {name: KC_DB, value: postgres}
+            - {name: KC_DB_URL, value: "jdbc:postgresql://postgres.logiandes.svc.cluster.local:5432/keycloak"}
+            - {name: KC_DB_USERNAME, value: keycloak}
+            - name: KC_DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: KEYCLOAK_DB_PASSWORD}}
+            - {name: KC_BOOTSTRAP_ADMIN_USERNAME, value: admin}
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: KEYCLOAK_ADMIN_PASSWORD}}
+            - {name: JAVA_OPTS_KC_HEAP, value: "-XX:MaxRAMPercentage=65"}
+          ports:
+            - {containerPort: 8080, name: http}
+            - {containerPort: 9000, name: management}
+          startupProbe:
+            httpGet: {path: /health/started, port: 9000}
+            periodSeconds: 5
+            failureThreshold: 72          # hasta 6 minutos para el primer arranque
+          readinessProbe:
+            httpGet: {path: /health/ready, port: 9000}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health/live, port: 9000}
+            periodSeconds: 30
+          resources:
+            requests: {cpu: 200m, memory: 512Mi}
+            limits: {memory: 1Gi}
+          volumeMounts:
+            - {name: realm, mountPath: /opt/keycloak/data/import, readOnly: true}
+      volumes:
+        - name: realm
+          configMap: {name: keycloak-realm}

@@ -15,6 +15,7 @@ import logging
 from psycopg2.extras import Json
 
 from comun import bd, config, mensajeria
+from comun.salud import iniciar_salud
 
 log = logging.getLogger("orquestador")
 
@@ -93,5 +94,6 @@ EVENTOS = ["PedidoCreado", "CreditoReservado", "CreditoRechazado", "CreditoLiber
 
 if __name__ == "__main__":
     mensajeria.configurar_logs()
+    iniciar_salud()                     # /salud en el puerto 8081 (sondas y prueba de políticas)
     mensajeria.iniciar_relevo()
     mensajeria.consumir("orquestador", {e: manejar_evento for e in EVENTOS})

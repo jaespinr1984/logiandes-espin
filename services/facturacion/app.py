@@ -10,6 +10,7 @@ import os
 import random
 
 from comun import bd, config, mensajeria
+from comun.salud import iniciar_salud
 
 log = logging.getLogger("facturacion")
 LIMITE_CREDITO = float(os.environ.get("LIMITE_CREDITO", "20000"))
@@ -53,6 +54,7 @@ def liberar_credito(cur, msg):                                    # compensació
 
 if __name__ == "__main__":
     mensajeria.configurar_logs()
+    iniciar_salud()                     # /salud en el puerto 8081 (sondas y prueba de políticas)
     mensajeria.iniciar_relevo()
     mensajeria.consumir("facturacion", {"ReservarCredito": reservar_credito,
                                         "LiberarCredito": liberar_credito})

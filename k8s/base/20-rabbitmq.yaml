@@ -1,0 +1,142 @@
+# Clúster RabbitMQ de 3 nodos (misma topología de la Tarea 5) dentro de la malla.
+#  - AMQPS 5671 pasa por el proxy de Linkerd (mTLS de la malla + TLS propio de RabbitMQ).
+#  - El tráfico entre nodos de Erlang (4369, 25672) se excluye del proxy: es el canal interno
+#    de replicación del propio clúster (riesgo residual documentado en el modelo STRIDE).
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: rabbitmq, namespace: logiandes}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq-headless
+  namespace: logiandes
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true       # los nodos se encuentran antes de estar "Ready"
+  selector: {app: rabbitmq}
+  ports:
+    - {name: epmd, port: 4369}
+    - {name: cluster, port: 25672}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq
+  namespace: logiandes
+  labels: {app: rabbitmq}
+  annotations:
+    config.linkerd.io/opaque-ports: "5671"
+spec:
+  selector: {app: rabbitmq}
+  ports:
+    - {name: amqps, port: 5671, targetPort: 5671}
+    - {name: management, port: 15672, targetPort: 15672}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: rabbitmq, namespace: logiandes}
+spec:
+  serviceName: rabbitmq-headless
+  replicas: 3
+  podManagementPolicy: OrderedReady
+  selector: {matchLabels: {app: rabbitmq}}
+  template:
+    metadata:
+      labels: {app: rabbitmq}
+      annotations:
+        config.linkerd.io/opaque-ports: "5671"
+        config.linkerd.io/skip-inbound-ports: "4369,25672"
+        config.linkerd.io/skip-outbound-ports: "4369,25672"
+    spec:
+      serviceAccountName: rabbitmq
+      securityContext: {fsGroup: 999}
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: rabbitmq
+          image: rabbitmq:4.1-management
+          command:
+            - bash
+            - -c
+            - >-
+              echo -n "$RABBITMQ_COOKIE" > /var/lib/rabbitmq/.erlang.cookie &&
+              chmod 600 /var/lib/rabbitmq/.erlang.cookie &&
+              (chown rabbitmq:rabbitmq /var/lib/rabbitmq/.erlang.cookie 2>/dev/null || true) &&
+              exec docker-entrypoint.sh rabbitmq-server
+          env:
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - {name: RABBITMQ_USE_LONGNAME, value: "true"}
+            - {name: RABBITMQ_NODENAME, value: "rabbit@$(POD_NAME).rabbitmq-headless.logiandes.svc.cluster.local"}
+            - name: RABBITMQ_COOKIE
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: RABBITMQ_COOKIE}}
+            - {name: RABBITMQ_DEFAULT_USER, value: admin}
+            - name: RABBITMQ_DEFAULT_PASS
+              valueFrom: {secretKeyRef: {name: logiandes-secretos, key: RABBITMQ_ADMIN_PASS}}
+          ports:
+            - {containerPort: 5671, name: amqps}
+            - {containerPort: 15672, name: management}
+            - {containerPort: 4369, name: epmd}
+            - {containerPort: 25672, name: cluster}
+          readinessProbe:
+            exec: {command: ["rabbitmq-diagnostics", "-q", "ping"]}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            exec: {command: ["rabbitmq-diagnostics", "-q", "status"]}
+            initialDelaySeconds: 90
+            periodSeconds: 30
+            timeoutSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 768Mi}
+          volumeMounts:
+            - {name: datos, mountPath: /var/lib/rabbitmq}
+            - {name: config, mountPath: /etc/rabbitmq/rabbitmq.conf, subPath: rabbitmq.conf}
+            - {name: config, mountPath: /etc/rabbitmq/enabled_plugins, subPath: enabled_plugins}
+            - {name: tls, mountPath: /tls, readOnly: true}
+      volumes:
+        - name: config
+          configMap: {name: rabbitmq-config}
+        - name: tls
+          secret: {secretName: rabbitmq-tls, defaultMode: 0440}
+  volumeClaimTemplates:
+    - metadata: {name: datos}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 1Gi}}
+---
+# Carga la topología (exchanges, 25 colas de quórum, bindings, políticas) y crea un usuario por
+# servicio con contraseña aleatoria y permisos mínimos. Corre una vez, dentro de la malla.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: rabbitmq-init, namespace: logiandes}
+---
+apiVersion: batch/v1
+kind: Job
+metadata: {name: rabbitmq-init, namespace: logiandes}
+spec:
+  backoffLimit: 10
+  template:
+    metadata:
+      labels: {app: rabbitmq-init}
+    spec:
+      serviceAccountName: rabbitmq-init
+      restartPolicy: OnFailure
+      containers:
+        - name: init
+          image: curlimages/curl:8.11.1
+          command: ["sh", "/scripts/inicializar.sh"]
+          envFrom:
+            - secretRef: {name: logiandes-secretos}
+          volumeMounts:
+            - {name: scripts, mountPath: /scripts}
+            - {name: definiciones, mountPath: /definiciones}
+      volumes:
+        - name: scripts
+          configMap: {name: rabbitmq-init-script}
+        - name: definiciones
+          configMap: {name: rabbitmq-definiciones}

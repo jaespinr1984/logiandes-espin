@@ -1,0 +1,15 @@
+# Espacio de nombres del proyecto, incorporado a la malla Linkerd.
+#  - linkerd.io/inject: enabled                 -> todo pod nuevo recibe el proxy de Linkerd
+#  - default-inbound-policy: all-authenticated  -> mTLS ESTRICTO: se rechaza todo tráfico que
+#                                                  no venga de otro proxy de la malla (sin certificado)
+#  - proxy-enable-native-sidecar                -> el proxy es un "native sidecar": los Job terminan
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: logiandes
+  annotations:
+    linkerd.io/inject: enabled
+    config.linkerd.io/default-inbound-policy: all-authenticated
+    config.alpha.linkerd.io/proxy-enable-native-sidecar: "true"
+  labels:
+    proyecto: logiandes
