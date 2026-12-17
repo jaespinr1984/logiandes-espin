@@ -14,18 +14,29 @@ import logging
 import threading
 import uuid
 
+import psycopg2
 from flask import Flask, jsonify, request
 
-from comun import bd, config, estado, mensajeria, metricas
+from comun import bd, config, estado, mensajeria, metricas, trazas
 from comun.seguridad import precargar_claves, requiere_rol
 
 log = logging.getLogger("pedidos")
 app = Flask(__name__)
 metricas.instrumentar_flask(app)
+trazas.instrumentar_flask(app)
 CAMPOS = ("cliente", "origen", "destino", "peso_kg", "valor")
 OPCIONALES = ("direccion_entrega", "observaciones")
 ESCRITURA = ("cliente-corporativo", "despachador")
 LECTURA = ("cliente-corporativo", "despachador", "auditor")
+
+
+@app.errorhandler(psycopg2.OperationalError)
+@app.errorhandler(psycopg2.InterfaceError)
+def bd_no_disponible(e):
+    """Durante un failover de la base (~30 s) se responde 503 con Retry-After: el cliente sabe que puede reintentar.
+    Solo un 201 garantiza que el pedido quedó guardado (en el primario y en una réplica)."""
+    log.warning("Base de datos no disponible: %s", type(e).__name__)
+    return jsonify(error="servicio no disponible temporalmente"), 503, {"Retry-After": "5"}
 
 
 @app.post("/pedidos")
@@ -38,6 +49,7 @@ def crear_pedido():
         return jsonify(error=f"faltan campos: {faltan}"), 400
 
     pedido_id = str(uuid.uuid4())
+    trazas.trace.get_current_span().set_attribute("logiandes.pedido_id", pedido_id)
     with bd.transaccion() as cur:                                   # T1: crear pedido
         cur.execute(
             "INSERT INTO pedidos.pedidos (pedido_id, cliente, origen, destino, peso_kg, valor, estado, "

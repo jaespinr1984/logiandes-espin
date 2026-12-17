@@ -1,0 +1,43 @@
+# La base de datos vive FUERA de Kubernetes (data/: Patroni x3 + etcd x3 + HAProxy).
+# Este Service sin selector le da un nombre estable dentro del clúster; IP_BD la sustituye 02-desplegar.sh.
+# Tramo Pod -> HAProxy -> PostgreSQL: TLS verificado (verify-full) + SCRAM. No lleva mTLS de la malla porque
+# HAProxy no pertenece a ella.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: logiandes
+  labels: {app: postgres-externo}
+  annotations:
+    config.linkerd.io/opaque-ports: "5432"
+spec:
+  clusterIP: None
+  ports:
+    - {name: postgres, port: 5432, targetPort: 5432}
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: postgres-externo
+  namespace: logiandes
+  labels: {kubernetes.io/service-name: postgres, endpointslice.kubernetes.io/managed-by: logiandes}
+addressType: IPv4
+ports: [{name: postgres, port: 5432, protocol: TCP}]
+endpoints: [{addresses: ["IP_BD"], conditions: {ready: true}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: haproxy-metricas, namespace: logiandes, labels: {app: haproxy-metricas}}
+spec:
+  clusterIP: None
+  ports: [{name: metricas, port: 8404, targetPort: 8404}]
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: haproxy-metricas
+  namespace: logiandes
+  labels: {kubernetes.io/service-name: haproxy-metricas, endpointslice.kubernetes.io/managed-by: logiandes}
+addressType: IPv4
+ports: [{name: metricas, port: 8404, protocol: TCP}]
+endpoints: [{addresses: ["IP_BD"], conditions: {ready: true}}]

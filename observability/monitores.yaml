@@ -1,0 +1,7 @@
+# Proyecto final · observabilidad. Lo aplica scripts/plataforma/observabilidad.sh
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata: {name: logiandes-borde, namespace: logiandes}
+spec:
+  selector: {matchLabels: {app: gateway}}
+  podMetricsEndpoints: [{port: metricas, interval: 5s, scrapeTimeout: 4s}]

@@ -1,6 +1,6 @@
 export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")"
-EVID=../evidencias/tarea4
+EVID=${EVID_ALMACEN:-../evidencias/tarea4}
 mkdir -p "$EVID" secretos ca-publica
 if [ ! -f .env ]; then
   echo "Falta el archivo .env. Copia .env.example como .env y cambia las claves."

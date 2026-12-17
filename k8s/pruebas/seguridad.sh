@@ -63,7 +63,7 @@ if corre 4; then
   echo "    Token de 10 s obtenido; esperando 20 s a que caduque..."; sleep 20
   c=$(api -o "$DESCARTE" -w '%{http_code}' -H "Authorization: Bearer $T_CORTO" "$API"); esperar "Token caducado" 401 "$c"
   echo "    Registro del servicio de pedidos:"
-  $K logs deploy/pedidos -c pedidos --since=1m | grep -E ' 401 ' | tail -3 | sed 's/^/      /'
+  $K logs deploy/pedidos -c pedidos --since=1m | grep -E '"401 ' | tail -3 | sed 's/^/      /'
 fi
 
 if corre 5; then
@@ -73,7 +73,7 @@ if corre 5; then
   c=$(api -o "$DESCARTE" -w '%{http_code}' -X POST -H "Authorization: Bearer $T_AUDITOR" -H "Content-Type: application/json" -d "$CUERPO" "$API"); esperar "Auditor ESCRIBE (denegado)" 403 "$c"
   c=$(api -o "$DESCARTE" -w '%{http_code}' -X POST -H "Authorization: Bearer $T_CLIENTE" -H "Content-Type: application/json" -d "$CUERPO" "$API"); esperar "Cliente corporativo ESCRIBE (permitido)" 201 "$c"
   echo "    Registro del servicio de pedidos:"
-  $K logs deploy/pedidos -c pedidos --since=1m | grep -E ' 403 ' | tail -2 | sed 's/^/      /'
+  $K logs deploy/pedidos -c pedidos --since=1m | grep -E '"403 ' | tail -2 | sed 's/^/      /'
 fi
 
 if corre 6; then

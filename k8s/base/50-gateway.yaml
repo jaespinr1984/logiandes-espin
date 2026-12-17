@@ -14,13 +14,13 @@ metadata: {name: gateway, namespace: logiandes, labels: {app: gateway}}
 spec:
   type: LoadBalancer            # en Docker Desktop queda publicado en https://localhost:443
   selector: {app: gateway}
-  ports: [{name: https, port: 443, targetPort: 8443}]
+  ports: [{name: https, port: 443, targetPort: 8443, nodePort: 30443}]   # fijo: lo usa el balanceador externo
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata: {name: gateway, namespace: logiandes, labels: {app: gateway}}
 spec:
-  replicas: 1
+  replicas: 2                   # proyecto final: el borde deja de ser punto único de falla (R-19)
   selector: {matchLabels: {app: gateway}}
   template:
     metadata:
@@ -32,6 +32,11 @@ spec:
         config.linkerd.io/skip-inbound-ports: "8443"
     spec:
       serviceAccountName: gateway
+      topologySpreadConstraints:
+        - {maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway, labelSelector: {matchLabels: {app: gateway}}}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
       containers:
         - name: gateway
           image: owasp/modsecurity-crs:4.25.2-nginx-lts
@@ -64,6 +69,15 @@ spec:
             - {name: nginx, mountPath: /etc/nginx/templates/conf.d/default.conf.template, subPath: default.conf.template}
             - {name: nginx, mountPath: /etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf, subPath: REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf}
             - {name: tls, mountPath: /etc/nginx/tls, readOnly: true}
+        - name: exportador              # métricas del borde (ver services/borde/exportador.py)
+          image: logiandes/servicios:pf2
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "borde.exportador"]
+          ports: [{containerPort: 9113, name: metricas}]
+          securityContext: {runAsNonRoot: true, runAsUser: 10001, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 96Mi}
       volumes:
         - name: nginx
           configMap: {name: gateway-nginx}

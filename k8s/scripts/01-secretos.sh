@@ -36,7 +36,7 @@ paso "3/3 Secrets de Kubernetes"
 kubectl apply -f "$RAIZ/k8s/base/00-namespace.yaml"
 # kubectl no permite mezclar --from-env-file con --from-literal: se arma un solo archivo
 { cat "$SECRETOS/credenciales.env"
-  echo "DB_DSN=postgresql://logiandes:${POSTGRES_PASSWORD}@postgres.logiandes.svc.cluster.local:5432/logiandes"
+  echo "DB_DSN=postgresql://logiandes:${POSTGRES_PASSWORD}@postgres.logiandes.svc.cluster.local:5432/logiandes?sslmode=verify-full&sslrootcert=/tls/bd-ca.crt&connect_timeout=5"
 } > "$SECRETOS/secret-logiandes.env"
 kubectl -n "$NS" create secret generic logiandes-secretos \
   --from-env-file="$SECRETOS/secret-logiandes.env" \
@@ -47,4 +47,6 @@ kubectl -n "$NS" create secret generic rabbitmq-tls \
 kubectl -n "$NS" create secret tls gateway-tls \
   --cert="$SECRETOS/gateway.crt" --key="$SECRETOS/gateway.key" \
   --dry-run=client -o yaml | kubectl apply -f -
-ok "Secrets creados: logiandes-secretos, rabbitmq-tls, gateway-tls"
+[ -s "$SECRETOS/bd-ca.crt" ] || { error "falta .secretos/bd-ca.crt: levanta antes la capa de datos (make up)"; exit 1; }
+kubectl -n "$NS" create secret generic bd-ca --from-file=ca.crt="$SECRETOS/bd-ca.crt" --dry-run=client -o yaml | kubectl apply -f -
+ok "Secrets creados: bd-ca, logiandes-secretos, rabbitmq-tls, gateway-tls"

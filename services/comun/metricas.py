@@ -2,6 +2,7 @@
 
   http_server_request_duration_seconds   histograma por método, ruta y código (nombre de OpenTelemetry).
                                          Prometheus Adapter deriva de su _count las solicitudes/s por Pod.
+  logiandes_bd_transaccion_segundos      duración de las transacciones (presupuesto de latencia de los datos).
   logiandes_mensajes_total               mensajes tratados por los consumidores, según el resultado.
 """
 import os
@@ -13,6 +14,10 @@ DURACION = Histogram(
     "http_server_request_duration_seconds", "Duración de las solicitudes HTTP de la API",
     ["http_request_method", "http_route", "http_response_status_code"],
     buckets=(.01, .025, .05, .1, .2, .3, .4, .6, 1, 2, 5, 10),      # 0,4 s = umbral del SLO
+)
+BD = Histogram(
+    "logiandes_bd_transaccion_segundos", "Duración de las transacciones en PostgreSQL, COMMIT síncrono incluido",
+    ["operacion"], buckets=(.002, .005, .01, .025, .05, .1, .2, .4, 1, 5),
 )
 MENSAJES = Counter("logiandes_mensajes_total", "Mensajes tratados por el consumidor", ["resultado"])
 

@@ -1,0 +1,8 @@
+NAME         IMAGE                                      STATUS
+cliente-s3   pgsty/mc:RELEASE.2026-12-07T07-00-00Z      Up 10 seconds
+kes          pgsty/kes:RELEASE.2026-10-26T00-00-00Z     Up 9 seconds
+minio1       pgsty/minio:RELEASE.2026-08-04T00-00-00Z   Up 8 seconds
+minio2       pgsty/minio:RELEASE.2026-08-04T00-00-00Z   Up 9 seconds
+minio3       pgsty/minio:RELEASE.2026-08-04T00-00-00Z   Up 8 seconds
+minio4       pgsty/minio:RELEASE.2026-08-04T00-00-00Z   Up 9 seconds
+vault        hashicorp/vault:2.2.2                      Up 37 seconds

@@ -1,0 +1,47 @@
+# Proyecto final · observabilidad. Lo aplica scripts/plataforma/observabilidad.sh
+# Tempo en un solo proceso: recibe trazas por OTLP y las guarda 3 días.
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: tempo, namespace: monitoreo}
+data:
+  tempo.yaml: |
+    server: {http_listen_port: 3200, log_level: warn}
+    distributor:
+      receivers: {otlp: {protocols: {grpc: {endpoint: "0.0.0.0:4317"}}}}
+    ingester: {max_block_duration: 5m}
+    compactor: {compaction: {block_retention: 72h}}
+    storage:
+      trace: {backend: local, wal: {path: /var/tempo/wal}, local: {path: /var/tempo/blocks}}
+    usage_report: {reporting_enabled: false}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: tempo, namespace: monitoreo, labels: {app: tempo}}
+spec:
+  selector: {app: tempo}
+  ports: [{name: http, port: 3200}, {name: otlp-grpc, port: 4317}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: tempo, namespace: monitoreo}
+spec:
+  serviceName: tempo
+  replicas: 1
+  selector: {matchLabels: {app: tempo}}
+  template:
+    metadata: {labels: {app: tempo}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001}
+      containers:
+        - name: tempo
+          image: grafana/tempo:2.7.2
+          args: ["-config.file=/etc/tempo/tempo.yaml"]
+          ports: [{containerPort: 3200}, {containerPort: 4317}]
+          readinessProbe: {httpGet: {path: /ready, port: 3200}, periodSeconds: 5, failureThreshold: 30}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 768Mi}
+          volumeMounts: [{name: config, mountPath: /etc/tempo}, {name: datos, mountPath: /var/tempo}]
+      volumes: [{name: config, configMap: {name: tempo}}, {name: datos, emptyDir: {sizeLimit: 3Gi}}]

@@ -1,4 +1,4 @@
-# Keycloak (proveedor OIDC) con base de datos persistente en el PostgreSQL del proyecto.
+# Keycloak (proveedor OIDC) con base de datos persistente en el clúster PostgreSQL externo (data/).
 # Importa el realm "logiandes" al arrancar (clientes, roles). Los secretos de los clientes
 # confidenciales NO están en el repositorio: los genera k8s/scripts/03-clientes-keycloak.sh.
 apiVersion: v1
@@ -37,7 +37,7 @@ spec:
             - --health-enabled=true
           env:
             - {name: KC_DB, value: postgres}
-            - {name: KC_DB_URL, value: "jdbc:postgresql://postgres.logiandes.svc.cluster.local:5432/keycloak"}
+            - {name: KC_DB_URL, value: "jdbc:postgresql://postgres.logiandes.svc.cluster.local:5432/keycloak?sslmode=verify-full&sslrootcert=/certs-bd/ca.crt"}
             - {name: KC_DB_USERNAME, value: keycloak}
             - name: KC_DB_PASSWORD
               valueFrom: {secretKeyRef: {name: logiandes-secretos, key: KEYCLOAK_DB_PASSWORD}}
@@ -63,6 +63,9 @@ spec:
             limits: {memory: 1Gi}
           volumeMounts:
             - {name: realm, mountPath: /opt/keycloak/data/import, readOnly: true}
+            - {name: bd-ca, mountPath: /certs-bd, readOnly: true}
       volumes:
         - name: realm
           configMap: {name: keycloak-realm}
+        - name: bd-ca
+          secret: {secretName: bd-ca, items: [{key: ca.crt, path: ca.crt}]}

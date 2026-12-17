@@ -1,6 +1,6 @@
 export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")"
-EVID=../evidencias
+EVID=${EVID_DATOS:-../evidencias}
 mkdir -p "$EVID"
 
 nodo_vivo() {

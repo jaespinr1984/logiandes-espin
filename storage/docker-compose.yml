@@ -1,4 +1,4 @@
-name: logiandes-almacen
+name: logiandes-pf-almacen          # proyecto final: volúmenes propios
 
 x-minio: &minio
   image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z

@@ -14,10 +14,24 @@ limit_req_zone $binary_remote_addr zone=auth_por_ip:10m rate=5r/s;
 limit_req_status 429;
 limit_req_log_level warn;
 
+# ---------- Registro de acceso en JSON (Loki) y métricas (exportador en el mismo Pod, UDP local) ----------
+# Sin la cadena de consulta ni cabeceras: no se registran tokens ni datos personales.
+# "upstream" vacío = la solicitud no llegó al servicio (la cortó el WAF o el límite de tasa).
+log_format borde_json escape=json '{"ts":"$time_iso8601","servicio":"gateway","sitio":"$sitio","ip":"$remote_addr",'
+    '"metodo":"$request_method","ruta":"$uri","estado":"$status","upstream":"$upstream_status",'
+    '"duracion":"$request_time","request_id":"$request_id","trace_id":"$upstream_http_x_trace_id"}';
+map $host $sitio {
+    api.logiandes.local  api;
+    auth.logiandes.local auth;
+    default              otro;
+}
+
 # ---------- API pública: https://api.logiandes.local ----------
 server {
     listen 8443 ssl;
     server_name api.logiandes.local;
+    access_log /dev/stdout borde_json;
+    access_log syslog:server=127.0.0.1:5514,tag=borde borde_json;
 
     ssl_certificate     /etc/nginx/tls/tls.crt;
     ssl_certificate_key /etc/nginx/tls/tls.key;
@@ -33,6 +47,7 @@ server {
         proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header X-Request-ID      $request_id;
+        proxy_set_header traceparent       "";      # nadie de fuera decide nuestras trazas
     }
 
     location / {
@@ -44,6 +59,8 @@ server {
 server {
     listen 8443 ssl;
     server_name auth.logiandes.local;
+    access_log /dev/stdout borde_json;
+    access_log syslog:server=127.0.0.1:5514,tag=borde borde_json;
 
     ssl_certificate     /etc/nginx/tls/tls.crt;
     ssl_certificate_key /etc/nginx/tls/tls.key;

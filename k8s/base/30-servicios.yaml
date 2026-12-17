@@ -1,5 +1,5 @@
 # Servicios de la Tarea 5 en Kubernetes: una ServiceAccount (= identidad en la malla) por servicio.
-# La imagen se construye en tu PC con:  docker build -t logiandes/servicios:t7c services/
+# La imagen se construye en tu PC con:  docker build -t logiandes/servicios:pf2 services/
 # Tarea 7: requests, limits, tres sondas y puerto de métricas 9090. Las líneas "# dimensionado:" las
 # actualiza scaling/scripts/04-dimensionar.sh con el consumo medido.
 ---
@@ -31,15 +31,23 @@ spec:
     spec:
       terminationGracePeriodSeconds: 30  # mayor que ESPERA_CIERRE (8 s)
       serviceAccountName: pedidos
+      topologySpreadConstraints:         # réplicas repartidas entre nodos: perder uno no las quita todas
+        - {maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway, labelSelector: {matchLabels: {app: pedidos}}}
+      tolerations:                       # si un nodo cae, reubicar a los 30 s (por defecto serían 5 min)
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: pedidos
-          image: logiandes/servicios:t7c
+          image: logiandes/servicios:pf2
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "pedidos.app"]
           ports: [{containerPort: 8080, name: http}, {containerPort: 9090, name: metricas}]
           env:
             - {name: SERVICIO, value: pedidos}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.monitoreo.svc.cluster.local:4318"}
+            - {name: OTEL_TRACES_SAMPLER, value: parentbased_traceidratio}
+            - {name: OTEL_TRACES_SAMPLER_ARG, value: "1.0"}   # 1.0 = todas las trazas
             - {name: RABBIT_HOSTS, value: rabbitmq}
             - {name: RABBIT_USER, value: pedidos}
             - name: RABBIT_PASS
@@ -76,9 +84,10 @@ spec:
             - {name: rabbitmq-ca, mountPath: /tls, readOnly: true}
       volumes:
         - name: rabbitmq-ca
-          secret:
-            secretName: rabbitmq-tls
-            items: [{key: ca.crt, path: ca.crt}]
+          projected:                     # CA de RabbitMQ y CA de la base de datos externa
+            sources:
+              - secret: {name: rabbitmq-tls, items: [{key: ca.crt, path: ca.crt}]}
+              - secret: {name: bd-ca, items: [{key: ca.crt, path: bd-ca.crt}]}
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -108,15 +117,23 @@ spec:
     spec:
       terminationGracePeriodSeconds: 30  # mayor que ESPERA_CIERRE (8 s)
       serviceAccountName: orquestador
+      topologySpreadConstraints:         # réplicas repartidas entre nodos: perder uno no las quita todas
+        - {maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway, labelSelector: {matchLabels: {app: orquestador}}}
+      tolerations:                       # si un nodo cae, reubicar a los 30 s (por defecto serían 5 min)
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: orquestador
-          image: logiandes/servicios:t7c
+          image: logiandes/servicios:pf2
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "orquestador.app"]
           ports: [{containerPort: 8081, name: salud}, {containerPort: 9090, name: metricas}]
           env:
             - {name: SERVICIO, value: orquestador}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.monitoreo.svc.cluster.local:4318"}
+            - {name: OTEL_TRACES_SAMPLER, value: parentbased_traceidratio}
+            - {name: OTEL_TRACES_SAMPLER_ARG, value: "1.0"}   # 1.0 = todas las trazas
             - {name: RABBIT_HOSTS, value: rabbitmq}
             - {name: RABBIT_USER, value: orquestador}
             - name: RABBIT_PASS
@@ -149,9 +166,10 @@ spec:
             - {name: rabbitmq-ca, mountPath: /tls, readOnly: true}
       volumes:
         - name: rabbitmq-ca
-          secret:
-            secretName: rabbitmq-tls
-            items: [{key: ca.crt, path: ca.crt}]
+          projected:                     # CA de RabbitMQ y CA de la base de datos externa
+            sources:
+              - secret: {name: rabbitmq-tls, items: [{key: ca.crt, path: ca.crt}]}
+              - secret: {name: bd-ca, items: [{key: ca.crt, path: bd-ca.crt}]}
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -181,15 +199,23 @@ spec:
     spec:
       terminationGracePeriodSeconds: 30  # mayor que ESPERA_CIERRE (8 s)
       serviceAccountName: facturacion
+      topologySpreadConstraints:         # réplicas repartidas entre nodos: perder uno no las quita todas
+        - {maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway, labelSelector: {matchLabels: {app: facturacion}}}
+      tolerations:                       # si un nodo cae, reubicar a los 30 s (por defecto serían 5 min)
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: facturacion
-          image: logiandes/servicios:t7c
+          image: logiandes/servicios:pf2
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "facturacion.app"]
           ports: [{containerPort: 8081, name: salud}, {containerPort: 9090, name: metricas}]
           env:
             - {name: SERVICIO, value: facturacion}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.monitoreo.svc.cluster.local:4318"}
+            - {name: OTEL_TRACES_SAMPLER, value: parentbased_traceidratio}
+            - {name: OTEL_TRACES_SAMPLER_ARG, value: "1.0"}   # 1.0 = todas las trazas
             - {name: RABBIT_HOSTS, value: rabbitmq}
             - {name: RABBIT_USER, value: facturacion}
             - name: RABBIT_PASS
@@ -224,9 +250,10 @@ spec:
             - {name: rabbitmq-ca, mountPath: /tls, readOnly: true}
       volumes:
         - name: rabbitmq-ca
-          secret:
-            secretName: rabbitmq-tls
-            items: [{key: ca.crt, path: ca.crt}]
+          projected:                     # CA de RabbitMQ y CA de la base de datos externa
+            sources:
+              - secret: {name: rabbitmq-tls, items: [{key: ca.crt, path: ca.crt}]}
+              - secret: {name: bd-ca, items: [{key: ca.crt, path: bd-ca.crt}]}
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -256,15 +283,23 @@ spec:
     spec:
       terminationGracePeriodSeconds: 30  # mayor que ESPERA_CIERRE (8 s)
       serviceAccountName: rastreo
+      topologySpreadConstraints:         # réplicas repartidas entre nodos: perder uno no las quita todas
+        - {maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway, labelSelector: {matchLabels: {app: rastreo}}}
+      tolerations:                       # si un nodo cae, reubicar a los 30 s (por defecto serían 5 min)
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: rastreo
-          image: logiandes/servicios:t7c
+          image: logiandes/servicios:pf2
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "rastreo.app"]
           ports: [{containerPort: 8081, name: salud}, {containerPort: 9090, name: metricas}]
           env:
             - {name: SERVICIO, value: rastreo}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.monitoreo.svc.cluster.local:4318"}
+            - {name: OTEL_TRACES_SAMPLER, value: parentbased_traceidratio}
+            - {name: OTEL_TRACES_SAMPLER_ARG, value: "1.0"}   # 1.0 = todas las trazas
             - {name: RABBIT_HOSTS, value: rabbitmq}
             - {name: RABBIT_USER, value: rastreo}
             - name: RABBIT_PASS
@@ -298,9 +333,10 @@ spec:
             - {name: rabbitmq-ca, mountPath: /tls, readOnly: true}
       volumes:
         - name: rabbitmq-ca
-          secret:
-            secretName: rabbitmq-tls
-            items: [{key: ca.crt, path: ca.crt}]
+          projected:                     # CA de RabbitMQ y CA de la base de datos externa
+            sources:
+              - secret: {name: rabbitmq-tls, items: [{key: ca.crt, path: ca.crt}]}
+              - secret: {name: bd-ca, items: [{key: ca.crt, path: bd-ca.crt}]}
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -330,15 +366,23 @@ spec:
     spec:
       terminationGracePeriodSeconds: 30  # mayor que ESPERA_CIERRE (8 s)
       serviceAccountName: notificaciones
+      topologySpreadConstraints:         # réplicas repartidas entre nodos: perder uno no las quita todas
+        - {maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway, labelSelector: {matchLabels: {app: notificaciones}}}
+      tolerations:                       # si un nodo cae, reubicar a los 30 s (por defecto serían 5 min)
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: notificaciones
-          image: logiandes/servicios:t7c
+          image: logiandes/servicios:pf2
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "notificaciones.app"]
           ports: [{containerPort: 8081, name: salud}, {containerPort: 9090, name: metricas}]
           env:
             - {name: SERVICIO, value: notificaciones}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.monitoreo.svc.cluster.local:4318"}
+            - {name: OTEL_TRACES_SAMPLER, value: parentbased_traceidratio}
+            - {name: OTEL_TRACES_SAMPLER_ARG, value: "1.0"}   # 1.0 = todas las trazas
             - {name: RABBIT_HOSTS, value: rabbitmq}
             - {name: RABBIT_USER, value: notificaciones}
             - name: RABBIT_PASS
@@ -370,6 +414,7 @@ spec:
             - {name: rabbitmq-ca, mountPath: /tls, readOnly: true}
       volumes:
         - name: rabbitmq-ca
-          secret:
-            secretName: rabbitmq-tls
-            items: [{key: ca.crt, path: ca.crt}]
+          projected:                     # CA de RabbitMQ y CA de la base de datos externa
+            sources:
+              - secret: {name: rabbitmq-tls, items: [{key: ca.crt, path: ca.crt}]}
+              - secret: {name: bd-ca, items: [{key: ca.crt, path: bd-ca.crt}]}

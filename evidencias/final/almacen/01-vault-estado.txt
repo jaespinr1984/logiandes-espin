@@ -1,0 +1,19 @@
+Key                     Value
+---                     -----
+Seal Type               shamir
+Initialized             true
+Sealed                  false
+Total Shares            5
+Threshold               3
+Version                 2.2.2
+Build Date              2026-11-11T13:53:02Z
+Storage Type            raft
+Cluster Name            vault-cluster-07ada464
+Cluster ID              f46c885c-063a-bbad-451d-b0066d14094c
+Removed From Cluster    false
+HA Enabled              true
+HA Cluster              https://vault.datos.logiandes.local:8201
+HA Mode                 active
+Active Since            2026-12-17T03:16:11.65594921Z
+Raft Committed Index    55
+Raft Applied Index      55

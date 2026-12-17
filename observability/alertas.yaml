@@ -1,0 +1,99 @@
+# Proyecto final · observabilidad. Lo aplica scripts/plataforma/observabilidad.sh
+# SLO de la API (Tarea 1): 99,9 % de disponibilidad en 30 días -> presupuesto de error 0,1 % (43 min 12 s al mes).
+# Velocidad de consumo (burn rate) = tasa de error / 0,001. Cada alerta exige una ventana larga (hay un problema real)
+# y otra corta (el problema SIGUE): así avisa pronto y se apaga sola poco después de resolverse.
+#   14,4x en 1 h  -> gasta el 2 % del presupuesto mensual en una hora    | 6x en 6 h -> 5 %  | 1x en 3 días -> 10 %
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: {name: logiandes-slo, namespace: monitoreo}
+spec:
+  groups:
+    - name: logiandes-sli
+      interval: 15s
+      rules:
+        - record: logiandes:api_errores:ratio_5m
+          expr: '(sum(rate(borde_solicitudes_total{sitio="api",origen=~"servicio|borde",estado=~"5.."}[5m])) or vector(0)) / (sum(rate(borde_solicitudes_total{sitio="api",origen=~"servicio|borde"}[5m])) > 0)'
+        - record: logiandes:api_errores:ratio_30m
+          expr: '(sum(rate(borde_solicitudes_total{sitio="api",origen=~"servicio|borde",estado=~"5.."}[30m])) or vector(0)) / (sum(rate(borde_solicitudes_total{sitio="api",origen=~"servicio|borde"}[30m])) > 0)'
+        - record: logiandes:api_errores:ratio_1h
+          expr: '(sum(rate(borde_solicitudes_total{sitio="api",origen=~"servicio|borde",estado=~"5.."}[1h])) or vector(0)) / (sum(rate(borde_solicitudes_total{sitio="api",origen=~"servicio|borde"}[1h])) > 0)'
+        - record: logiandes:api_errores:ratio_6h
+          expr: '(sum(rate(borde_solicitudes_total{sitio="api",origen=~"servicio|borde",estado=~"5.."}[6h])) or vector(0)) / (sum(rate(borde_solicitudes_total{sitio="api",origen=~"servicio|borde"}[6h])) > 0)'
+        - record: logiandes:api_errores:ratio_3d
+          expr: '(sum(rate(borde_solicitudes_total{sitio="api",origen=~"servicio|borde",estado=~"5.."}[3d])) or vector(0)) / (sum(rate(borde_solicitudes_total{sitio="api",origen=~"servicio|borde"}[3d])) > 0)'
+        - record: logiandes:api_latencia:p95_5m
+          expr: 'histogram_quantile(0.95, sum by (le) (rate(borde_duracion_segundos_bucket{sitio="api"}[5m])))'
+    - name: logiandes-slo
+      rules:
+        - alert: PresupuestoConsumoRapido
+          expr: 'logiandes:api_errores:ratio_1h > 14.4 * 0.001 and logiandes:api_errores:ratio_5m > 14.4 * 0.001'
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: "La API consume su presupuesto de error 14 veces más rápido de lo permitido"
+            runbook_url: "https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#presupuestoconsumorapido"
+        - alert: PresupuestoConsumoMedio
+          expr: 'logiandes:api_errores:ratio_6h > 6 * 0.001 and logiandes:api_errores:ratio_30m > 6 * 0.001'
+          for: 5m
+          labels: {severity: critical}
+          annotations:
+            summary: "La API consume su presupuesto de error 6 veces más rápido de lo permitido"
+            runbook_url: "https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#presupuestoconsumomedio"
+        - alert: PresupuestoConsumoLento
+          expr: 'logiandes:api_errores:ratio_3d > 1 * 0.001 and logiandes:api_errores:ratio_6h > 1 * 0.001'
+          for: 30m
+          labels: {severity: warning}
+          annotations:
+            summary: "Errores persistentes: el presupuesto del mes se agotaría"
+            runbook_url: "https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#presupuestoconsumolento"
+        - alert: LatenciaAltaApi
+          expr: 'logiandes:api_latencia:p95_5m > 0.4'
+          for: 5m
+          labels: {severity: warning}
+          annotations:
+            summary: "p95 de la API por encima de 400 ms"
+            runbook_url: "https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#latenciaaltaapi"
+    - name: logiandes-componentes
+      rules:
+        - alert: BaseSinPrimario
+          expr: 'max(haproxy_backend_active_servers{proxy="postgres_rw"}) < 1'
+          for: 10s
+          labels: {severity: critical}
+          annotations:
+            summary: "Ningún nodo PostgreSQL acepta escrituras"
+            runbook_url: "https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#basesinprimario"
+        - alert: BaseConDosPrimarios
+          expr: 'max(haproxy_backend_active_servers{proxy="postgres_rw"}) > 1'
+          for: 0s
+          labels: {severity: critical}
+          annotations:
+            summary: "Más de un PostgreSQL se declara primario (split-brain)"
+            runbook_url: "https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#basecondosprimarios"
+        - alert: MensajesEnDLQ
+          expr: 'sum by (queue) (max by (queue) (rabbitmq_detailed_queue_messages{queue=~"q[.].*dlq"})) > 0'
+          for: 1m
+          labels: {severity: warning}
+          annotations:
+            summary: "Hay mensajes fallidos en {{ $labels.queue }}"
+            runbook_url: "https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#mensajesendlq"
+        - alert: ColaAtascada
+          expr: 'max by (queue) (rabbitmq_detailed_queue_messages{queue=~"q[.][a-z]+"}) > 500 and max by (queue) (deriv(rabbitmq_detailed_queue_messages{queue=~"q[.][a-z]+"}[5m])) >= 0'
+          for: 5m
+          labels: {severity: warning}
+          annotations:
+            summary: "{{ $labels.queue }} tiene más de 500 mensajes y no baja"
+            runbook_url: "https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#colaatascada"
+        - alert: NodoNoDisponible
+          expr: 'kube_node_status_condition{condition="Ready",status="true"} == 0'
+          for: 30s
+          labels: {severity: critical}
+          annotations:
+            summary: "El nodo {{ $labels.node }} no está disponible"
+            runbook_url: "https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#nodonodisponible"
+        - alert: AtaqueEnElBorde
+          expr: 'sum(rate(borde_solicitudes_total{origen="waf"}[5m])) > 1'
+          for: 2m
+          labels: {severity: warning}
+          annotations:
+            summary: "El WAF bloquea más de 1 solicitud por segundo"
+            runbook_url: "https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#ataqueenelborde"

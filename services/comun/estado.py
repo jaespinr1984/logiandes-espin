@@ -61,6 +61,8 @@ def cierre_ordenado(al_drenar=None):
             al_drenar()
         time.sleep(espera)
         log.info("Cierre ordenado completo")
+        from . import trazas
+        trazas.cerrar()
         os._exit(0)
 
     def _manejador(*_):

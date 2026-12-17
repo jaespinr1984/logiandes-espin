@@ -7,11 +7,11 @@ set -euo pipefail
 K="kubectl -n $NS"
 
 paso "1/8 Imagen de los servicios (Docker Desktop la comparte con su Kubernetes)"
-docker build -t logiandes/servicios:t7c "$RAIZ/services"
+docker build -t logiandes/servicios:pf2 "$RAIZ/services"
+docker run --rm logiandes/servicios:pf2 python -m pruebas.prueba_trazas   # si falla, no se despliega nada
 
 paso "2/8 ConfigMaps a partir de los archivos del repositorio"
 cm() { $K create configmap "$@" --dry-run=client -o yaml | kubectl apply -f -; }
-cm db-init                --from-file=init.sql="$RAIZ/db/init.sql"
 cm rabbitmq-config        --from-file="$RAIZ/k8s/rabbitmq/rabbitmq.conf" --from-file="$RAIZ/messaging/rabbitmq/enabled_plugins"
 cm rabbitmq-init-script   --from-file="$RAIZ/k8s/rabbitmq/inicializar.sh"
 cm rabbitmq-definiciones  --from-file="$RAIZ/messaging/definiciones-topologia.json"
@@ -19,9 +19,10 @@ cm keycloak-realm         --from-file=logiandes-realm.json="$RAIZ/k8s/keycloak/r
 cm gateway-nginx          --from-file="$RAIZ/k8s/gateway/default.conf.template" \
                           --from-file="$RAIZ/k8s/gateway/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf"
 
-paso "3/8 PostgreSQL"
-kubectl apply -f "$RAIZ/k8s/base/10-postgres.yaml"
-$K rollout status statefulset/postgres --timeout=300s
+paso "3/8 Conexión con la base de datos externa"
+IP_BD=$(grep '^IP_BD_KIND=' "$RAIZ/data/.env" | cut -d= -f2 | tr -d '\r')
+[ -n "$IP_BD" ] || { error "falta IP_BD_KIND en data/.env (make up)"; exit 1; }
+sed "s/IP_BD\"/$IP_BD\"/" "$RAIZ/k8s/base/10-base-datos.yaml" | kubectl apply -f -
 
 paso "4/8 RabbitMQ (3 nodos, uno tras otro: 3-6 minutos)"
 kubectl apply -f "$RAIZ/k8s/base/20-rabbitmq.yaml"
@@ -44,7 +45,7 @@ kubectl apply -f "$RAIZ/k8s/base/50-gateway.yaml"
 $K rollout status deployment/gateway --timeout=300s
 
 paso "8/8 Políticas de autorización por identidad (Linkerd)"
-kubectl apply -f "$RAIZ/k8s/base/60-politicas-malla.yaml"
+kubectl apply -f "$RAIZ/k8s/base/60-politicas-malla.yaml" -f "$RAIZ/k8s/base/70-disponibilidad.yaml"
 
 paso "Estado"
 $K get pods -o wide

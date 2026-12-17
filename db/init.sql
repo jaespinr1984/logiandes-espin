@@ -20,6 +20,8 @@ BEGIN
       creado_en    timestamptz NOT NULL DEFAULT now(),
       enviado_en   timestamptz NULL
     )$f$, esq);
+  -- Proyecto final: contexto de traza (W3C traceparent) que el relevo copia a la cabecera del mensaje
+  EXECUTE format('ALTER TABLE %I.outbox ADD COLUMN IF NOT EXISTS traza text NULL', esq);
   EXECUTE format('CREATE INDEX IF NOT EXISTS outbox_pendientes ON %I.outbox (id) WHERE enviado_en IS NULL', esq);
   EXECUTE format($f$
     CREATE TABLE IF NOT EXISTS %I.mensajes_procesados (

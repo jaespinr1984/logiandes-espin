@@ -5,6 +5,7 @@ Todo lo de RabbitMQ en un solo lugar:
   - consumir()          consumidor con ack manual, prefetch acotado, IDEMPOTENCIA,
                         reintentos con espera (5 s / 30 s / 2 min) y DLQ
 """
+import contextlib
 import json
 import logging
 import random
@@ -15,7 +16,7 @@ import time
 import pika
 import pika.exceptions
 
-from . import bd, config, estado, metricas
+from . import bd, config, estado, metricas, registro, trazas
 
 log = logging.getLogger(__name__)
 _activos = {}                      # consumidores en marcha: hilo -> (conexión, canal)
@@ -53,24 +54,37 @@ def _propiedades(message_id, correlation_id, tipo, headers=None):
 
 
 # ----------------------------------------------------------------------------- outbox
+def _tramo_publicar(traza, tipo, exchange, routing_key):
+    if not traza:
+        return contextlib.nullcontext()
+    return trazas.tracer.start_as_current_span(
+        f"publicar {tipo}", context=trazas.desde(traza), kind=trazas.SpanKind.PRODUCER,
+        attributes={"messaging.system": "rabbitmq", "messaging.destination.name": exchange,
+                    "messaging.rabbitmq.destination.routing_key": routing_key})
+
+
 def _publicar_lote(canal, tamano=25):
-    with bd.transaccion() as cur:
+    with bd.transaccion("relevo") as cur:
         cur.execute(
-            f"SELECT id, message_id, exchange, routing_key, tipo, cuerpo FROM {config.ESQUEMA}.outbox "
+            f"SELECT id, message_id, exchange, routing_key, tipo, cuerpo, traza FROM {config.ESQUEMA}.outbox "
             "WHERE enviado_en IS NULL ORDER BY id LIMIT %s FOR UPDATE SKIP LOCKED",
             (tamano,),
         )
         filas = cur.fetchall()
-        for id_, message_id, exchange, routing_key, tipo, cuerpo in filas:
+        for id_, message_id, exchange, routing_key, tipo, cuerpo, traza in filas:
             # Con confirm_delivery + mandatory, basic_publish espera el ACK del broker
             # (la cola de quórum ya replicó el mensaje en la mayoría de nodos) y lanza
             # excepción si el broker lo rechaza o no hay cola destino.
-            canal.basic_publish(
-                exchange=exchange, routing_key=routing_key,
-                body=json.dumps(cuerpo).encode(),
-                properties=_propiedades(message_id, cuerpo["correlation_id"], tipo),
-                mandatory=True,
-            )
+            cabeceras = {"version": 1}
+            with _tramo_publicar(traza, tipo, exchange, routing_key):
+                if traza:
+                    cabeceras["traceparent"] = trazas.traceparent() or traza    # el contexto cruza RabbitMQ
+                canal.basic_publish(
+                    exchange=exchange, routing_key=routing_key,
+                    body=json.dumps(cuerpo).encode(),
+                    properties=_propiedades(message_id, cuerpo["correlation_id"], tipo, cabeceras),
+                    mandatory=True,
+                )
             cur.execute(f"UPDATE {config.ESQUEMA}.outbox SET enviado_en = now() WHERE id = %s", (id_,))
         return len(filas)
 
@@ -140,7 +154,18 @@ def _procesar(canal, canal_reintentos, entrega, props, cuerpo, dominio, manejado
         canal.basic_reject(entrega.delivery_tag, requeue=False)
         return
 
-    # 2) Procesar de forma IDEMPOTENTE: el message_id se registra en la MISMA
+    # 2) Procesar, dentro de la traza que trae el mensaje
+    with trazas.tracer.start_as_current_span(
+            f"procesar {tipo}", context=trazas.desde((props.headers or {}).get("traceparent")),
+            kind=trazas.SpanKind.CONSUMER,
+            attributes={"messaging.system": "rabbitmq", "messaging.destination.name": f"q.{dominio}",
+                        "messaging.message.id": props.message_id, "logiandes.pedido_id": str(props.correlation_id),
+                        "logiandes.reintento": int((props.headers or {}).get("x-reintento", 0))}) as tramo:
+        _aplicar(canal, canal_reintentos, entrega, props, cuerpo, dominio, manejadores, mensaje, tipo, tramo)
+
+
+def _aplicar(canal, canal_reintentos, entrega, props, cuerpo, dominio, manejadores, mensaje, tipo, tramo):
+    # Procesar de forma IDEMPOTENTE: el message_id se registra en la MISMA
     #    transacción que el efecto de negocio. Si ya existía, es un duplicado.
     try:
         with bd.transaccion() as cur:
@@ -159,11 +184,14 @@ def _procesar(canal, canal_reintentos, entrega, props, cuerpo, dominio, manejado
                 log.info("Duplicado descartado: %s (%s)", props.message_id, tipo)
         canal.basic_ack(entrega.delivery_tag)                      # ack SOLO tras el COMMIT
         metricas.MENSAJES.labels("ok").inc()
+        log.info("%s procesado (pedido %s)", tipo, props.correlation_id)
     except MensajeInvalido as e:
+        trazas.fallo(tramo, e)
         log.error("Error permanente -> DLQ: %s", e)
         metricas.MENSAJES.labels("dlq").inc()
         canal.basic_reject(entrega.delivery_tag, requeue=False)
     except Exception as e:  # noqa: BLE001  (errores transitorios: BD, red, proveedor externo...)
+        trazas.fallo(tramo, e)
         _reintentar_o_dlq(canal, canal_reintentos, entrega, props, cuerpo, dominio, e)
         metricas.MENSAJES.labels("reintento").inc()
 
@@ -226,8 +254,5 @@ def consumir(dominio, manejadores):
 
 
 def configurar_logs():
-    logging.basicConfig(
-        level=logging.INFO,
-        format=f"%(asctime)s [{config.SERVICIO}] %(levelname)s %(message)s",
-    )
-    logging.getLogger("pika").setLevel(logging.WARNING)
+    registro.configurar()
+    trazas.iniciar(config.SERVICIO)

@@ -10,8 +10,8 @@
 # Matriz (quién -> a quién):
 #   gateway            -> pedidos:8080 (API)      y keycloak:8080 (login / token)
 #   pedidos            -> keycloak:8080 (JWKS)    y facturacion:8081 (consulta de salud)
-#   5 servicios        -> rabbitmq:5671 (AMQPS)   y postgres:5432
-#   keycloak           -> postgres:5432
+#   5 servicios        -> rabbitmq:5671 (AMQPS)
+#   PostgreSQL está fuera del clúster: lo protegen TLS verify-full, SCRAM y pg_hba.conf (data/patroni)
 #   rabbitmq-init      -> rabbitmq:15672 (API de administración)
 #   orquestador, rastreo, notificaciones :8081 -> nadie
 #   Prometheus (monitoreo) -> 5 servicios:9090 y rabbitmq:15692 (métricas)          [Tarea 7]
@@ -114,34 +114,6 @@ spec:
 ---
 apiVersion: policy.linkerd.io/v1beta3
 kind: Server
-metadata: {name: postgres-sql, namespace: logiandes}
-spec:
-  podSelector: {matchLabels: {app: postgres}}
-  port: 5432
-  proxyProtocol: opaque
----
-apiVersion: policy.linkerd.io/v1alpha1
-kind: MeshTLSAuthentication
-metadata: {name: postgres-desde-servicios-identidades, namespace: logiandes}
-spec:
-  identityRefs:
-    - {kind: ServiceAccount, name: pedidos}
-    - {kind: ServiceAccount, name: orquestador}
-    - {kind: ServiceAccount, name: facturacion}
-    - {kind: ServiceAccount, name: rastreo}
-    - {kind: ServiceAccount, name: notificaciones}
-    - {kind: ServiceAccount, name: keycloak}
----
-apiVersion: policy.linkerd.io/v1alpha1
-kind: AuthorizationPolicy
-metadata: {name: postgres-desde-servicios, namespace: logiandes}
-spec:
-  targetRef: {group: policy.linkerd.io, kind: Server, name: postgres-sql}
-  requiredAuthenticationRefs:
-    - {group: policy.linkerd.io, kind: MeshTLSAuthentication, name: postgres-desde-servicios-identidades}
----
-apiVersion: policy.linkerd.io/v1beta3
-kind: Server
 metadata: {name: rabbitmq-amqps, namespace: logiandes}
 spec:
   podSelector: {matchLabels: {app: rabbitmq}}
@@ -230,5 +202,21 @@ kind: AuthorizationPolicy
 metadata: {name: rabbitmq-metricas-desde-prometheus, namespace: logiandes}
 spec:
   targetRef: {group: policy.linkerd.io, kind: Server, name: rabbitmq-metricas}
+  requiredAuthenticationRefs:
+    - {group: policy.linkerd.io, kind: MeshTLSAuthentication, name: prometheus-identidad}
+---
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata: {name: gateway-metricas, namespace: logiandes}
+spec:
+  podSelector: {matchLabels: {app: gateway}}
+  port: 9113
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata: {name: gateway-metricas-desde-prometheus, namespace: logiandes}
+spec:
+  targetRef: {group: policy.linkerd.io, kind: Server, name: gateway-metricas}
   requiredAuthenticationRefs:
     - {group: policy.linkerd.io, kind: MeshTLSAuthentication, name: prometheus-identidad}

@@ -1,0 +1,16 @@
+paso;segundos
+01 Nodos y zonas;2
+02 Secretos;2
+03 PostgreSQL x3, etcd x3 y HAProxy;45
+04 Vault, KES y MinIO x4;62
+06 Malla Linkerd;76
+07 Secretos y certificados en Kubernetes;3
+09 Clientes de Keycloak;9
+11 Cliente de pruebas;6
+12 HPA y KEDA;3
+05 Esquema y primer respaldo;71
+08 RabbitMQ, Keycloak, servicios y borde;110
+10 Monitoreo, Adapter y KEDA;60
+13 Observabilidad;65
+14 Prueba de humo;44
+TOTAL;558

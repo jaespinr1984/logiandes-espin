@@ -1,0 +1,21 @@
+# Interrupciones voluntarias (kubectl drain, actualizaciones): cuántas réplicas pueden faltar a la vez
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: pedidos, namespace: logiandes}
+spec:
+  maxUnavailable: 1
+  selector: {matchLabels: {app: pedidos}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: gateway, namespace: logiandes}
+spec:
+  maxUnavailable: 1
+  selector: {matchLabels: {app: gateway}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: rabbitmq, namespace: logiandes}
+spec:
+  maxUnavailable: 1
+  selector: {matchLabels: {app: rabbitmq}}

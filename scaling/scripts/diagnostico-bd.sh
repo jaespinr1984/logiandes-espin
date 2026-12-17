@@ -33,11 +33,10 @@ SELECT schemaname, indexrelname, idx_scan, idx_tup_read, pg_size_pretty(pg_relat
 EXPLAIN (ANALYZE, BUFFERS) SELECT id, message_id, exchange, routing_key, tipo, cuerpo FROM pedidos.outbox WHERE enviado_en IS NULL ORDER BY id LIMIT 25;
 EXPLAIN (ANALYZE, BUFFERS) SELECT id, message_id, exchange, routing_key, tipo, cuerpo FROM orquestador.outbox WHERE enviado_en IS NULL ORDER BY id LIMIT 25;
 SQL
+P=$(docker exec pg-1 patronictl -c /etc/patroni/patroni.yml list -f tsv | tr -d "\r" | awk -F"\t" '$4=="Leader"{print $2}')
 {
   echo "### $(date)"
-  $K exec -i postgres-0 -c postgres -- psql -U logiandes -d logiandes -P pager=off < "$SECRETOS/diag.sql"
-  echo "### Velocidad de fsync del disco"
-  $K exec postgres-0 -c postgres -- sh -c 'pg_test_fsync -s 1 -f /var/lib/postgresql/data/prueba-fsync 2>&1 | head -12; rm -f /var/lib/postgresql/data/prueba-fsync; uptime'
+  docker exec -i -u postgres "$P" psql -d logiandes -P pager=off < "$SECRETOS/diag.sql"
   echo "### CPU"; kubectl top pods -n "$NS" --sum | head -30; kubectl top nodes
 } > "$OUT" 2>&1
 ok "Diagnóstico en load/resultados/diagnostico-bd.txt"

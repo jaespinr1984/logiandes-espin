@@ -1,21 +1,21 @@
-name: logiandes-datos
+# Proyecto final: nombre propio para no mezclarse con los volúmenes de las Tareas 3 y 4
+name: logiandes-pf-datos
 
 x-pg: &pg
   build: ./imagen
   image: logiandes/patroni-pg17:1
-  restart: "no"
+  restart: "no"                  # un nodo caído NO vuelve solo: el experimento de failover lo controla
   stop_grace_period: 30s
   environment: &pg-env
     PATRONI_SUPERUSER_PASSWORD: ${PG_SUPERUSER_PASSWORD}
     PATRONI_REPLICATION_PASSWORD: ${PG_REPLICATION_PASSWORD}
     PATRONI_REWIND_PASSWORD: ${PG_SUPERUSER_PASSWORD}
     APP_PASSWORD: ${APP_PASSWORD}
-    PGBACKREST_REPO1_S3_KEY: ${S3_ACCESS_KEY}
-    PGBACKREST_REPO1_S3_KEY_SECRET: ${S3_SECRET_KEY}
+    LOGIANDES_DB_PASSWORD: ${LOGIANDES_DB_PASSWORD}
+    KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+    PGBACKREST_REPO1_S3_KEY: pgbackrest
+    PGBACKREST_REPO1_S3_KEY_SECRET: ${PGBACKREST_S3_SECRET}
     PGBACKREST_REPO1_CIPHER_PASS: ${PGBACKREST_CIPHER_PASS}
-    PGBACKREST_REPO2_S3_KEY: ${PGBACKREST_REPO2_S3_KEY}
-    PGBACKREST_REPO2_S3_KEY_SECRET: ${PGBACKREST_REPO2_S3_KEY_SECRET}
-    PGBACKREST_REPO2_CIPHER_PASS: ${PGBACKREST_REPO2_CIPHER_PASS}
   depends_on:
     certs:
       condition: service_completed_successfully
@@ -139,22 +139,7 @@ services:
     networks:
       red-datos: { ipv4_address: 10.0.21.10 }
       red-app: { ipv4_address: 10.0.11.5 }
-
-  minio:
-    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
-    container_name: minio
-    command: server /data --certs-dir /certs/minio
-    environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY}
-    volumes:
-      - minio-datos:/data
-      - certs:/certs:ro
-    depends_on:
-      certs:
-        condition: service_completed_successfully
-    networks:
-      red-datos: { ipv4_address: 10.0.21.30 }
+      kind: { ipv4_address: "${IP_BD_KIND}" }     # red de los nodos de Kubernetes: por aquí entra LogiAndes
 
   cliente:
     build: ./cliente
@@ -181,13 +166,11 @@ services:
     profiles: ["pitr"]
     entrypoint: ["bash", "/scripts/restaurar-pitr.sh"]
     environment:
-      PGBACKREST_REPO1_S3_KEY: ${S3_ACCESS_KEY}
-      PGBACKREST_REPO1_S3_KEY_SECRET: ${S3_SECRET_KEY}
+      PGBACKREST_REPO1_S3_KEY: pgbackrest
+      PGBACKREST_REPO1_S3_KEY_SECRET: ${PGBACKREST_S3_SECRET}
       PGBACKREST_REPO1_CIPHER_PASS: ${PGBACKREST_CIPHER_PASS}
-      PGBACKREST_REPO2_S3_KEY: ${PGBACKREST_REPO2_S3_KEY}
-      PGBACKREST_REPO2_S3_KEY_SECRET: ${PGBACKREST_REPO2_S3_KEY_SECRET}
-      PGBACKREST_REPO2_CIPHER_PASS: ${PGBACKREST_REPO2_CIPHER_PASS}
-      PITR_OBJETIVO: ${PITR_OBJETIVO:-}
+      PUNTO: ${PUNTO:-}
+      CORTE: ${CORTE:-}
     volumes:
       - restauracion-datos:/var/lib/postgresql/data
       - certs:/certs:ro
@@ -199,6 +182,8 @@ services:
       red-datos: { ipv4_address: 10.0.21.40 }
 
 networks:
+  kind:
+    external: true
   red-datos:
     name: logiandes-red-datos
     internal: true
@@ -216,5 +201,4 @@ volumes:
   pg1-datos:
   pg2-datos:
   pg3-datos:
-  minio-datos:
   restauracion-datos:

@@ -1,6 +1,10 @@
 # Prometheus + Grafana recortados para un clúster de laboratorio (un nodo, ~7 GB).
 fullnameOverride: kps                      # servicio: kps-prometheus.monitoreo:9090
-alertmanager: {enabled: false}
+alertmanager:                              # proyecto final: agrupa y silencia las alertas de observability/alertas.yaml
+  alertmanagerSpec:
+    resources:
+      requests: {cpu: 10m, memory: 32Mi}
+      limits: {memory: 128Mi}
 nodeExporter: {enabled: false}
 defaultRules: {create: false}
 kubeApiServer: {enabled: false}
@@ -13,9 +17,15 @@ prometheus:
   prometheusSpec:
     scrapeInterval: 5s                     # la rúbrica pide muestras cada 15 s o menos
     evaluationInterval: 15s
-    retention: 3d
+    retention: 30d                         # ventana del SLO
+    retentionSize: 4GB
+    ruleSelectorNilUsesHelmValues: false
     podMonitorSelectorNilUsesHelmValues: false       # acepta los monitores de scaling/monitoreo
     serviceMonitorSelectorNilUsesHelmValues: false
+    additionalScrapeConfigs:
+      - job_name: haproxy-bd               # fuera de Kubernetes: cuántos nodos PostgreSQL aceptan escrituras
+        scrape_interval: 5s
+        static_configs: [{targets: ["haproxy-metricas.logiandes.svc.cluster.local:8404"]}]
     podMetadata:
       annotations:
         linkerd.io/inject: enabled         # Prometheus entra a la malla: lee métricas con mTLS e identidad propia
@@ -27,6 +37,28 @@ prometheusOperator:
     requests: {cpu: 20m, memory: 64Mi}
     limits: {memory: 256Mi}
 grafana:
+  service: {type: NodePort, nodePort: 30300}      # http://127.0.0.1:3000 por el balanceador externo
+  additionalDataSources:
+    - name: Loki
+      uid: loki
+      type: loki
+      access: proxy
+      url: http://loki.monitoreo.svc.cluster.local:3100
+      jsonData:
+        derivedFields:                     # del registro a su traza
+          - {name: Traza, matcherRegex: '"trace_id": ?"([0-9a-f]{32})"', url: '$${__value.raw}', datasourceUid: tempo}
+    - name: Tempo
+      uid: tempo
+      type: tempo
+      access: proxy
+      url: http://tempo.monitoreo.svc.cluster.local:3200
+      jsonData:
+        tracesToLogsV2:                    # de la traza a sus registros
+          datasourceUid: loki
+          spanStartTimeShift: -5m
+          spanEndTimeShift: 5m
+          customQuery: true
+          query: '{k8s_namespace_name="logiandes"} |= "$${__trace.traceId}"'
   defaultDashboardsEnabled: false
   admin: {existingSecret: grafana-admin, userKey: usuario, passwordKey: clave}   # lo crea 01-instalar.sh
   resources:

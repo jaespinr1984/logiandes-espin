@@ -1,0 +1,73 @@
+# Proyecto final · observabilidad. Lo aplica scripts/plataforma/observabilidad.sh
+# Un recolector por nodo: lee los registros de los Pods de LogiAndes (-> Loki) y recibe las trazas de los servicios (-> Tempo).
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: otel-collector, namespace: monitoreo}
+data:
+  config.yaml: |
+    receivers:
+      otlp:
+        protocols:
+          http: {endpoint: "0.0.0.0:4318"}
+      filelog:
+        include: [/var/log/pods/logiandes_*/*/*.log]
+        exclude: [/var/log/pods/*/linkerd-proxy/*.log, /var/log/pods/*/linkerd-init/*.log]
+        start_at: end
+        include_file_path: true
+        operators:
+          - {type: container, id: contenedor}     # formato de containerd; añade namespace, pod y contenedor
+    processors:
+      memory_limiter: {check_interval: 2s, limit_mib: 160, spike_limit_mib: 40}
+      batch: {timeout: 2s}
+      resource/servicio:
+        attributes:
+          - {key: service.name, from_attribute: k8s.container.name, action: upsert}
+    exporters:
+      otlp/tempo:
+        endpoint: tempo.monitoreo.svc.cluster.local:4317
+        tls: {insecure: true}
+      otlphttp/loki:
+        endpoint: http://loki.monitoreo.svc.cluster.local:3100/otlp
+    extensions:
+      health_check: {endpoint: "0.0.0.0:13133"}
+    service:
+      extensions: [health_check]
+      telemetry: {logs: {level: warn}}
+      pipelines:
+        traces: {receivers: [otlp], processors: [memory_limiter, batch], exporters: [otlp/tempo]}
+        logs: {receivers: [filelog], processors: [memory_limiter, resource/servicio, batch], exporters: [otlphttp/loki]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: otel-collector, namespace: monitoreo, labels: {app: otel-collector}}
+spec:
+  selector: {app: otel-collector}
+  ports: [{name: otlp-http, port: 4318}]
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: otel-collector, namespace: monitoreo}
+spec:
+  selector: {matchLabels: {app: otel-collector}}
+  template:
+    metadata: {labels: {app: otel-collector}}
+    spec:
+      automountServiceAccountToken: false
+      tolerations: [{operator: Exists}]
+      containers:
+        - name: otel-collector
+          image: otel/opentelemetry-collector-contrib:0.121.0
+          args: ["--config=/etc/otel/config.yaml"]
+          ports: [{containerPort: 4318}, {containerPort: 13133}]
+          readinessProbe: {httpGet: {path: /, port: 13133}, periodSeconds: 5}
+          securityContext:                       # root solo para LEER /var/log/pods
+            {runAsUser: 0, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL], add: [DAC_READ_SEARCH]}}
+          resources:
+            requests: {cpu: 30m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - {name: config, mountPath: /etc/otel}
+            - {name: pods, mountPath: /var/log/pods, readOnly: true}
+      volumes:
+        - {name: config, configMap: {name: otel-collector}}
+        - {name: pods, hostPath: {path: /var/log/pods}}
