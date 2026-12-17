@@ -1,0 +1,47 @@
+Antes del pedido:
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+facturacion      0/0     0            0           107m
+rastreo          1/1     1            1           107m
+notificaciones   0/0     0            0           107m
+
+t=0 s: pedido 65e39447-e04f-47ec-8fd2-a3fb2e8490aa aceptado
+segundos | facturacion listas | notificaciones listas | estado del pedido
+0 | 0 | 0 | PENDIENTE
+3 | 0 | 0 | PENDIENTE
+5 | 0 | 0 | PENDIENTE
+7 | 0 | 0 | PENDIENTE
+9 | 0 | 0 | PENDIENTE
+11 | 0 | 0 | PENDIENTE
+13 | 0 | 0 | PENDIENTE
+15 | 0 | 0 | PENDIENTE
+18 | 0 | 0 | CONFIRMADO
+20 | 1 | 0 | CONFIRMADO
+22 | 1 | 0 | CONFIRMADO
+24 | 1 | 0 | CONFIRMADO
+26 | 1 | 0 | CONFIRMADO
+28 | 1 | 0 | CONFIRMADO
+30 | 1 | 0 | CONFIRMADO
+32 | 1 | 0 | CONFIRMADO
+35 | 1 | 0 | CONFIRMADO
+37 | 1 | 1 | CONFIRMADO
+
+23s         Normal    Started                             pod/facturacion-5bc9b9797b-5qmfj                  Container started
+22s         Normal    Started                             pod/facturacion-5bc9b9797b-5qmfj                  Container started
+22s         Normal    IssuedLeafCertificate               serviceaccount/facturacion                        (combined from similar events): issued certificate for facturacion.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-17 06:03:45 +0000 UTC: 4f0606b86e0b953b326739fd8f968c33e09f5ab1850cd84c95c8e8a99acb461a
+22s         Normal    Created                             pod/facturacion-5bc9b9797b-5qmfj                  Container created
+22s         Normal    Pulled                              pod/facturacion-5bc9b9797b-5qmfj                  Container image "logiandes/servicios:t7c" already present on machine and can be accessed by the pod
+21s         Normal    Started                             pod/facturacion-5bc9b9797b-5qmfj                  Container started
+9s          Normal    Injected                            deployment/notificaciones                         Linkerd sidecar proxy injected
+9s          Normal    ScalingReplicaSet                   deployment/notificaciones                         Scaled up replica set notificaciones-d6b8fbbc9 from 0 to 1
+9s          Normal    SuccessfulCreate                    replicaset/notificaciones-d6b8fbbc9               Created pod: notificaciones-d6b8fbbc9-p99fp
+8s          Normal    Pulled                              pod/notificaciones-d6b8fbbc9-p99fp                Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+8s          Normal    Created                             pod/notificaciones-d6b8fbbc9-p99fp                Container created
+8s          Normal    Pulled                              pod/notificaciones-d6b8fbbc9-p99fp                Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+8s          Normal    Started                             pod/notificaciones-d6b8fbbc9-p99fp                Container started
+7s          Normal    Started                             pod/notificaciones-d6b8fbbc9-p99fp                Container started
+7s          Normal    IssuedLeafCertificate               serviceaccount/notificaciones                     (combined from similar events): issued certificate for notificaciones.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-17 06:04:00 +0000 UTC: 085e7dc502dad8226b75f12824e268408410e58af9e971dc1f38f6400ab3b8c7
+7s          Normal    Created                             pod/notificaciones-d6b8fbbc9-p99fp                Container created
+6s          Normal    Pulled                              pod/notificaciones-d6b8fbbc9-p99fp                Container image "logiandes/servicios:t7c" already present on machine and can be accessed by the pod
+5s          Normal    Created                             pod/notificaciones-d6b8fbbc9-p99fp                Container created
+5s          Normal    Started                             pod/notificaciones-d6b8fbbc9-p99fp                Container started
+5s          Warning   Unhealthy                           pod/notificaciones-d6b8fbbc9-p99fp                Startup probe failed: HTTP probe failed with statuscode: 502

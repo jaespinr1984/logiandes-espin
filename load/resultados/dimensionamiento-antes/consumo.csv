@@ -1,0 +1,6 @@
+servicio,cpu_p50_m,cpu_p95_m,cpu_max_m,memoria_max_MiB,request_cpu_m,request_memoria_MiB
+pedidos,123,135,143,45,230,64
+orquestador,170,187,194,25,230,48
+facturacion,95,108,113,23,130,48
+rastreo,64,80,83,23,100,48
+notificaciones,8,12,13,20,20,48

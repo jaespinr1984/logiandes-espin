@@ -15,9 +15,10 @@ import time
 import pika
 import pika.exceptions
 
-from . import bd, config
+from . import bd, config, estado, metricas
 
 log = logging.getLogger(__name__)
+_activos = {}                      # consumidores en marcha: hilo -> (conexión, canal)
 
 
 class MensajeInvalido(Exception):
@@ -84,9 +85,13 @@ def relevo_outbox():
             canal = conexion.channel()
             canal.confirm_delivery()                               # confirmaciones de publicación
             log.info("Relevo del outbox activo")
+            espera = 0.2
             while True:
                 if _publicar_lote(canal) == 0:
-                    conexion.sleep(0.2)                            # mantiene vivos los heartbeats
+                    conexion.sleep(espera)                         # mantiene vivos los heartbeats
+                    espera = min(espera * 1.5, 0.6)                # sin trabajo, consulta menos a la BD
+                else:
+                    espera = 0.2
         except Exception as e:  # noqa: BLE001
             log.warning("Relevo del outbox: %s: %s. Reconectando en 2 s", type(e).__name__, e)
             time.sleep(2)
@@ -131,6 +136,7 @@ def _procesar(canal, canal_reintentos, entrega, props, cuerpo, dominio, manejado
             raise MensajeInvalido(f"tipo desconocido o sin message_id: {tipo}")
     except (ValueError, KeyError, MensajeInvalido) as e:
         log.error("Mensaje inválido -> DLQ: %s", e)
+        metricas.MENSAJES.labels("dlq").inc()
         canal.basic_reject(entrega.delivery_tag, requeue=False)
         return
 
@@ -152,17 +158,21 @@ def _procesar(canal, canal_reintentos, entrega, props, cuerpo, dominio, manejado
                 )
                 log.info("Duplicado descartado: %s (%s)", props.message_id, tipo)
         canal.basic_ack(entrega.delivery_tag)                      # ack SOLO tras el COMMIT
+        metricas.MENSAJES.labels("ok").inc()
     except MensajeInvalido as e:
         log.error("Error permanente -> DLQ: %s", e)
+        metricas.MENSAJES.labels("dlq").inc()
         canal.basic_reject(entrega.delivery_tag, requeue=False)
     except Exception as e:  # noqa: BLE001  (errores transitorios: BD, red, proveedor externo...)
         _reintentar_o_dlq(canal, canal_reintentos, entrega, props, cuerpo, dominio, e)
+        metricas.MENSAJES.labels("reintento").inc()
 
 
 def _consumir_uno(cola, dominio, manejadores):
     """Un consumidor de q.<dominio>; si se cae la conexión, reconecta a otro nodo.
     Los mensajes sin ack se vuelven a entregar y la idempotencia evita efectos dobles."""
-    while True:
+    while not estado.drenando.is_set():
+        consumiendo = False
         try:
             conexion = conectar()
             canal = conexion.channel()
@@ -175,10 +185,27 @@ def _consumir_uno(cola, dominio, manejadores):
 
             canal.basic_consume(queue=cola, on_message_callback=al_recibir, auto_ack=False)
             log.info("Consumiendo %s (prefetch=%d)", cola, config.PREFETCH)
-            canal.start_consuming()
+            _activos[threading.get_ident()] = (conexion, canal)
+            estado.consumidor(+1)
+            consumiendo = True
+            canal.start_consuming()                                # vuelve si detener_consumidores() lo pide
+            conexion.close()
         except Exception as e:  # noqa: BLE001
             log.warning("Consumidor %s: %s: %s. Reconectando en 2 s", cola, type(e).__name__, e)
             time.sleep(2)
+        finally:
+            _activos.pop(threading.get_ident(), None)
+            if consumiendo:
+                estado.consumidor(-1)
+
+
+def detener_consumidores():
+    """Cierre ordenado: cancela los consumidores; lo no confirmado vuelve a la cola para otro Pod."""
+    for conexion, canal in list(_activos.values()):
+        try:
+            conexion.add_callback_threadsafe(canal.stop_consuming)
+        except Exception as e:  # noqa: BLE001
+            log.warning("No se pudo detener un consumidor: %s", e)
 
 
 def consumir(dominio, manejadores):
@@ -194,6 +221,8 @@ def consumir(dominio, manejadores):
         h.start()
     for h in hilos:
         h.join()
+    while True:                        # drenando: el relevo del outbox sigue hasta que el cierre termine
+        time.sleep(1)
 
 
 def configurar_logs():

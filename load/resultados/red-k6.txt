@@ -1,0 +1,10 @@
+## Wed Dec 16 12:10:09 HPS 2026
+red=host destino=172.18.0.5: 0 de 100 conexiones nuevas fallidas
+red=host destino=127.0.0.1: 0 de 100 conexiones nuevas fallidas
+red=bridge destino=host-gateway: 0 de 100 conexiones nuevas fallidas
+## Wed Dec 16 12:38:00 HPS 2026
+red=host destino=172.18.0.5: 0 de 100 conexiones nuevas fallidas
+## Wed Dec 16 12:58:17 HPS 2026
+red=host destino=172.18.0.5: 0 de 100 conexiones nuevas fallidas
+## Wed Dec 16 13:23:46 HPS 2026
+red=host destino=172.18.0.5: 0 de 100 conexiones nuevas fallidas

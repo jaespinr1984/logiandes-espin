@@ -81,3 +81,20 @@ Método: lista de verificación de la Guía de laboratorio 1 aplicada a los pila
 | R-07 | **Parcial** | TLS obligatorio (`hostssl`) y SCRAM-SHA-256 en PostgreSQL; repositorio de respaldos cifrado. Pendiente: cifrado del almacenamiento de objetos con Vault (Tarea 4). |
 | R-16 (nuevo) | Medio | Si caen las dos réplicas a la vez, las escrituras se detienen (costo del modo síncrono). Mitigación: alarma de réplicas fuera del quórum (Tarea 4). |
 | R-17 (nuevo) | Medio | El RTO (~30 s) lo fija el `ttl` de Patroni; bajarlo a 20 s reduce el RTO pero aumenta el riesgo de conmutaciones falsas por pausas de red. Se mantiene 30 s. |
+
+## Actualización tras la Tarea 7 (2026-12) · Eficiencia del rendimiento
+
+| ID | Estado | Evidencia y ajuste |
+|---|---|---|
+| R-10 | **Mitigado (dev)** | Escalado automático configurado (HPA por CPU y solicitudes/s; KEDA por cola) y tres perfiles de k6 con umbrales iguales al SLO (`load/`). Medido: de 2 a 6 réplicas en 50 s ante un salto de 6x; disponibilidad ≥ 99,98 % en los cuatro ensayos. Pendiente: p95 < 400 ms por encima de ~13 sol./s. |
+| R-18 (nuevo) | Medio | PostgreSQL es el límite compartido: cada réplica abre su propio pool. Mitigado con pool por Pod acotado y `max_connections=300`; siguiente paso: PgBouncer. |
+| R-19 (nuevo) | Medio | El borde tiene una sola réplica y el WAF consume CPU por solicitud: llegó a 1,2 CPU en el pico. Siguiente paso: HPA propio para el gateway. |
+| R-20 (nuevo) | Medio | Clúster de un nodo: no hubo Pods en *Pending*, pero sí saturación (p95 de 1,2 a 7,1 s en el pico). En la nube: varios nodos y autoescalador de nodos. |
+| R-21 (nuevo) | Medio | La API también consume `q.pedidos`, lo que altera la señal de CPU del HPA. Siguiente paso: separar ese consumidor en su propio Deployment. |
+
+| Pregunta del pilar | Antes | Ahora |
+|---|---|---|
+| ¿La capacidad se ajusta a la demanda? | No: 1 réplica fija | Sí: API 2–6, consumidores 0/1–5 |
+| ¿Los recursos se dimensionan con datos? | No: valores iguales para todos | Sí: requests calculados del consumo medido (`04-dimensionar.sh`) |
+| ¿Se prueba el rendimiento con carga? | Solo una ráfaga de seguridad | Rampa, pico y sostenida reproducibles |
+| ¿Se vigila el rendimiento? | No | Prometheus y tablero de Grafana versionado |

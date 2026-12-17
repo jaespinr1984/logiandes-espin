@@ -1,0 +1,86 @@
+{
+ "perfil": "rampa",
+ "configuracion": "inicial",
+ "base": 15,
+ "solicitudes": 27768,
+ "descartadas_por_k6": 4691,
+ "carga_max_rps": 49.9,
+ "p50_ms": 15001,
+ "p95_ms": 15021,
+ "p99_ms": 15539,
+ "tasa_error": 0.8983002016709882,
+ "bajo_400ms": 0.03838951310861423,
+ "cumple_slo": false,
+ "replicas": {
+  "pedidos": [
+   0,
+   2
+  ],
+  "orquestador": [
+   1,
+   3
+  ],
+  "facturacion": [
+   0,
+   5
+  ],
+  "rastreo": [
+   1,
+   5
+  ],
+  "notificaciones": [
+   0,
+   4
+  ]
+ },
+ "replicas_necesarias": 5,
+ "t_exceso_s": 325,
+ "reaccion_primera_s": null,
+ "reaccion_completa_s": null,
+ "rebotes": {
+  "pedidos": 0,
+  "orquestador": 0,
+  "facturacion": 5,
+  "rastreo": 3,
+  "notificaciones": 6
+ },
+ "arranques_en_frio_s": {
+  "facturacion": [
+   20,
+   20
+  ],
+  "notificaciones": [
+   15,
+   20,
+   20,
+   25,
+   20,
+   15,
+   280,
+   25,
+   25
+  ]
+ },
+ "cola_max": {
+  "pedidos": 1842,
+  "orquestador": 4297,
+  "facturacion": 208,
+  "rastreo": 269,
+  "notificaciones": 1270
+ },
+ "drenaje_tras_carga_s": 304,
+ "pods_sin_nodo_max": 0,
+ "cpu_max_pod": {
+  "pedidos": 0.37,
+  "orquestador": 0.25,
+  "facturacion": 0.08,
+  "rastreo": 0.12,
+  "notificaciones": 0.05,
+  "gateway": 0.96,
+  "postgres": 1.37,
+  "rabbitmq": 0.91,
+  "keycloak": 0.51
+ },
+ "cpu_cluster_max": 5.86,
+ "cpu_cluster_disponible": 8.0
+}

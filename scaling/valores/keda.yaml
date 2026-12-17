@@ -1,0 +1,16 @@
+# KEDA: el operador entra a la malla para poder consultar RabbitMQ (política rabbitmq-admin-desde-init).
+podAnnotations:
+  keda:
+    linkerd.io/inject: enabled
+    # Lo que ENTRA al operador (gRPC con TLS propio de KEDA, métricas, sondas) no pasa por el proxy
+    config.linkerd.io/skip-inbound-ports: "9666,8080,8081"
+resources:
+  operator:
+    requests: {cpu: 50m, memory: 100Mi}
+    limits: {cpu: 500m, memory: 400Mi}
+  metricServer:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {cpu: 500m, memory: 256Mi}
+  webhooks:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {cpu: 100m, memory: 128Mi}

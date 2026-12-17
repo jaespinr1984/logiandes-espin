@@ -1,0 +1,98 @@
+# KEDA inicial: consulta cada 15 s y vuelve a cero a los 30 s.
+# Escala a cero: su SLO es de 1 hora (Tarea 1), tolera el arranque en frío.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: {name: facturacion, namespace: logiandes}
+spec:
+  scaleTargetRef: {name: facturacion}
+  minReplicaCount: 0
+  maxReplicaCount: 5
+  pollingInterval: 15
+  cooldownPeriod: 30                      # solo para el paso de 1 a 0
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 30
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: http                     # cuenta listos + sin confirmar: no apaga un Pod que aún procesa
+        queueName: q.facturacion
+        mode: QueueLength
+        value: "20"                        # 20 mensajes por réplica
+      authenticationRef: {name: rabbitmq-keda}
+---
+# NO escala a cero: asigna el vehículo (paso T3 de la SAGA) y su SLO de frescura es < 10 s;
+# un arranque en frío lo consumiría entero. Además sostiene el margen mientras llegan réplicas.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: {name: rastreo, namespace: logiandes}
+spec:
+  scaleTargetRef: {name: rastreo}
+  minReplicaCount: 1
+  maxReplicaCount: 5
+  pollingInterval: 15
+  cooldownPeriod: 30                      # solo para el paso de 1 a 0
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 30
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: http                     # cuenta listos + sin confirmar: no apaga un Pod que aún procesa
+        queueName: q.rastreo
+        mode: QueueLength
+        value: "20"                        # 20 mensajes por réplica
+      authenticationRef: {name: rabbitmq-keda}
+---
+# Escala a cero: avisar unos segundos después no afecta al pedido.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: {name: notificaciones, namespace: logiandes}
+spec:
+  scaleTargetRef: {name: notificaciones}
+  minReplicaCount: 0
+  maxReplicaCount: 4
+  pollingInterval: 15
+  cooldownPeriod: 30                      # solo para el paso de 1 a 0
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 30
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: http                     # cuenta listos + sin confirmar: no apaga un Pod que aún procesa
+        queueName: q.notificaciones
+        mode: QueueLength
+        value: "20"                        # 20 mensajes por réplica
+      authenticationRef: {name: rabbitmq-keda}
+---
+# No lo pide la tarea, pero participa en todos los pasos de la SAGA (4-5 mensajes por pedido):
+# con una réplica fija sería el cuello de botella y ocultaría el escalado de los demás. Nunca a cero.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: {name: orquestador, namespace: logiandes}
+spec:
+  scaleTargetRef: {name: orquestador}
+  minReplicaCount: 1
+  maxReplicaCount: 3
+  pollingInterval: 15
+  cooldownPeriod: 30                      # solo para el paso de 1 a 0
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 30
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: http                     # cuenta listos + sin confirmar: no apaga un Pod que aún procesa
+        queueName: q.orquestador
+        mode: QueueLength
+        value: "20"                        # 20 mensajes por réplica
+      authenticationRef: {name: rabbitmq-keda}

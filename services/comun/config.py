@@ -14,6 +14,7 @@ TLS_CA = os.environ.get("TLS_CA", "/tls/ca.pem")
 DB_DSN = os.environ.get("DB_DSN", "postgresql://logiandes:logiandes@postgres:5432/logiandes")
 
 PREFETCH = int(os.environ.get("PREFETCH", "20"))  # máximo de mensajes sin confirmar por consumidor
+MAX_CONEXIONES = int(os.environ.get("MAX_CONEXIONES", "20"))  # pool de PostgreSQL por proceso
 RELEVOS = int(os.environ.get("RELEVOS", "6"))     # hilos que publican el outbox en paralelo
 CONSUMIDORES = int(os.environ.get("CONSUMIDORES", "4"))  # consumidores en paralelo por servicio
 

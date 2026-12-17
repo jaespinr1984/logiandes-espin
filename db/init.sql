@@ -87,6 +87,9 @@ CREATE TABLE IF NOT EXISTS facturacion.facturas (
   actualizada_en timestamptz   NOT NULL DEFAULT now()
 );
 
+-- Tarea 7: sin este índice cada compensación (LiberarCredito) recorría toda la tabla. No es UNIQUE a propósito.
+CREATE INDEX IF NOT EXISTS facturas_pedido ON facturacion.facturas (pedido_id);
+
 -- ===== Rastreo (asignación de vehículos) =====
 CREATE TABLE IF NOT EXISTS rastreo.asignaciones (
   id             bigserial PRIMARY KEY,

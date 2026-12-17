@@ -1,0 +1,31 @@
+# Qué lee Prometheus de LogiAndes (cada 5 s)
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata: {name: logiandes-servicios, namespace: logiandes}
+spec:
+  selector:
+    matchExpressions:
+      - {key: app, operator: In, values: [pedidos, orquestador, facturacion, rastreo, notificaciones]}
+  podMetricsEndpoints:
+    - {port: metricas, interval: 5s, scrapeTimeout: 4s}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: rabbitmq-metricas, namespace: logiandes, labels: {app: rabbitmq-metricas}}
+spec:
+  clusterIP: None
+  selector: {app: rabbitmq}
+  ports: [{name: metricas, port: 15692, targetPort: 15692}]
+---
+# Longitud de cada cola (el endpoint /metrics normal solo da totales por nodo)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: {name: logiandes-rabbitmq, namespace: logiandes}
+spec:
+  selector: {matchLabels: {app: rabbitmq-metricas}}
+  endpoints:
+    - port: metricas
+      path: /metrics/detailed
+      params: {family: [queue_coarse_metrics], vhost: [logiandes]}
+      interval: 5s
+      scrapeTimeout: 4s

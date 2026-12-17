@@ -24,6 +24,19 @@ error(){ printf '\033[1;31m    ERROR\033[0m %s\n' "$*"; }
 api()  { curl -sS --ssl-no-revoke --resolve "api.logiandes.local:443:$IP_BORDE"  --cacert "$SECRETOS/ca.crt" "$@"; }
 auth() { curl -sS --ssl-no-revoke --resolve "auth.logiandes.local:443:$IP_BORDE" --cacert "$SECRETOS/ca.crt" "$@"; }
 
+# Tras crear o reiniciar el gateway, Docker Desktop tarda unos segundos en publicar el puerto 443.
+# Exige 3 respuestas correctas seguidas antes de continuar (máx. 3 min).
+esperar_borde() {
+  local bien=0 c
+  for _ in $(seq 1 90); do
+    c=$(auth -m 5 -o "$DESCARTE" -w '%{http_code}' https://auth.logiandes.local/realms/logiandes 2>/dev/null || true)
+    if [ "$c" = 200 ]; then bien=$((bien + 1)); else bien=0; fi
+    [ "$bien" -ge 3 ] && return 0
+    sleep 2
+  done
+  error "el borde no responde en https://localhost:443 (último código: ${c:-ninguno})"; return 1
+}
+
 # Extrae un campo de texto de un JSON simple (sin depender de jq)
 campo_json() { sed -n "s/.*\"$1\":\"\([^\"]*\)\".*/\1/p" | head -1; }
 

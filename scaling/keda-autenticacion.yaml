@@ -1,0 +1,11 @@
+# Credenciales de RabbitMQ para KEDA: referencia al Secret "keda-rabbitmq", que crea 01-instalar.sh
+# con una contraseña aleatoria. El usuario "keda" solo puede LEER el estado de las colas
+# (etiqueta monitoring; sin permiso para configurar, publicar ni consumir).
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata: {name: rabbitmq-keda, namespace: logiandes}
+spec:
+  secretTargetRef:
+    - {parameter: host, name: keda-rabbitmq, key: host}
+    - {parameter: username, name: keda-rabbitmq, key: usuario}
+    - {parameter: password, name: keda-rabbitmq, key: clave}

@@ -1,0 +1,30 @@
+# HPA inicial: sube sin espera y baja pronto (30 s), para devolver memoria al nodo cuanto antes.
+# Hipótesis a comprobar con las pruebas: la ventana corta puede producir oscilaciones.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: api-pedidos, namespace: logiandes}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: pedidos}
+  minReplicas: 2                           # N+1: sigue habiendo API si se pierde un Pod
+  maxReplicas: 6                           # límite por CPU del nodo y conexiones de PostgreSQL (6 x 12)
+  metrics:                                 # el HPA calcula ambas y usa la que pida MÁS réplicas
+    - type: ContainerResource
+      containerResource:
+        container: pedidos                 # solo la aplicación, sin el proxy de Linkerd
+        name: cpu
+        target: {type: Utilization, averageUtilization: 60}
+    - type: Pods
+      pods:
+        metric: {name: http_requests_per_second}
+        target: {type: AverageValue, averageValue: "6"}     # ~65 % de las 9-10 sol./s por Pod con las que aún se cumple p95 < 400 ms
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      selectPolicy: Max
+      policies:
+        - {type: Percent, value: 100, periodSeconds: 15}
+        - {type: Pods, value: 4, periodSeconds: 15}
+    scaleDown:
+      stabilizationWindowSeconds: 30
+      policies:
+        - {type: Percent, value: 100, periodSeconds: 15}

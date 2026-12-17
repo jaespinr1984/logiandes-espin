@@ -1,0 +1,15 @@
+# nombre | consulta PromQL   (las usa load/analisis; son las mismas del tablero de Grafana)
+replicas_listas | kube_deployment_status_replicas_ready{namespace="logiandes",deployment=~"pedidos|orquestador|facturacion|rastreo|notificaciones"}
+replicas_pedidas | kube_deployment_spec_replicas{namespace="logiandes",deployment=~"pedidos|orquestador|facturacion|rastreo|notificaciones"}
+hpa_deseadas | kube_horizontalpodautoscaler_status_desired_replicas{namespace="logiandes"}
+pods_sin_nodo | sum(kube_pod_status_unschedulable{namespace="logiandes"}) or vector(0)
+reinicios | sum by (container) (kube_pod_container_status_restarts_total{namespace="logiandes"})
+colas | max by (queue) (rabbitmq_detailed_queue_messages{queue=~"q[.][a-z]+"})
+cpu_pod | sum by (pod, container) (rate(container_cpu_usage_seconds_total{namespace="logiandes",container=~"pedidos|orquestador|facturacion|rastreo|notificaciones|gateway|postgres|rabbitmq|keycloak"}[1m]))
+memoria_pod | sum by (pod, container) (container_memory_working_set_bytes{namespace="logiandes",container=~"pedidos|orquestador|facturacion|rastreo|notificaciones|gateway|postgres|rabbitmq|keycloak"})
+cpu_cluster | sum(rate(container_cpu_usage_seconds_total{container!=""}[1m]))
+cpu_cluster_total | sum(kube_node_status_allocatable{resource="cpu"})
+cpu_solicitada | sum(kube_pod_container_resource_requests{resource="cpu"})
+rps_pod | sum by (pod) (rate(http_server_request_duration_seconds_count{namespace="logiandes"}[1m]))
+p95_servidor | histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{namespace="logiandes"}[1m])))
+mensajes_s | sum by (container, resultado) (rate(logiandes_mensajes_total{namespace="logiandes"}[1m]))

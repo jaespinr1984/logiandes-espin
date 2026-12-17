@@ -70,6 +70,9 @@ spec:
             - {name: RABBITMQ_NODENAME, value: "rabbit@$(POD_NAME).rabbitmq-headless.logiandes.svc.cluster.local"}
             - name: RABBITMQ_COOKIE
               valueFrom: {secretKeyRef: {name: logiandes-secretos, key: RABBITMQ_COOKIE}}
+            # Tarea 7: los planificadores de Erlang esperan activamente (consumen CPU sin trabajar); con 3 nodos en
+            # un mismo equipo eso quita CPU a los demás Pods. Opción documentada por RabbitMQ para contenedores.
+            - {name: RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS, value: "+sbwt none +sbwtdcpu none +sbwtdio none"}
             - {name: RABBITMQ_DEFAULT_USER, value: admin}
             - name: RABBITMQ_DEFAULT_PASS
               valueFrom: {secretKeyRef: {name: logiandes-secretos, key: RABBITMQ_ADMIN_PASS}}
@@ -78,20 +81,28 @@ spec:
             - {containerPort: 15672, name: management}
             - {containerPort: 4369, name: epmd}
             - {containerPort: 25672, name: cluster}
-          readinessProbe:
-            exec: {command: ["rabbitmq-diagnostics", "-q", "ping"]}
-            initialDelaySeconds: 20
+          # Tarea 7: "rabbitmq-diagnostics" arranca una máquina virtual de Erlang en cada ejecución. Como sonda
+          # periódica en 3 nodos gastaba CPU sin parar y, bajo carga, se agotaba su tiempo y reiniciaba nodos
+          # sanos. Queda solo en el arranque; después basta comprobar que el nodo acepta conexiones.
+          # (No se usa tcpSocket: el proxy de Linkerd aceptaría la conexión aunque RabbitMQ estuviera caído.)
+          startupProbe:
+            exec: {command: ["rabbitmq-diagnostics", "-q", "check_port_connectivity"]}
+            initialDelaySeconds: 15
             periodSeconds: 10
+            timeoutSeconds: 20
+            failureThreshold: 30
+          readinessProbe:
+            exec: {command: ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/15672"]}
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            exec: {command: ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/15672"]}
+            periodSeconds: 30
             timeoutSeconds: 10
             failureThreshold: 6
-          livenessProbe:
-            exec: {command: ["rabbitmq-diagnostics", "-q", "status"]}
-            initialDelaySeconds: 90
-            periodSeconds: 30
-            timeoutSeconds: 20
-            failureThreshold: 6
           resources:
-            requests: {cpu: 100m, memory: 256Mi}
+            requests: {cpu: 250m, memory: 256Mi}
             limits: {memory: 768Mi}
           volumeMounts:
             - {name: datos, mountPath: /var/lib/rabbitmq}

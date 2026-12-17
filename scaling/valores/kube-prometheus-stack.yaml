@@ -1,0 +1,34 @@
+# Prometheus + Grafana recortados para un clúster de laboratorio (un nodo, ~7 GB).
+fullnameOverride: kps                      # servicio: kps-prometheus.monitoreo:9090
+alertmanager: {enabled: false}
+nodeExporter: {enabled: false}
+defaultRules: {create: false}
+kubeApiServer: {enabled: false}
+coreDns: {enabled: false}
+kubeEtcd: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeControllerManager: {enabled: false}
+kubeProxy: {enabled: false}
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 5s                     # la rúbrica pide muestras cada 15 s o menos
+    evaluationInterval: 15s
+    retention: 3d
+    podMonitorSelectorNilUsesHelmValues: false       # acepta los monitores de scaling/monitoreo
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMetadata:
+      annotations:
+        linkerd.io/inject: enabled         # Prometheus entra a la malla: lee métricas con mTLS e identidad propia
+    resources:
+      requests: {cpu: 100m, memory: 400Mi}
+      limits: {memory: 1Gi}
+prometheusOperator:
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 256Mi}
+grafana:
+  defaultDashboardsEnabled: false
+  admin: {existingSecret: grafana-admin, userKey: usuario, passwordKey: clave}   # lo crea 01-instalar.sh
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 512Mi}

@@ -16,11 +16,12 @@ import uuid
 
 from flask import Flask, jsonify, request
 
-from comun import bd, config, mensajeria
-from comun.seguridad import requiere_rol
+from comun import bd, config, estado, mensajeria, metricas
+from comun.seguridad import precargar_claves, requiere_rol
 
 log = logging.getLogger("pedidos")
 app = Flask(__name__)
+metricas.instrumentar_flask(app)
 CAMPOS = ("cliente", "origen", "destino", "peso_kg", "valor")
 OPCIONALES = ("direccion_entrega", "observaciones")
 ESCRITURA = ("cliente-corporativo", "despachador")
@@ -76,8 +77,10 @@ def ver_pedido(pedido_id):
 
 
 @app.get("/salud")
-def salud():
-    return jsonify(estado="ok")
+@app.get("/salud/<tipo>")                                          # inicio | listo | vida (Tarea 7)
+def salud(tipo=""):
+    codigo, texto = estado.evaluar(request.path)
+    return jsonify(estado=texto), codigo
 
 
 # ------------------------------------------------------------------ comandos del orquestador
@@ -115,6 +118,10 @@ def cancelar_pedido(cur, msg):                                      # C1 (compen
 
 if __name__ == "__main__":
     mensajeria.configurar_logs()
+    estado.cierre_ordenado(mensajeria.detener_consumidores)
+    metricas.iniciar_metricas()
+    precargar_claves()
+    bd.iniciar()
     mensajeria.iniciar_relevo()
     threading.Thread(
         target=mensajeria.consumir,

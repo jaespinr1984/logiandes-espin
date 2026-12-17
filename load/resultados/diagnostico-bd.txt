@@ -1,0 +1,168 @@
+### Tue Dec 15 23:43:50 HPS 2026
+Timing is off.
+### Configuración
+        name        | setting | unit 
+--------------------+---------+------
+ autovacuum_naptime | 60      | s
+ commit_delay       | 0       | 
+ fsync              | on      | 
+ jit                | on      | 
+ max_connections    | 300     | 
+ max_wal_size       | 1024    | MB
+ shared_buffers     | 16384   | 8kB
+ synchronous_commit | on      | 
+ wal_buffers        | 512     | 8kB
+(9 rows)
+
+### Conexiones por estado
+        state        | count 
+---------------------+-------
+ idle                |    18
+ idle in transaction |     8
+ active              |     2
+(3 rows)
+
+### Muestras de actividad (40 cada 0,25 s)
+CREATE TABLE
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+DO
+        espera        |                                       consulta                                        | count 
+----------------------+---------------------------------------------------------------------------------------+-------
+ CPU                  | SELECT id, message_id, exchange, routing_key, tipo, cuerpo FROM orquestador.outbox WH |    13
+ IO:WALSync           | COMMIT                                                                                |    10
+ LWLock:WALWrite      | COMMIT                                                                                |     7
+ CPU                  | SELECT id, message_id, exchange, routing_key, tipo, cuerpo FROM pedidos.outbox WHERE  |     7
+ CPU                  | COMMIT                                                                                |     2
+ CPU                  | SELECT id, message_id, exchange, routing_key, tipo, cuerpo FROM facturacion.outbox WH |     2
+ CPU                  | SELECT id, message_id, exchange, routing_key, tipo, cuerpo FROM rastreo.outbox WHERE  |     2
+ CPU                  | INSERT INTO pedidos.mensajes_procesados (message_id, tipo) VALUES ('876a3fa6-29e6-418 |     1
+ LWLock:BufferContent | INSERT INTO notificaciones.notificaciones (pedido_id, tipo, mensaje) VALUES ('fa50abd |     1
+ CPU                  | INSERT INTO pedidos.mensajes_procesados (message_id, tipo) VALUES ('79803fa6-e6d9-494 |     1
+ CPU                  | SELECT estado, datos, motivo FROM orquestador.sagas WHERE saga_id = 'da5e81df-7f04-46 |     1
+ CPU                  | UPDATE pedidos.outbox SET enviado_en = now() WHERE id = 8831                          |     1
+ CPU                  | SELECT estado, datos, motivo FROM orquestador.sagas WHERE saga_id = '1c09d9b2-4920-46 |     1
+ CPU                  | INSERT INTO pedidos.outbox (message_id, exchange, routing_key, tipo, cuerpo) VALUES ( |     1
+ CPU                  | SELECT estado, datos, motivo FROM orquestador.sagas WHERE saga_id = '6261d05b-9564-4c |     1
+ CPU                  | UPDATE pedidos.pedidos SET estado = 'CONFIRMADO', actualizado_en = now() WHERE pedido |     1
+ CPU                  | UPDATE orquestador.outbox SET enviado_en = now() WHERE id = 14476                     |     1
+ CPU                  | INSERT INTO notificaciones.notificaciones (pedido_id, tipo, mensaje) VALUES ('2830805 |     1
+ CPU                  | INSERT INTO pedidos.mensajes_procesados (message_id, tipo) VALUES ('8c354c3d-3127-404 |     1
+ CPU                  | INSERT INTO orquestador.mensajes_procesados (message_id, tipo) VALUES ('b9cc04ba-972d |     1
+(20 rows)
+
+### WAL en esos 10 s
+ wal_records | wal_fpi |  bytes  | wal_write | wal_sync 
+-------------+---------+---------+-----------+----------
+        9480 |      61 | 1364 kB |       816 |      816
+(1 row)
+
+### Transacciones en 5 s
+ pg_sleep 
+----------
+ 
+(1 row)
+
+ transacciones_por_segundo 
+---------------------------
+                       180
+(1 row)
+
+### Tablas
+               tabla                | vivas | muertas | seq_scan | seq_tup_read | idx_scan | hot |        last_autovacuum        |       last_autoanalyze        
+------------------------------------+-------+---------+----------+--------------+----------+-----+-------------------------------+-------------------------------
+ facturacion.facturas               |  5361 |      45 |      307 |      1240269 |        0 | 240 | 2026-12-16 04:36:30.457149+00 | 2026-12-16 04:39:30.847784+00
+ rastreo.outbox                     |  5359 |     919 |      152 |        16369 |    24547 |   0 | 2026-12-16 04:42:30.92231+00  | 2026-12-16 04:43:30.830529+00
+ pg_temp_16.m                       |    68 |       0 |        1 |           68 |          |   0 |                               | 
+ facturacion.mensajes_procesados    |  5946 |      57 |        1 |            0 |     6222 |   0 | 2026-12-16 04:38:30.543106+00 | 2026-12-16 04:39:30.463954+00
+ notificaciones.mensajes_procesados |  3338 |       0 |        1 |            0 |     3338 |   0 | 2026-12-16 04:43:30.853981+00 | 2026-12-16 04:43:30.871109+00
+ rastreo.duplicados_descartados     |     0 |       0 |        1 |            0 |        0 |   0 |                               | 
+ pedidos.mensajes_procesados        |  3384 |       0 |        1 |            0 |     3384 |   0 | 2026-12-16 04:43:30.065519+00 | 2026-12-16 04:43:30.083132+00
+ orquestador.outbox                 | 14725 |     716 |        3 |            0 |    47123 |   0 | 2026-12-16 04:43:30.182452+00 | 2026-12-16 04:43:30.669718+00
+ orquestador.mensajes_procesados    | 16699 |       0 |        1 |            0 |    16694 |   0 | 2026-12-16 04:40:31.549745+00 | 2026-12-16 04:42:30.903153+00
+ rastreo.mensajes_procesados        |  5360 |       0 |        1 |            0 |     5358 |   0 | 2026-12-16 04:40:31.782477+00 | 2026-12-16 04:43:30.849221+00
+ notificaciones.notificaciones      |  3339 |       0 |        1 |            0 |        0 |   0 | 2026-12-16 04:43:31.011483+00 | 2026-12-16 04:43:31.063926+00
+ rastreo.asignaciones               |  4839 |       0 |        1 |            0 |        0 |   0 | 2026-12-16 04:40:32.312461+00 | 2026-12-16 04:43:30.96262+00
+(12 rows)
+
+### Índices de los outbox
+   schemaname   |     indexrelname      | idx_scan | idx_tup_read | pg_size_pretty 
+----------------+-----------------------+----------+--------------+----------------
+ orquestador    | outbox_pendientes     |    32406 |       188358 | 16 kB
+ pedidos        | outbox_pendientes     |    26807 |       136032 | 16 kB
+ facturacion    | outbox_pendientes     |    19145 |        40811 | 16 kB
+ rastreo        | outbox_pendientes     |    19217 |        39508 | 16 kB
+ orquestador    | outbox_pkey           |    14717 |        14718 | 600 kB
+ pedidos        | outbox_pkey           |     9003 |         9003 | 376 kB
+ facturacion    | outbox_pkey           |     5941 |         5942 | 256 kB
+ rastreo        | outbox_pkey           |     5330 |         5332 | 208 kB
+ notificaciones | outbox_pendientes     |        0 |            0 | 8192 bytes
+ pedidos        | outbox_message_id_key |        0 |            0 | 456 kB
+ orquestador    | outbox_message_id_key |        0 |            0 | 624 kB
+ facturacion    | outbox_message_id_key |        0 |            0 | 312 kB
+ rastreo        | outbox_message_id_key |        0 |            0 | 280 kB
+ notificaciones | outbox_pkey           |        0 |            0 | 8192 bytes
+ notificaciones | outbox_message_id_key |        0 |            0 | 8192 bytes
+(15 rows)
+
+### Plan de la consulta del relevo
+                                                            QUERY PLAN                                                             
+-----------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.12..4.38 rows=1 width=488) (actual time=0.043..0.068 rows=13 loops=1)
+   Buffers: shared hit=6
+   ->  Index Scan using outbox_pendientes on outbox  (cost=0.12..4.38 rows=1 width=488) (actual time=0.041..0.064 rows=13 loops=1)
+         Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=69
+ Planning Time: 1.326 ms
+ Execution Time: 0.305 ms
+(8 rows)
+
+                                                            QUERY PLAN                                                             
+-----------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.13..12.96 rows=4 width=554) (actual time=0.063..0.113 rows=5 loops=1)
+   Buffers: shared hit=9
+   ->  Index Scan using outbox_pendientes on outbox  (cost=0.13..12.96 rows=4 width=554) (actual time=0.062..0.111 rows=5 loops=1)
+         Buffers: shared hit=9
+ Planning:
+   Buffers: shared hit=32
+ Planning Time: 2.754 ms
+ Execution Time: 0.168 ms
+(8 rows)
+
+### Velocidad de fsync del disco
+1 second per test
+O_DIRECT supported on this platform for open_datasync and open_sync.
+
+Compare file sync methods using one 8kB write:
+(in wal_sync_method preference order, except fdatasync is Linux's default)
+        open_datasync                       331.071 ops/sec    3020 usecs/op
+        fdatasync                           393.570 ops/sec    2541 usecs/op
+        fsync                               139.079 ops/sec    7190 usecs/op
+        fsync_writethrough                              n/a
+        open_sync                           156.256 ops/sec    6400 usecs/op
+
+Compare file sync methods using two 8kB writes:
+ 04:44:12 up 38 min,  0 users,  load average: 41.47, 39.88, 27.14
+### CPU
+NAME                             CPU(cores)   MEMORY(bytes)   
+gateway-69d865df84-jxk4z         1m           49Mi            
+keycloak-57d5bf5d47-kmt9f        20m          558Mi           
+notificaciones-cff779846-86tqv   59m          24Mi            
+orquestador-657ff895c8-64zvd     152m         27Mi            
+orquestador-657ff895c8-gv76n     163m         28Mi            
+orquestador-657ff895c8-z8kq7     167m         28Mi            
+pedidos-77469dbc7b-8h8vq         101m         36Mi            
+pedidos-77469dbc7b-gpf5z         105m         39Mi            
+postgres-0                       1557m        158Mi           
+rabbitmq-0                       826m         150Mi           
+rabbitmq-1                       818m         143Mi           
+rabbitmq-2                       695m         225Mi           
+rastreo-865cc48564-c8gws         140m         26Mi            
+                                 ________     ________        
+                                 4797m        1495Mi          
+NAME                    CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+desktop-control-plane   6459m        80%      5306Mi          70%         

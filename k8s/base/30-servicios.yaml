@@ -1,5 +1,7 @@
 # Servicios de la Tarea 5 en Kubernetes: una ServiceAccount (= identidad en la malla) por servicio.
-# La imagen se construye en tu PC con:  docker build -t logiandes/servicios:t6 services/
+# La imagen se construye en tu PC con:  docker build -t logiandes/servicios:t7c services/
+# Tarea 7: requests, limits, tres sondas y puerto de métricas 9090. Las líneas "# dimensionado:" las
+# actualiza scaling/scripts/04-dimensionar.sh con el consumo medido.
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -17,20 +19,25 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: {name: pedidos, namespace: logiandes, labels: {app: pedidos}}
 spec:
-  replicas: 1
+  # sin "replicas": lo decide el HPA api-pedidos (scaling/)
   selector: {matchLabels: {app: pedidos}}
   template:
     metadata:
       labels: {app: pedidos}
+      annotations:                       # recursos del proxy de la malla (también cuentan en el nodo)
+        config.linkerd.io/proxy-cpu-request: 20m
+        config.linkerd.io/proxy-memory-request: 20Mi
+        config.linkerd.io/proxy-memory-limit: 128Mi
     spec:
+      terminationGracePeriodSeconds: 30  # mayor que ESPERA_CIERRE (8 s)
       serviceAccountName: pedidos
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: pedidos
-          image: logiandes/servicios:t6
+          image: logiandes/servicios:t7c
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "pedidos.app"]
-          ports: [{containerPort: 8080, name: http}]
+          ports: [{containerPort: 8080, name: http}, {containerPort: 9090, name: metricas}]
           env:
             - {name: SERVICIO, value: pedidos}
             - {name: RABBIT_HOSTS, value: rabbitmq}
@@ -39,23 +46,32 @@ spec:
               valueFrom: {secretKeyRef: {name: logiandes-secretos, key: PASS_PEDIDOS}}
             - name: DB_DSN
               valueFrom: {secretKeyRef: {name: logiandes-secretos, key: DB_DSN}}
+            - {name: RELEVOS, value: "2"}
+            - {name: MAX_CONEXIONES, value: "12"}   # pool de PostgreSQL por Pod
             - {name: TLS_CA, value: /tls/ca.crt}
             - {name: PUERTO_SALUD, value: "8081"}
             - {name: AUTH_REQUERIDA, value: "true"}
             - {name: JWKS_URL, value: "http://keycloak.logiandes.svc.cluster.local:8080/realms/logiandes/protocol/openid-connect/certs"}
             - {name: OIDC_ISSUER, value: "https://auth.logiandes.local/realms/logiandes"}
             - {name: OIDC_AUDIENCE, value: "api-pedidos"}
-          readinessProbe:
-            httpGet: {path: /salud, port: 8080}
+          startupProbe:                  # arranque: hasta 60 s (BD); mientras, no actúan las otras dos
+            httpGet: {path: /salud/inicio, port: http}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:                # ¿puede recibir trabajo? Si no, sale del balanceo sin reiniciarse
+            httpGet: {path: /salud/listo, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:                 # solo el proceso; no depende de BD, RabbitMQ ni Keycloak
+            httpGet: {path: /salud/vida, port: http}
             periodSeconds: 10
-          livenessProbe:
-            httpGet: {path: /salud, port: 8080}
-            initialDelaySeconds: 20
-            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
           resources:
-            requests: {cpu: 50m, memory: 64Mi}
-            limits: {memory: 256Mi}
+            requests: {cpu: 130m, memory: 96Mi}  # dimensionado:pedidos
+            limits: {cpu: 1, memory: 256Mi}
           volumeMounts:
             - {name: rabbitmq-ca, mountPath: /tls, readOnly: true}
       volumes:
@@ -80,20 +96,25 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: {name: orquestador, namespace: logiandes, labels: {app: orquestador}}
 spec:
-  replicas: 1
+  # sin "replicas": lo decide el ScaledObject de KEDA (scaling/)
   selector: {matchLabels: {app: orquestador}}
   template:
     metadata:
       labels: {app: orquestador}
+      annotations:                       # recursos del proxy de la malla (también cuentan en el nodo)
+        config.linkerd.io/proxy-cpu-request: 20m
+        config.linkerd.io/proxy-memory-request: 20Mi
+        config.linkerd.io/proxy-memory-limit: 128Mi
     spec:
+      terminationGracePeriodSeconds: 30  # mayor que ESPERA_CIERRE (8 s)
       serviceAccountName: orquestador
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: orquestador
-          image: logiandes/servicios:t6
+          image: logiandes/servicios:t7c
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "orquestador.app"]
-          ports: [{containerPort: 8081, name: salud}]
+          ports: [{containerPort: 8081, name: salud}, {containerPort: 9090, name: metricas}]
           env:
             - {name: SERVICIO, value: orquestador}
             - {name: RABBIT_HOSTS, value: rabbitmq}
@@ -102,19 +123,28 @@ spec:
               valueFrom: {secretKeyRef: {name: logiandes-secretos, key: PASS_ORQUESTADOR}}
             - name: DB_DSN
               valueFrom: {secretKeyRef: {name: logiandes-secretos, key: DB_DSN}}
+            - {name: RELEVOS, value: "3"}
+            - {name: MAX_CONEXIONES, value: "11"}   # pool de PostgreSQL por Pod
             - {name: TLS_CA, value: /tls/ca.crt}
             - {name: PUERTO_SALUD, value: "8081"}
-          readinessProbe:
-            httpGet: {path: /salud, port: 8081}
+          startupProbe:                  # arranque: hasta 60 s (BD y RabbitMQ); mientras, no actúan las otras dos
+            httpGet: {path: /salud/inicio, port: salud}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:                # ¿puede recibir trabajo? Si no, sale del balanceo sin reiniciarse
+            httpGet: {path: /salud/listo, port: salud}
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:                 # solo el proceso; no depende de BD, RabbitMQ ni Keycloak
+            httpGet: {path: /salud/vida, port: salud}
             periodSeconds: 10
-          livenessProbe:
-            httpGet: {path: /salud, port: 8081}
-            initialDelaySeconds: 20
-            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
           resources:
-            requests: {cpu: 50m, memory: 64Mi}
-            limits: {memory: 256Mi}
+            requests: {cpu: 220m, memory: 48Mi}  # dimensionado:orquestador
+            limits: {cpu: 500m, memory: 256Mi}
           volumeMounts:
             - {name: rabbitmq-ca, mountPath: /tls, readOnly: true}
       volumes:
@@ -139,20 +169,25 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: {name: facturacion, namespace: logiandes, labels: {app: facturacion}}
 spec:
-  replicas: 1
+  # sin "replicas": lo decide el ScaledObject de KEDA (scaling/)
   selector: {matchLabels: {app: facturacion}}
   template:
     metadata:
       labels: {app: facturacion}
+      annotations:                       # recursos del proxy de la malla (también cuentan en el nodo)
+        config.linkerd.io/proxy-cpu-request: 20m
+        config.linkerd.io/proxy-memory-request: 20Mi
+        config.linkerd.io/proxy-memory-limit: 128Mi
     spec:
+      terminationGracePeriodSeconds: 30  # mayor que ESPERA_CIERRE (8 s)
       serviceAccountName: facturacion
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: facturacion
-          image: logiandes/servicios:t6
+          image: logiandes/servicios:t7c
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "facturacion.app"]
-          ports: [{containerPort: 8081, name: salud}]
+          ports: [{containerPort: 8081, name: salud}, {containerPort: 9090, name: metricas}]
           env:
             - {name: SERVICIO, value: facturacion}
             - {name: RABBIT_HOSTS, value: rabbitmq}
@@ -161,21 +196,30 @@ spec:
               valueFrom: {secretKeyRef: {name: logiandes-secretos, key: PASS_FACTURACION}}
             - name: DB_DSN
               valueFrom: {secretKeyRef: {name: logiandes-secretos, key: DB_DSN}}
+            - {name: RELEVOS, value: "2"}
+            - {name: MAX_CONEXIONES, value: "8"}   # pool de PostgreSQL por Pod
             - {name: TLS_CA, value: /tls/ca.crt}
             - {name: PUERTO_SALUD, value: "8081"}
             - {name: PROB_FALLO_TRANSITORIO, value: "0.05"}
             - {name: LIMITE_CREDITO, value: "20000"}
-          readinessProbe:
-            httpGet: {path: /salud, port: 8081}
+          startupProbe:                  # arranque: hasta 60 s (BD y RabbitMQ); mientras, no actúan las otras dos
+            httpGet: {path: /salud/inicio, port: salud}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:                # ¿puede recibir trabajo? Si no, sale del balanceo sin reiniciarse
+            httpGet: {path: /salud/listo, port: salud}
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:                 # solo el proceso; no depende de BD, RabbitMQ ni Keycloak
+            httpGet: {path: /salud/vida, port: salud}
             periodSeconds: 10
-          livenessProbe:
-            httpGet: {path: /salud, port: 8081}
-            initialDelaySeconds: 20
-            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
           resources:
-            requests: {cpu: 50m, memory: 64Mi}
-            limits: {memory: 256Mi}
+            requests: {cpu: 80m, memory: 48Mi}  # dimensionado:facturacion
+            limits: {cpu: 500m, memory: 256Mi}
           volumeMounts:
             - {name: rabbitmq-ca, mountPath: /tls, readOnly: true}
       volumes:
@@ -200,20 +244,25 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: {name: rastreo, namespace: logiandes, labels: {app: rastreo}}
 spec:
-  replicas: 1
+  # sin "replicas": lo decide el ScaledObject de KEDA (scaling/)
   selector: {matchLabels: {app: rastreo}}
   template:
     metadata:
       labels: {app: rastreo}
+      annotations:                       # recursos del proxy de la malla (también cuentan en el nodo)
+        config.linkerd.io/proxy-cpu-request: 20m
+        config.linkerd.io/proxy-memory-request: 20Mi
+        config.linkerd.io/proxy-memory-limit: 128Mi
     spec:
+      terminationGracePeriodSeconds: 30  # mayor que ESPERA_CIERRE (8 s)
       serviceAccountName: rastreo
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: rastreo
-          image: logiandes/servicios:t6
+          image: logiandes/servicios:t7c
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "rastreo.app"]
-          ports: [{containerPort: 8081, name: salud}]
+          ports: [{containerPort: 8081, name: salud}, {containerPort: 9090, name: metricas}]
           env:
             - {name: SERVICIO, value: rastreo}
             - {name: RABBIT_HOSTS, value: rabbitmq}
@@ -222,20 +271,29 @@ spec:
               valueFrom: {secretKeyRef: {name: logiandes-secretos, key: PASS_RASTREO}}
             - name: DB_DSN
               valueFrom: {secretKeyRef: {name: logiandes-secretos, key: DB_DSN}}
+            - {name: RELEVOS, value: "2"}
+            - {name: MAX_CONEXIONES, value: "8"}   # pool de PostgreSQL por Pod
             - {name: TLS_CA, value: /tls/ca.crt}
             - {name: PUERTO_SALUD, value: "8081"}
             - {name: CAPACIDAD_MAX_KG, value: "8000"}
-          readinessProbe:
-            httpGet: {path: /salud, port: 8081}
+          startupProbe:                  # arranque: hasta 60 s (BD y RabbitMQ); mientras, no actúan las otras dos
+            httpGet: {path: /salud/inicio, port: salud}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:                # ¿puede recibir trabajo? Si no, sale del balanceo sin reiniciarse
+            httpGet: {path: /salud/listo, port: salud}
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:                 # solo el proceso; no depende de BD, RabbitMQ ni Keycloak
+            httpGet: {path: /salud/vida, port: salud}
             periodSeconds: 10
-          livenessProbe:
-            httpGet: {path: /salud, port: 8081}
-            initialDelaySeconds: 20
-            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
           resources:
-            requests: {cpu: 50m, memory: 64Mi}
-            limits: {memory: 256Mi}
+            requests: {cpu: 60m, memory: 48Mi}  # dimensionado:rastreo
+            limits: {cpu: 500m, memory: 256Mi}
           volumeMounts:
             - {name: rabbitmq-ca, mountPath: /tls, readOnly: true}
       volumes:
@@ -260,20 +318,25 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: {name: notificaciones, namespace: logiandes, labels: {app: notificaciones}}
 spec:
-  replicas: 1
+  # sin "replicas": lo decide el ScaledObject de KEDA (scaling/)
   selector: {matchLabels: {app: notificaciones}}
   template:
     metadata:
       labels: {app: notificaciones}
+      annotations:                       # recursos del proxy de la malla (también cuentan en el nodo)
+        config.linkerd.io/proxy-cpu-request: 20m
+        config.linkerd.io/proxy-memory-request: 20Mi
+        config.linkerd.io/proxy-memory-limit: 128Mi
     spec:
+      terminationGracePeriodSeconds: 30  # mayor que ESPERA_CIERRE (8 s)
       serviceAccountName: notificaciones
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: notificaciones
-          image: logiandes/servicios:t6
+          image: logiandes/servicios:t7c
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "notificaciones.app"]
-          ports: [{containerPort: 8081, name: salud}]
+          ports: [{containerPort: 8081, name: salud}, {containerPort: 9090, name: metricas}]
           env:
             - {name: SERVICIO, value: notificaciones}
             - {name: RABBIT_HOSTS, value: rabbitmq}
@@ -282,19 +345,27 @@ spec:
               valueFrom: {secretKeyRef: {name: logiandes-secretos, key: PASS_NOTIFICACIONES}}
             - name: DB_DSN
               valueFrom: {secretKeyRef: {name: logiandes-secretos, key: DB_DSN}}
+            - {name: MAX_CONEXIONES, value: "5"}   # pool de PostgreSQL por Pod
             - {name: TLS_CA, value: /tls/ca.crt}
             - {name: PUERTO_SALUD, value: "8081"}
-          readinessProbe:
-            httpGet: {path: /salud, port: 8081}
+          startupProbe:                  # arranque: hasta 60 s (BD y RabbitMQ); mientras, no actúan las otras dos
+            httpGet: {path: /salud/inicio, port: salud}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:                # ¿puede recibir trabajo? Si no, sale del balanceo sin reiniciarse
+            httpGet: {path: /salud/listo, port: salud}
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:                 # solo el proceso; no depende de BD, RabbitMQ ni Keycloak
+            httpGet: {path: /salud/vida, port: salud}
             periodSeconds: 10
-          livenessProbe:
-            httpGet: {path: /salud, port: 8081}
-            initialDelaySeconds: 20
-            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
           resources:
-            requests: {cpu: 50m, memory: 64Mi}
-            limits: {memory: 256Mi}
+            requests: {cpu: 30m, memory: 48Mi}  # dimensionado:notificaciones
+            limits: {cpu: 500m, memory: 256Mi}
           volumeMounts:
             - {name: rabbitmq-ca, mountPath: /tls, readOnly: true}
       volumes:

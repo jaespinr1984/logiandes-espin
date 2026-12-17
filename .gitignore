@@ -29,3 +29,8 @@ storage/ca-publica/*
 
 # Tarea 6: credenciales, claves y certificados generados en local (NUNCA al repositorio)
 .secretos/
+
+# Tarea 7
+.herramientas/
+load/resultados/**/k6.csv.gz
+__pycache__/

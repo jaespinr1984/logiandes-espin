@@ -39,6 +39,8 @@ spec:
       containers:
         - name: postgres
           image: postgres:16-alpine
+          # Tarea 7: cada réplica abre su propio pool; con todos al máximo (6+3+5+5+4 Pods) son 205 conexiones + Keycloak
+          args: ["-c", "max_connections=300"]
           ports: [{containerPort: 5432, name: postgres}]
           env:
             - {name: POSTGRES_DB, value: logiandes}
@@ -51,9 +53,19 @@ spec:
           readinessProbe:
             exec: {command: ["pg_isready", "-U", "logiandes", "-d", "logiandes"]}
             periodSeconds: 5
+            timeoutSeconds: 3
+          startupProbe:
+            exec: {command: ["pg_isready", "-U", "logiandes", "-d", "logiandes"]}
+            periodSeconds: 3
+            failureThreshold: 40
+          livenessProbe:
+            exec: {command: ["pg_isready", "-U", "logiandes", "-d", "logiandes"]}
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
           resources:
-            requests: {cpu: 100m, memory: 128Mi}
-            limits: {memory: 512Mi}
+            requests: {cpu: 500m, memory: 256Mi}
+            limits: {memory: 1Gi}
           volumeMounts:
             - {name: datos, mountPath: /var/lib/postgresql/data}
             - {name: init, mountPath: /docker-entrypoint-initdb.d, readOnly: true}

@@ -1,0 +1,46 @@
+Antes del pedido:
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+facturacion      0/0     0            0           12h
+rastreo          1/1     1            1           12h
+notificaciones   0/0     0            0           12h
+
+t=0 s: pedido 77d089d3-bd4c-4b73-b46f-feea0661d01e aceptado
+segundos | facturacion listas | notificaciones listas | estado del pedido
+1 | 0 | 0 | PENDIENTE
+3 | 0 | 0 | PENDIENTE
+5 | 0 | 0 | PENDIENTE
+7 | 0 | 0 | PENDIENTE
+9 | 0 | 0 | PENDIENTE
+11 | 0 | 0 | PENDIENTE
+14 | 0 | 0 | PENDIENTE
+16 | 0 | 0 | PENDIENTE
+18 | 1 | 0 | CONFIRMADO
+20 | 1 | 0 | CONFIRMADO
+22 | 1 | 0 | CONFIRMADO
+24 | 1 | 0 | CONFIRMADO
+26 | 1 | 0 | CONFIRMADO
+28 | 1 | 0 | CONFIRMADO
+30 | 1 | 0 | CONFIRMADO
+32 | 1 | 0 | CONFIRMADO
+34 | 1 | 1 | CONFIRMADO
+
+22s         Normal    Pulled                       pod/facturacion-bc9544b6d-nqdl4        Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+22s         Normal    Created                      pod/facturacion-bc9544b6d-nqdl4        Container created
+22s         Normal    Started                      pod/facturacion-bc9544b6d-nqdl4        Container started
+21s         Normal    Started                      pod/facturacion-bc9544b6d-nqdl4        Container started
+21s         Normal    IssuedLeafCertificate        serviceaccount/facturacion             issued certificate for facturacion.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-17 17:01:52 +0000 UTC: 10348b5f610e6432d473b904cbd5f4e18b35dd19538435cca5640553578c17ad
+21s         Normal    Pulled                       pod/facturacion-bc9544b6d-nqdl4        Container image "logiandes/servicios:t7c" already present on machine and can be accessed by the pod
+21s         Normal    Created                      pod/facturacion-bc9544b6d-nqdl4        Container created
+8s          Normal    SuccessfulCreate             replicaset/notificaciones-7b6b888cf5   Created pod: notificaciones-7b6b888cf5-m7zpw
+8s          Normal    ScalingReplicaSet            deployment/notificaciones              Scaled up replica set notificaciones-7b6b888cf5 from 0 to 1
+8s          Normal    Injected                     deployment/notificaciones              Linkerd sidecar proxy injected
+7s          Normal    Pulled                       pod/notificaciones-7b6b888cf5-m7zpw    Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+7s          Normal    Created                      pod/notificaciones-7b6b888cf5-m7zpw    Container created
+7s          Normal    Pulled                       pod/notificaciones-7b6b888cf5-m7zpw    Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+7s          Normal    Started                      pod/notificaciones-7b6b888cf5-m7zpw    Container started
+7s          Normal    Created                      pod/notificaciones-7b6b888cf5-m7zpw    Container created
+6s          Normal    Started                      pod/notificaciones-7b6b888cf5-m7zpw    Container started
+6s          Normal    IssuedLeafCertificate        serviceaccount/notificaciones          issued certificate for notificaciones.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-17 17:02:07 +0000 UTC: b16d006a513afd29477fa857c0ae7840ab347cc6132fcf7330e2552ff01c73f8
+5s          Normal    Pulled                       pod/notificaciones-7b6b888cf5-m7zpw    Container image "logiandes/servicios:t7c" already present on machine and can be accessed by the pod
+5s          Normal    Created                      pod/notificaciones-7b6b888cf5-m7zpw    Container created
+5s          Normal    Started                      pod/notificaciones-7b6b888cf5-m7zpw    Container started

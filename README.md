@@ -17,6 +17,11 @@ Autor: Jorge Espín.
 | `evidencias/` | Salidas de las pruebas (failover, respaldos, PITR; `tarea4/` almacenamiento) | 3, 4 |
 | `storage/` | Almacenamiento de objetos: MinIO distribuido ×4 con TLS, KES + Vault, políticas y scripts | 4 |
 | `docs/adr/0005-residencia-de-datos.md` | Residencia de datos e inventario | 4 |
+| `services/`, `messaging/` | Servicios y mensajería con RabbitMQ, outbox y SAGA (`TAREA5-GUIA.md`) | 5 |
+| `k8s/` | Despliegue en Kubernetes con malla, WAF y Keycloak | 6 |
+| `scaling/` | HPA, regla de Prometheus Adapter, ScaledObjects de KEDA y scripts (`TAREA7-GUIA.md`) | 7 |
+| `load/` | Perfiles de k6, consultas PromQL, análisis y resultados | 7 |
+| `docs/adr/0008-estrategia-de-escalado.md` | Estrategia de escalado automático | 7 |
 
 ## Inicio rápido de la infraestructura (Tarea 2)
 Ver `infra/README.md`.
@@ -26,3 +31,6 @@ Ver `infra/README.md`.
 - `entregable-2`: Tarea 2
 - `entregable-3`: Tarea 3
 - `entregable-4`: Tarea 4
+- `entregable-5`: Tarea 5
+- `entregable-6`: Tarea 6
+- `entregable-7`: Tarea 7

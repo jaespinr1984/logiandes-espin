@@ -14,6 +14,8 @@
 #   keycloak           -> postgres:5432
 #   rabbitmq-init      -> rabbitmq:15672 (API de administración)
 #   orquestador, rastreo, notificaciones :8081 -> nadie
+#   Prometheus (monitoreo) -> 5 servicios:9090 y rabbitmq:15692 (métricas)          [Tarea 7]
+#   keda-operator (keda)   -> rabbitmq:15672 (longitud de colas, usuario "keda")     [Tarea 7]
 # =====================================================================================
 ---
 apiVersion: policy.linkerd.io/v1beta3
@@ -179,6 +181,7 @@ metadata: {name: rabbitmq-admin-desde-init-identidades, namespace: logiandes}
 spec:
   identityRefs:
     - {kind: ServiceAccount, name: rabbitmq-init}
+    - {kind: ServiceAccount, name: keda-operator, namespace: keda}
 ---
 apiVersion: policy.linkerd.io/v1alpha1
 kind: AuthorizationPolicy
@@ -187,3 +190,45 @@ spec:
   targetRef: {group: policy.linkerd.io, kind: Server, name: rabbitmq-admin}
   requiredAuthenticationRefs:
     - {group: policy.linkerd.io, kind: MeshTLSAuthentication, name: rabbitmq-admin-desde-init-identidades}
+---
+# ---------- Tarea 7: solo Prometheus puede leer las métricas ----------
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata: {name: servicios-metricas, namespace: logiandes}
+spec:
+  podSelector:
+    matchExpressions:
+      - {key: app, operator: In, values: [pedidos, orquestador, facturacion, rastreo, notificaciones]}
+  port: 9090
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata: {name: rabbitmq-metricas, namespace: logiandes}
+spec:
+  podSelector: {matchLabels: {app: rabbitmq}}
+  port: 15692
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata: {name: prometheus-identidad, namespace: logiandes}
+spec:
+  identityRefs:
+    - {kind: ServiceAccount, name: kps-prometheus, namespace: monitoreo}
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata: {name: servicios-metricas-desde-prometheus, namespace: logiandes}
+spec:
+  targetRef: {group: policy.linkerd.io, kind: Server, name: servicios-metricas}
+  requiredAuthenticationRefs:
+    - {group: policy.linkerd.io, kind: MeshTLSAuthentication, name: prometheus-identidad}
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata: {name: rabbitmq-metricas-desde-prometheus, namespace: logiandes}
+spec:
+  targetRef: {group: policy.linkerd.io, kind: Server, name: rabbitmq-metricas}
+  requiredAuthenticationRefs:
+    - {group: policy.linkerd.io, kind: MeshTLSAuthentication, name: prometheus-identidad}

@@ -1,0 +1,22 @@
+# Prometheus Adapter: publica http_requests_per_second por Pod en custom.metrics.k8s.io
+prometheus:
+  url: http://kps-prometheus.monitoreo.svc
+  port: 9090
+metricsRelistInterval: 30s
+resources:
+  requests: {cpu: 20m, memory: 64Mi}
+  limits: {memory: 256Mi}
+rules:
+  default: false
+  custom:
+    - seriesQuery: 'http_server_request_duration_seconds_count{namespace!="",pod!=""}'
+      resources:
+        overrides:
+          namespace: {resource: namespace}
+          pod: {resource: pod}
+      name:
+        matches: "^(.*)_seconds_count$"
+        as: "http_requests_per_second"
+      # Ventana de 1 min (el ejemplo de la guía usa 2 min): con muestras cada 5 s hay 12 puntos por
+      # ventana, suficientes para una tasa estable, y la señal refleja un salto en la mitad de tiempo.
+      metricsQuery: 'sum(rate(<<.Series>>{<<.LabelMatchers>>}[1m])) by (<<.GroupBy>>)'

@@ -1,4 +1,4 @@
-"""Pequeño servidor HTTP de salud (/salud) para los consumidores.
+"""Pequeño servidor HTTP de salud para los consumidores: /salud, /salud/inicio, /salud/listo, /salud/vida.
 
 En Kubernetes lo usan las sondas (readiness/liveness) y, en la Tarea 6, sirve para
 demostrar las políticas de autorización de la malla: solo las identidades permitidas
@@ -9,14 +9,15 @@ import os
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import config
+from . import config, estado
 
 
 class _Manejador(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         if self.path.startswith("/salud"):
-            cuerpo = json.dumps({"servicio": config.SERVICIO, "estado": "ok"}).encode()
-            self.send_response(200)
+            codigo, texto = estado.evaluar(self.path)
+            cuerpo = json.dumps({"servicio": config.SERVICIO, "estado": texto}).encode()
+            self.send_response(codigo)
         else:
             cuerpo = b'{"error":"no existe"}'
             self.send_response(404)

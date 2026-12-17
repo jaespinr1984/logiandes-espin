@@ -9,6 +9,7 @@ set -euo pipefail
 KC=https://auth.logiandes.local
 
 paso "1/3 Token de administrador (realm master)"
+esperar_borde
 ADMIN=$(auth -X POST "$KC/realms/master/protocol/openid-connect/token" \
   -d grant_type=password -d client_id=admin-cli -d username=admin \
   --data-urlencode password="$KEYCLOAK_ADMIN_PASSWORD" | campo_json access_token)

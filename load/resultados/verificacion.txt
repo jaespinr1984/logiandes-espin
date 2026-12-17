@@ -1,0 +1,85 @@
+### kubectl top pods
+POD                           NAME            CPU(cores)   MEMORY(bytes)   
+gateway-d8bf797bd-vqd9r       gateway         12m          63Mi            
+gateway-d8bf797bd-vqd9r       linkerd-proxy   2m           3Mi             
+keycloak-57d5bf5d47-kmt9f     keycloak        15m          701Mi           
+keycloak-57d5bf5d47-kmt9f     linkerd-proxy   1m           4Mi             
+orquestador-b47bc68db-x78nd   linkerd-proxy   5m           5Mi             
+orquestador-b47bc68db-x78nd   orquestador     6m           20Mi            
+pedidos-559497856f-jm62x      linkerd-proxy   5m           6Mi             
+pedidos-559497856f-jm62x      pedidos         5m           38Mi            
+pedidos-559497856f-xjq7l      linkerd-proxy   5m           4Mi             
+pedidos-559497856f-xjq7l      pedidos         7m           33Mi            
+postgres-0                    linkerd-proxy   12m          9Mi             
+postgres-0                    postgres        29m          282Mi           
+rabbitmq-0                    linkerd-proxy   2m           4Mi             
+rabbitmq-0                    rabbitmq        19m          113Mi           
+rabbitmq-1                    linkerd-proxy   2m           3Mi             
+rabbitmq-1                    rabbitmq        23m          113Mi           
+rabbitmq-2                    linkerd-proxy   1m           4Mi             
+rabbitmq-2                    rabbitmq        22m          141Mi           
+rastreo-7768d586d4-l98nf      linkerd-proxy   4m           4Mi             
+rastreo-7768d586d4-l98nf      rastreo         5m           21Mi            
+
+### Métrica personalizada: http_requests_per_second por Pod (Prometheus Adapter)
+{"kind":"MetricValueList","apiVersion":"custom.metrics.k8s.io/v1beta1","metadata":{},"items":[{"describedObject":{"kind":"Pod","namespace":"logiandes","name":"pedidos-559497856f-jm62x","apiVersion":"/v1"},"metricName":"http_requests_per_second","timestamp":"2026-12-16T17:01:11Z","value":"79m","selector":null},{"describedObject":{"kind":"Pod","namespace":"logiandes","name":"pedidos-559497856f-xjq7l","apiVersion":"/v1"},"metricName":"http_requests_per_second","timestamp":"2026-12-16T17:01:11Z","value":"56m","selector":null}]}
+
+### API de métricas registradas
+v1beta1.custom.metrics.k8s.io       monitoreo/adaptador-prometheus-adapter   True        12h
+v1beta1.external.metrics.k8s.io     keda/keda-operator-metrics-apiserver     True        12h
+v1beta1.metrics.k8s.io              kube-system/metrics-server               True        12h
+
+### HPA (el de pedidos y los que crea KEDA)
+NAME                      REFERENCE                   TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api-pedidos               Deployment/pedidos          cpu: 4%/60%, 0/6     2         6         2          2m14s
+keda-hpa-facturacion      Deployment/facturacion      <unknown>/20 (avg)   1         5         0          2m13s
+keda-hpa-notificaciones   Deployment/notificaciones   <unknown>/20 (avg)   1         4         0          2m12s
+keda-hpa-orquestador      Deployment/orquestador      0/20 (avg)           1         3         1          2m12s
+keda-hpa-rastreo          Deployment/rastreo          0/20 (avg)           1         5         1          2m13s
+
+Name:                                                                         api-pedidos
+Namespace:                                                                    logiandes
+Labels:                                                                       <none>
+Annotations:                                                                  <none>
+CreationTimestamp:                                                            Wed, 16 Dec 2026 11:58:58 -0500
+Reference:                                                                    Deployment/pedidos
+Metrics:                                                                      ( current / target )
+  resource cpu of container "pedidos" on pods  (as a percentage of request):  4% (5m) / 60%
+  "http_requests_per_second" on pods:                                         0 / 6
+Min replicas:                                                                 2
+Max replicas:                                                                 6
+Behavior:
+  Scale Up:
+    Stabilization Window: 0 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Percent  Value: 100  Period: 15 seconds
+      - Type: Pods     Value: 4    Period: 15 seconds
+  Scale Down:
+    Stabilization Window: 30 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Percent  Value: 100  Period: 15 seconds
+Deployment pods:       2 current / 2 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    ReadyForNewScale  recommended size matches current size
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu container resource utilization (percentage of request)
+  ScalingLimited  True    TooFewReplicas    the desired replica count is less than the minimum replica count
+Events:           <none>
+
+### ScaledObjects y TriggerAuthentication
+NAME                                  SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE   FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS   AGE
+scaledobject.keda.sh/facturacion      apps/v1.Deployment   facturacion       0     5     True    False    False      False    rabbitmq   rabbitmq-keda     2m15s
+scaledobject.keda.sh/notificaciones   apps/v1.Deployment   notificaciones    0     4     True    False    False      False    rabbitmq   rabbitmq-keda     2m14s
+scaledobject.keda.sh/orquestador      apps/v1.Deployment   orquestador       1     3     True    False    False      False    rabbitmq   rabbitmq-keda     2m14s
+scaledobject.keda.sh/rastreo          apps/v1.Deployment   rastreo           1     5     True    False    False      False    rabbitmq   rabbitmq-keda     2m15s
+
+NAME                                          PODIDENTITY   SECRET          ENV   VAULTADDRESS
+triggerauthentication.keda.sh/rabbitmq-keda                 keda-rabbitmq         
+
+### El Secret existe y los manifiestos no contienen credenciales
+NAME            TYPE     DATA   AGE
+keda-rabbitmq   Opaque   3      12h
+sin credenciales en scaling/

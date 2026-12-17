@@ -24,7 +24,19 @@ JWKS_URL = os.environ.get("JWKS_URL", "")
 ISSUER = os.environ.get("OIDC_ISSUER", "")
 AUDIENCE = os.environ.get("OIDC_AUDIENCE", "api-pedidos")
 
-_jwks = jwt.PyJWKClient(JWKS_URL, cache_keys=True, lifespan=300) if AUTH_REQUERIDA else None
+_jwks = jwt.PyJWKClient(JWKS_URL, cache_keys=True, lifespan=3600, timeout=5) if AUTH_REQUERIDA else None
+
+
+def precargar_claves(intentos=3):
+    """Descarga el JWKS al arrancar, para que la primera solicitud de un Pod nuevo no tenga que esperarlo.
+    Si Keycloak no responde, el servicio arranca igual y lo pedirá después. Una clave rotada (kid
+    desconocido) fuerza una descarga nueva, por eso la caché puede durar 1 h."""
+    for _ in range(intentos if AUTH_REQUERIDA else 0):
+        try:
+            _jwks.get_signing_keys()
+            return
+        except Exception as e:  # noqa: BLE001
+            log.warning("JWKS no disponible al arrancar: %s", e)
 
 
 def _ip():

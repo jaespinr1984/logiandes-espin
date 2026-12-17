@@ -7,7 +7,7 @@ set -euo pipefail
 K="kubectl -n $NS"
 
 paso "1/8 Imagen de los servicios (Docker Desktop la comparte con su Kubernetes)"
-docker build -t logiandes/servicios:t6 "$RAIZ/services"
+docker build -t logiandes/servicios:t7c "$RAIZ/services"
 
 paso "2/8 ConfigMaps a partir de los archivos del repositorio"
 cm() { $K create configmap "$@" --dry-run=client -o yaml | kubectl apply -f -; }

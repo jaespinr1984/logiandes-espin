@@ -49,8 +49,16 @@ spec:
           readinessProbe:
             tcpSocket: {port: 8443}
             periodSeconds: 10
+          startupProbe:
+            tcpSocket: {port: 8443}
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            tcpSocket: {port: 8443}
+            periodSeconds: 20
+            failureThreshold: 3
           resources:
-            requests: {cpu: 100m, memory: 128Mi}
+            requests: {cpu: 500m, memory: 128Mi}
             limits: {memory: 512Mi}
           volumeMounts:
             - {name: nginx, mountPath: /etc/nginx/templates/conf.d/default.conf.template, subPath: default.conf.template}
