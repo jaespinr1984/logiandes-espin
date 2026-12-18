@@ -1,0 +1,6 @@
+00:23:20 réplicas=0 q.facturacion=506
+00:23:51 réplicas=0 q.facturacion=657
+00:24:22 réplicas=0 q.facturacion=806
+00:24:53 réplicas=0 q.facturacion=981
+00:25:24 réplicas=0 q.facturacion=1132
+00:25:55 réplicas=0 q.facturacion=1282

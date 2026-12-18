@@ -55,7 +55,20 @@
        }
       ]
      },
-     "decimals": 3
+     "decimals": 3,
+     "noValue": "sin datos",
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "sin datos",
+         "color": "#6e7681"
+        }
+       }
+      }
+     ]
     },
     "overrides": []
    },
@@ -117,7 +130,20 @@
       ]
      },
      "min": 0,
-     "max": 1
+     "max": 1,
+     "noValue": "sin datos",
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "sin datos",
+         "color": "#6e7681"
+        }
+       }
+      }
+     ]
     },
     "overrides": []
    },

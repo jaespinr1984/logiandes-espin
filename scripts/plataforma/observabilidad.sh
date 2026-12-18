@@ -4,7 +4,7 @@ set -euo pipefail
 . "$(dirname "$0")/comun.sh"
 M="kubectl -n monitoreo"
 paso "1/3 Loki, Tempo y recolector OpenTelemetry"
-kubectl apply -f "$RAIZ/observability/loki.yaml" -f "$RAIZ/observability/tempo.yaml" -f "$RAIZ/observability/otel-collector.yaml"
+kubectl apply -f "$RAIZ/observability/loki.yaml" -f "$RAIZ/observability/tempo.yaml" -f "$RAIZ/observability/otel-collector.yaml" -f "$RAIZ/observability/guardia.yaml"
 $M rollout status statefulset/loki --timeout=420s
 $M rollout status statefulset/tempo --timeout=420s
 $M rollout status daemonset/otel-collector --timeout=420s

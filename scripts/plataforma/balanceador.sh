@@ -22,10 +22,11 @@ resolvers docker
     hold valid 10s
 frontend borde
     bind *:8443
+    bind *:443            # dentro de la red de contenedores: por aquí entra k6 en los experimentos
     default_backend nodos
 backend nodos
     balance roundrobin
-    default-server inter 2s fall 2 rise 2 check init-addr libc,none resolvers docker resolve-prefer ipv4   # los NodePort solo atienden IPv4
+    default-server inter 2s fall 2 rise 2 check init-addr libc,none resolvers docker resolve-prefer ipv4 on-marked-down shutdown-sessions   # solo IPv4: así atienden los NodePort
 CFG
   NODOS=$(kubectl get nodes -o jsonpath='{.items[*].metadata.name}')
   for n in $NODOS; do echo "    server $n $n:30443"; done
@@ -35,9 +36,11 @@ CFG
   for n in $NODOS; do echo "    server $n $n:30300"; done
 } > "$C"
 docker rm -f borde-lb borde-cliente >/dev/null 2>&1 || true
-docker run -d --name borde-lb --restart unless-stopped --network kind -p 127.0.0.1:8443:8443 -p 127.0.0.1:3000:3000 \
+# Direcciones fijas y altas: con una automática, al reiniciar Docker podían ocupar la de un nodo e impedir que Kubernetes arrancara
+RED=$(grep '^IP_BD_KIND=' "$RAIZ/data/.env" | cut -d= -f2 | tr -d '\r' | cut -d. -f1-3)
+docker run -d --name borde-lb --restart unless-stopped --network kind --ip "$RED.101" -p 127.0.0.1:8443:8443 -p 127.0.0.1:3000:3000 \
   -v "$C:/usr/local/etc/haproxy/haproxy.cfg:ro" haproxy:3.0 >/dev/null
-docker run -d --name borde-cliente --restart unless-stopped --network kind --entrypoint sleep \
+docker run -d --name borde-cliente --restart unless-stopped --network kind --ip "$RED.102" --entrypoint sleep \
   -v "$SECRETOS:/secretos" curlimages/curl:8.11.1 infinity >/dev/null
 sleep 10
 { echo "## $(date)"

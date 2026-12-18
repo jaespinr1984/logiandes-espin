@@ -1,0 +1,5 @@
+NAME                        READY   STATUS      RESTARTS        AGE     IP            NODE             NOMINATED NODE   READINESS GATES
+gateway-c48c9747c-p8szm     3/3     Running     0               2m37s   10.244.2.24   desktop-worker   <none>           <none>
+keycloak-577cb65d4b-xgjjq   2/2     Running     4 (9m57s ago)   54m     10.244.2.10   desktop-worker   <none>           <none>
+rabbitmq-1                  2/2     Running     0               55m     10.244.2.9    desktop-worker   <none>           <none>
+rabbitmq-init-qnzlx         0/2     Completed   0               57m     10.244.2.7    desktop-worker   <none>           <none>

@@ -1,0 +1,827 @@
+LAST SEEN   TYPE      REASON                             OBJECT                                            MESSAGE
+3m49s       Normal    KEDAScalersStarted                 scaledobject/facturacion                          Started scalers watch
+35m         Normal    KEDAScaleTargetActivated           scaledobject/facturacion                          Scaled apps/v1.Deployment logiandes/facturacion from 0 to 1, triggered by s0-rabbitmq-q-facturacion
+3m49s       Normal    KEDAScalersStarted                 scaledobject/rastreo                              Scaler rabbitmq is built
+25m         Normal    KEDAScalersStarted                 scaledobject/rastreo                              Started scalers watch
+25m         Normal    KEDAScalersStarted                 scaledobject/rastreo                              Scaler rabbitmq is built
+34m         Normal    Scheduled                          pod/gateway-9b99846f4-p6xn8                       Successfully assigned logiandes/gateway-9b99846f4-p6xn8 to desktop-control-plane
+25m         Normal    KEDAScalersStarted                 scaledobject/notificaciones                       Scaler rabbitmq is built
+30m         Normal    Scheduled                          pod/notificaciones-6df599c8bb-65vwr               Successfully assigned logiandes/notificaciones-6df599c8bb-65vwr to desktop-worker2
+34m         Normal    Scheduled                          pod/notificaciones-6df599c8bb-hfmxm               Successfully assigned logiandes/notificaciones-6df599c8bb-hfmxm to desktop-control-plane
+26m         Normal    Scheduled                          pod/facturacion-59f9d5dcf6-mtnwn                  Successfully assigned logiandes/facturacion-59f9d5dcf6-mtnwn to desktop-control-plane
+30m         Normal    Scheduled                          pod/notificaciones-6df599c8bb-k9cm2               Successfully assigned logiandes/notificaciones-6df599c8bb-k9cm2 to desktop-worker
+30m         Normal    Scheduled                          pod/notificaciones-6df599c8bb-pccqr               Successfully assigned logiandes/notificaciones-6df599c8bb-pccqr to desktop-control-plane
+46m         Normal    Scheduled                          pod/notificaciones-844d695fb8-5p9p5               Successfully assigned logiandes/notificaciones-844d695fb8-5p9p5 to desktop-worker
+37m         Normal    Scheduled                          pod/rastreo-695d6bddc9-8qtsk                      Successfully assigned logiandes/rastreo-695d6bddc9-8qtsk to desktop-worker
+3m50s       Normal    TriggerAuthenticationAdded         triggerauthentication/rabbitmq-keda               New TriggerAuthentication configured
+25m         Normal    TriggerAuthenticationAdded         triggerauthentication/rabbitmq-keda               New TriggerAuthentication configured
+36m         Normal    Scheduled                          pod/gateway-6f84484d4c-g6d6q                      Successfully assigned logiandes/gateway-6f84484d4c-g6d6q to desktop-worker2
+46m         Normal    Scheduled                          pod/notificaciones-844d695fb8-brvb9               Successfully assigned logiandes/notificaciones-844d695fb8-brvb9 to desktop-worker
+29m         Normal    Scheduled                          pod/pedidos-78b5db6f56-wpn9g                      Successfully assigned logiandes/pedidos-78b5db6f56-wpn9g to desktop-worker
+37m         Normal    Scheduled                          pod/pedidos-78b5db6f56-hzxz7                      Successfully assigned logiandes/pedidos-78b5db6f56-hzxz7 to desktop-worker2
+27m         Normal    Scheduled                          pod/pedidos-78b5db6f56-6ssbz                      Successfully assigned logiandes/pedidos-78b5db6f56-6ssbz to desktop-worker
+37m         Normal    Scheduled                          pod/gateway-6f84484d4c-6m44q                      Successfully assigned logiandes/gateway-6f84484d4c-6m44q to desktop-worker
+46m         Normal    Scheduled                          pod/notificaciones-844d695fb8-crjd6               Successfully assigned logiandes/notificaciones-844d695fb8-crjd6 to desktop-worker2
+3m49s       Normal    KEDAScaleTargetDeactivated         scaledobject/facturacion                          Deactivated apps/v1.Deployment logiandes/facturacion from 5 to 0
+37m         Normal    Scheduled                          pod/pedidos-78b5db6f56-5446t                      Successfully assigned logiandes/pedidos-78b5db6f56-5446t to desktop-control-plane
+3m49s       Normal    KEDAScalersStarted                 scaledobject/orquestador                          Started scalers watch
+3m49s       Normal    KEDAScalersStarted                 scaledobject/orquestador                          Scaler rabbitmq is built
+25m         Normal    KEDAScalersStarted                 scaledobject/orquestador                          Started scalers watch
+25m         Normal    KEDAScalersStarted                 scaledobject/orquestador                          Scaler rabbitmq is built
+26m         Normal    Scheduled                          pod/facturacion-59f9d5dcf6-n2vnb                  Successfully assigned logiandes/facturacion-59f9d5dcf6-n2vnb to desktop-worker2
+3m49s       Normal    KEDAScalersStarted                 scaledobject/rastreo                              Started scalers watch
+46m         Normal    Scheduled                          pod/orquestador-54cfd9b99b-ssrpr                  Successfully assigned logiandes/orquestador-54cfd9b99b-ssrpr to desktop-worker2
+46m         Normal    KEDAScaleTargetActivated           scaledobject/notificaciones                       Scaled apps/v1.Deployment logiandes/notificaciones from 0 to 1, triggered by s0-rabbitmq-q-notificaciones
+25m         Normal    KEDAScalersStarted                 scaledobject/facturacion                          Scaler rabbitmq is built
+31m         Normal    KEDAScaleTargetActivated           scaledobject/facturacion                          Scaled apps/v1.Deployment logiandes/facturacion from 0 to 1, triggered by s0-rabbitmq-q-facturacion
+31m         Normal    KEDAScaleTargetDeactivated         scaledobject/facturacion                          Deactivated apps/v1.Deployment logiandes/facturacion from 1 to 0
+3m49s       Normal    KEDAScalersStarted                 scaledobject/facturacion                          Scaler rabbitmq is built
+27m         Normal    Scheduled                          pod/orquestador-647bc9596b-xmbhd                  Successfully assigned logiandes/orquestador-647bc9596b-xmbhd to desktop-worker
+42m         Normal    KEDAScaleTargetDeactivated         scaledobject/facturacion                          Deactivated apps/v1.Deployment logiandes/facturacion from 1 to 0
+25m         Normal    KEDAScalersStarted                 scaledobject/notificaciones                       Started scalers watch
+3m49s       Normal    KEDAScalersStarted                 scaledobject/notificaciones                       Scaler rabbitmq is built
+37m         Normal    Scheduled                          pod/orquestador-647bc9596b-llstn                  Successfully assigned logiandes/orquestador-647bc9596b-llstn to desktop-control-plane
+27m         Normal    Scheduled                          pod/orquestador-647bc9596b-jdmrx                  Successfully assigned logiandes/orquestador-647bc9596b-jdmrx to desktop-worker2
+47m         Normal    KEDAScaleTargetActivated           scaledobject/facturacion                          Scaled apps/v1.Deployment logiandes/facturacion from 0 to 1, triggered by s0-rabbitmq-q-facturacion
+30m         Normal    KEDAScaleTargetActivated           scaledobject/notificaciones                       Scaled apps/v1.Deployment logiandes/notificaciones from 0 to 1, triggered by s0-rabbitmq-q-notificaciones
+3m49s       Normal    KEDAScalersStarted                 scaledobject/notificaciones                       Started scalers watch
+49s         Normal    KEDAScaleTargetDeactivated         scaledobject/notificaciones                       Deactivated apps/v1.Deployment logiandes/notificaciones from 1 to 0
+26m         Normal    Scheduled                          pod/facturacion-59f9d5dcf6-w6gxq                  Successfully assigned logiandes/facturacion-59f9d5dcf6-w6gxq to desktop-control-plane
+46m         Normal    Scheduled                          pod/orquestador-54cfd9b99b-q6fdq                  Successfully assigned logiandes/orquestador-54cfd9b99b-q6fdq to desktop-control-plane
+31m         Normal    KEDAScaleTargetDeactivated         scaledobject/notificaciones                       Deactivated apps/v1.Deployment logiandes/notificaciones from 1 to 0
+35m         Normal    Scheduled                          pod/facturacion-59f9d5dcf6-nzkcw                  Successfully assigned logiandes/facturacion-59f9d5dcf6-nzkcw to desktop-control-plane
+34m         Normal    KEDAScaleTargetActivated           scaledobject/notificaciones                       Scaled apps/v1.Deployment logiandes/notificaciones from 0 to 1, triggered by s0-rabbitmq-q-notificaciones
+42m         Normal    KEDAScaleTargetDeactivated         scaledobject/notificaciones                       Deactivated apps/v1.Deployment logiandes/notificaciones from 1 to 0
+47m         Normal    Scheduled                          pod/facturacion-64645cfb98-snj5n                  Successfully assigned logiandes/facturacion-64645cfb98-snj5n to desktop-control-plane
+25m         Normal    KEDAScalersStarted                 scaledobject/facturacion                          Started scalers watch
+26m         Normal    Scheduled                          pod/facturacion-59f9d5dcf6-wrw99                  Successfully assigned logiandes/facturacion-59f9d5dcf6-wrw99 to desktop-worker
+46m         Normal    Scheduled                          pod/notificaciones-844d695fb8-rww55               Successfully assigned logiandes/notificaciones-844d695fb8-rww55 to desktop-control-plane
+47m         Normal    Scheduled                          pod/facturacion-64645cfb98-6g8v8                  Successfully assigned logiandes/facturacion-64645cfb98-6g8v8 to desktop-worker2
+34m         Normal    Scheduled                          pod/gateway-9b99846f4-mdhts                       Successfully assigned logiandes/gateway-9b99846f4-mdhts to desktop-worker2
+47m         Normal    Scheduled                          pod/facturacion-64645cfb98-gnknw                  Successfully assigned logiandes/facturacion-64645cfb98-gnknw to desktop-worker
+47m         Normal    Scheduled                          pod/facturacion-64645cfb98-krjn6                  Successfully assigned logiandes/facturacion-64645cfb98-krjn6 to desktop-worker
+31m         Normal    Scheduled                          pod/facturacion-59f9d5dcf6-vmkkr                  Successfully assigned logiandes/facturacion-59f9d5dcf6-vmkkr to desktop-worker
+47m         Normal    ScalingReplicaSet                  deployment/facturacion                            Scaled up replica set facturacion-64645cfb98 from 0 to 1
+47m         Normal    SuccessfulCreate                   replicaset/facturacion-64645cfb98                 Created pod: facturacion-64645cfb98-krjn6
+47m         Normal    Pulled                             pod/facturacion-64645cfb98-krjn6                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+47m         Normal    Created                            pod/facturacion-64645cfb98-krjn6                  Container created
+47m         Normal    Started                            pod/facturacion-64645cfb98-krjn6                  Container started
+47m         Normal    Pulled                             pod/facturacion-64645cfb98-krjn6                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+47m         Normal    Created                            pod/facturacion-64645cfb98-krjn6                  Container created
+47m         Warning   Unhealthy                          pod/facturacion-64645cfb98-krjn6                  Startup probe failed: HTTP probe failed with statuscode: 503
+47m         Normal    Started                            pod/facturacion-64645cfb98-krjn6                  Container started
+47m         Normal    IssuedLeafCertificate              serviceaccount/facturacion                        issued certificate for facturacion.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:12:15 +0000 UTC: df3c9eb01292b6999eabfcc9781b7b9f35760ec3e683e91ce6732cdfeff5cbb0
+47m         Normal    Created                            pod/facturacion-64645cfb98-krjn6                  Container created
+47m         Normal    Pulled                             pod/facturacion-64645cfb98-krjn6                  Container image "logiandes/servicios:pf3" already present on machine and can be accessed by the pod
+47m         Normal    Started                            pod/facturacion-64645cfb98-krjn6                  Container started
+47m         Warning   Unhealthy                          pod/facturacion-64645cfb98-krjn6                  Startup probe failed: HTTP probe failed with statuscode: 502
+47m         Normal    SuccessfulCreate                   replicaset/facturacion-64645cfb98                 Created pod: facturacion-64645cfb98-snj5n
+47m         Normal    SuccessfulRescale                  horizontalpodautoscaler/keda-hpa-facturacion      New size: 4; reason: external metric s0-rabbitmq-q-facturacion(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: facturacion,},MatchExpressions:[]LabelSelectorRequirement{},}) above target
+47m         Normal    ScalingReplicaSet                  deployment/facturacion                            Scaled up replica set facturacion-64645cfb98 from 1 to 4
+47m         Normal    SuccessfulCreate                   replicaset/facturacion-64645cfb98                 Created pod: facturacion-64645cfb98-gnknw
+47m         Warning   Unhealthy                          pod/facturacion-64645cfb98-krjn6                  Startup probe failed: HTTP probe failed with statuscode: 503
+47m         Normal    SuccessfulCreate                   replicaset/facturacion-64645cfb98                 Created pod: facturacion-64645cfb98-6g8v8
+46m         Normal    Pulled                             pod/facturacion-64645cfb98-gnknw                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Normal    Created                            pod/facturacion-64645cfb98-gnknw                  Container created
+46m         Normal    Created                            pod/facturacion-64645cfb98-snj5n                  Container created
+46m         Normal    Pulled                             pod/facturacion-64645cfb98-snj5n                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Normal    Pulled                             pod/facturacion-64645cfb98-6g8v8                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Normal    Created                            pod/facturacion-64645cfb98-6g8v8                  Container created
+46m         Normal    Started                            pod/facturacion-64645cfb98-snj5n                  Container started
+46m         Normal    Started                            pod/facturacion-64645cfb98-gnknw                  Container started
+46m         Normal    Started                            pod/facturacion-64645cfb98-6g8v8                  Container started
+46m         Normal    Pulled                             pod/facturacion-64645cfb98-6g8v8                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Normal    Created                            pod/facturacion-64645cfb98-snj5n                  Container created
+46m         Normal    Pulled                             pod/facturacion-64645cfb98-snj5n                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Normal    Pulled                             pod/facturacion-64645cfb98-gnknw                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Normal    Created                            pod/facturacion-64645cfb98-gnknw                  Container created
+46m         Normal    Created                            pod/facturacion-64645cfb98-6g8v8                  Container created
+46m         Normal    Started                            pod/facturacion-64645cfb98-gnknw                  Container started
+46m         Normal    ScalingReplicaSet                  deployment/notificaciones                         Scaled up replica set notificaciones-844d695fb8 from 0 to 1
+46m         Normal    Started                            pod/facturacion-64645cfb98-6g8v8                  Container started
+46m         Warning   Unhealthy                          pod/facturacion-64645cfb98-6g8v8                  Startup probe failed: HTTP probe failed with statuscode: 403
+46m         Normal    IssuedLeafCertificate              serviceaccount/facturacion                        issued certificate for facturacion.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:12:29 +0000 UTC: eb694c5eb71027fb27c351fcb1a0c187edcb5e1faa7eeaabd66ffc7029b932fe
+46m         Normal    Started                            pod/facturacion-64645cfb98-snj5n                  Container started
+46m         Normal    SuccessfulCreate                   replicaset/notificaciones-844d695fb8              Created pod: notificaciones-844d695fb8-5p9p5
+46m         Normal    IssuedLeafCertificate              serviceaccount/facturacion                        issued certificate for facturacion.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:12:30 +0000 UTC: d3fcde5b47989b2936335f74aa2d194addab892017a1bfd5e584e649ca402034
+46m         Normal    IssuedLeafCertificate              serviceaccount/facturacion                        issued certificate for facturacion.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:12:30 +0000 UTC: d6e02238ef07795ef2af5c7638f751d45dde10410de7855ef7c219180c7ddc89
+46m         Normal    Created                            pod/facturacion-64645cfb98-snj5n                  Container created
+46m         Normal    Pulled                             pod/facturacion-64645cfb98-gnknw                  Container image "logiandes/servicios:pf3" already present on machine and can be accessed by the pod
+46m         Normal    Pulled                             pod/facturacion-64645cfb98-6g8v8                  Container image "logiandes/servicios:pf3" already present on machine and can be accessed by the pod
+46m         Normal    Created                            pod/facturacion-64645cfb98-6g8v8                  Container created
+46m         Normal    Pulled                             pod/facturacion-64645cfb98-snj5n                  Container image "logiandes/servicios:pf3" already present on machine and can be accessed by the pod
+46m         Normal    Created                            pod/facturacion-64645cfb98-gnknw                  Container created
+46m         Normal    Started                            pod/facturacion-64645cfb98-6g8v8                  Container started
+46m         Normal    Started                            pod/facturacion-64645cfb98-snj5n                  Container started
+46m         Normal    Started                            pod/facturacion-64645cfb98-gnknw                  Container started
+46m         Normal    Pulled                             pod/notificaciones-844d695fb8-5p9p5               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Normal    Created                            pod/notificaciones-844d695fb8-5p9p5               Container created
+46m         Warning   Unhealthy                          pod/facturacion-64645cfb98-6g8v8                  Startup probe failed: HTTP probe failed with statuscode: 502
+46m         Normal    Started                            pod/notificaciones-844d695fb8-5p9p5               Container started
+46m         Warning   Unhealthy                          pod/facturacion-64645cfb98-snj5n                  Startup probe failed: HTTP probe failed with statuscode: 502
+46m         Normal    ScalingReplicaSet                  deployment/notificaciones                         Scaled up replica set notificaciones-844d695fb8 from 1 to 2
+46m         Normal    SuccessfulRescale                  horizontalpodautoscaler/keda-hpa-notificaciones   New size: 2; reason: external metric s0-rabbitmq-q-notificaciones(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: notificaciones,},MatchExpressions:[]LabelSelectorRequirement{},}) above target
+46m         Normal    Created                            pod/notificaciones-844d695fb8-5p9p5               Container created
+46m         Warning   Unhealthy                          pod/facturacion-64645cfb98-6g8v8                  Startup probe failed: HTTP probe failed with statuscode: 503
+46m         Normal    SuccessfulCreate                   replicaset/notificaciones-844d695fb8              Created pod: notificaciones-844d695fb8-rww55
+46m         Normal    Pulled                             pod/notificaciones-844d695fb8-5p9p5               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Warning   Unhealthy                          pod/facturacion-64645cfb98-gnknw                  Startup probe failed: HTTP probe failed with statuscode: 502
+46m         Warning   Unhealthy                          pod/facturacion-64645cfb98-snj5n                  Startup probe failed: HTTP probe failed with statuscode: 503
+46m         Normal    Started                            pod/notificaciones-844d695fb8-5p9p5               Container started
+46m         Warning   Unhealthy                          pod/facturacion-64645cfb98-gnknw                  Startup probe failed: HTTP probe failed with statuscode: 503
+46m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-5p9p5               Startup probe failed: HTTP probe failed with statuscode: 403
+46m         Normal    IssuedLeafCertificate              serviceaccount/notificaciones                     issued certificate for notificaciones.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:12:42 +0000 UTC: e5839bac73acc444497727bba3cd112ba5daf6dee0d1127ee28d87fdd83e1959
+46m         Normal    Created                            pod/notificaciones-844d695fb8-rww55               Container created
+46m         Normal    Pulled                             pod/notificaciones-844d695fb8-rww55               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-5p9p5               Startup probe failed: HTTP probe failed with statuscode: 503
+46m         Normal    Created                            pod/notificaciones-844d695fb8-5p9p5               Container created
+46m         Normal    Pulled                             pod/notificaciones-844d695fb8-5p9p5               Container image "logiandes/servicios:pf3" already present on machine and can be accessed by the pod
+46m         Normal    Started                            pod/notificaciones-844d695fb8-rww55               Container started
+46m         Normal    Started                            pod/notificaciones-844d695fb8-5p9p5               Container started
+46m         Normal    ScalingReplicaSet                  deployment/orquestador                            Scaled up replica set orquestador-54cfd9b99b from 1 to 3
+46m         Normal    Pulled                             pod/notificaciones-844d695fb8-rww55               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Normal    SuccessfulCreate                   replicaset/orquestador-54cfd9b99b                 Created pod: orquestador-54cfd9b99b-q6fdq
+46m         Normal    Created                            pod/notificaciones-844d695fb8-rww55               Container created
+46m         Normal    SuccessfulCreate                   replicaset/orquestador-54cfd9b99b                 Created pod: orquestador-54cfd9b99b-ssrpr
+46m         Normal    Created                            pod/orquestador-54cfd9b99b-q6fdq                  Container created
+46m         Normal    Pulled                             pod/orquestador-54cfd9b99b-q6fdq                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Normal    IssuedLeafCertificate              serviceaccount/notificaciones                     issued certificate for notificaciones.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:12:50 +0000 UTC: 5751715fb6f85e6df1c6436a0f68a09d88bc907b66bc4f549735f899338c6d94
+46m         Normal    Started                            pod/notificaciones-844d695fb8-rww55               Container started
+46m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-5p9p5               Startup probe failed: HTTP probe failed with statuscode: 502
+46m         Normal    Pulled                             pod/orquestador-54cfd9b99b-ssrpr                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Normal    Pulled                             pod/notificaciones-844d695fb8-rww55               Container image "logiandes/servicios:pf3" already present on machine and can be accessed by the pod
+46m         Normal    Created                            pod/notificaciones-844d695fb8-rww55               Container created
+46m         Normal    Created                            pod/orquestador-54cfd9b99b-ssrpr                  Container created
+46m         Normal    Started                            pod/orquestador-54cfd9b99b-q6fdq                  Container started
+46m         Normal    ScalingReplicaSet                  deployment/notificaciones                         Scaled up replica set notificaciones-844d695fb8 from 2 to 3
+46m         Normal    Started                            pod/notificaciones-844d695fb8-rww55               Container started
+46m         Normal    SuccessfulCreate                   replicaset/notificaciones-844d695fb8              Created pod: notificaciones-844d695fb8-crjd6
+46m         Normal    Started                            pod/orquestador-54cfd9b99b-ssrpr                  Container started
+46m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-5p9p5               Startup probe failed: HTTP probe failed with statuscode: 503
+46m         Normal    Pulled                             pod/orquestador-54cfd9b99b-q6fdq                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Normal    Created                            pod/orquestador-54cfd9b99b-q6fdq                  Container created
+46m         Normal    Created                            pod/orquestador-54cfd9b99b-ssrpr                  Container created
+46m         Normal    Pulled                             pod/orquestador-54cfd9b99b-ssrpr                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Normal    Started                            pod/orquestador-54cfd9b99b-q6fdq                  Container started
+46m         Normal    Started                            pod/orquestador-54cfd9b99b-ssrpr                  Container started
+46m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-ssrpr                  Startup probe failed: HTTP probe failed with statuscode: 503
+46m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-q6fdq                  Startup probe failed: Get "http://10.244.0.21:4191/ready": dial tcp 10.244.0.21:4191: connect: connection refused
+46m         Normal    Pulled                             pod/orquestador-54cfd9b99b-ssrpr                  Container image "logiandes/servicios:pf3" already present on machine and can be accessed by the pod
+46m         Normal    IssuedLeafCertificate              serviceaccount/orquestador                        issued certificate for orquestador.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:13:04 +0000 UTC: 6f258b1135d7e3db5fcb56244cac460c3742a85c43731e1ea3a9aafcffb3ab75
+46m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-q6fdq                  Startup probe failed: HTTP probe failed with statuscode: 503
+46m         Normal    Created                            pod/orquestador-54cfd9b99b-ssrpr                  Container created
+46m         Normal    Created                            pod/notificaciones-844d695fb8-crjd6               Container created
+46m         Normal    Pulled                             pod/notificaciones-844d695fb8-crjd6               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Normal    Pulled                             pod/orquestador-54cfd9b99b-q6fdq                  Container image "logiandes/servicios:pf3" already present on machine and can be accessed by the pod
+46m         Normal    IssuedLeafCertificate              serviceaccount/orquestador                        issued certificate for orquestador.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:13:06 +0000 UTC: 8d569fef8d573cadfbe2705182bde3dee92ac52281e824d516b8f9df2769ed59
+46m         Normal    Created                            pod/orquestador-54cfd9b99b-q6fdq                  Container created
+46m         Normal    Started                            pod/orquestador-54cfd9b99b-ssrpr                  Container started
+46m         Normal    Started                            pod/orquestador-54cfd9b99b-q6fdq                  Container started
+46m         Normal    Started                            pod/notificaciones-844d695fb8-crjd6               Container started
+46m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-rww55               Startup probe failed: HTTP probe failed with statuscode: 502
+46m         Normal    SuccessfulRescale                  horizontalpodautoscaler/keda-hpa-notificaciones   New size: 4; reason: external metric s0-rabbitmq-q-notificaciones(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: notificaciones,},MatchExpressions:[]LabelSelectorRequirement{},}) above target
+46m         Normal    ScalingReplicaSet                  deployment/notificaciones                         Scaled up replica set notificaciones-844d695fb8 from 3 to 4
+46m         Normal    Pulled                             pod/notificaciones-844d695fb8-crjd6               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+46m         Normal    Created                            pod/notificaciones-844d695fb8-crjd6               Container created
+46m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-rww55               Startup probe failed: HTTP probe failed with statuscode: 503
+46m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-ssrpr                  Startup probe failed: HTTP probe failed with statuscode: 502
+46m         Normal    SuccessfulCreate                   replicaset/notificaciones-844d695fb8              Created pod: notificaciones-844d695fb8-brvb9
+45m         Warning   Unhealthy                          pod/facturacion-64645cfb98-snj5n                  Readiness probe failed: Get "http://10.244.0.19:8081/salud/listo": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+45m         Warning   Unhealthy                          pod/rastreo-856476449-7mhq7                       Liveness probe failed: Get "http://10.244.2.26:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+45m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-q6fdq                  Readiness probe failed: Get "http://10.244.0.21:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+45m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-ssrpr                  Startup probe failed: Get "http://10.244.2.30:8081/salud/inicio": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+45m         Normal    Started                            pod/notificaciones-844d695fb8-crjd6               Container started
+45m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-rww55               Startup probe failed: Get "http://10.244.0.20:8081/salud/inicio": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+45m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-q6fdq                  Startup probe failed: HTTP probe failed with statuscode: 502
+45m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-crjd6               Startup probe failed: HTTP probe failed with statuscode: 403
+45m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-crjd6               Startup probe failed: HTTP probe failed with statuscode: 503
+45m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-ssrpr                  Startup probe failed: HTTP probe failed with statuscode: 503
+45m         Normal    IssuedLeafCertificate              serviceaccount/notificaciones                     issued certificate for notificaciones.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:13:32 +0000 UTC: c3bf0e29a0673429dcd92ad3682e253e22324e2cb30b374a9debe8a329d6d4b6
+45m         Normal    Pulled                             pod/notificaciones-844d695fb8-crjd6               Container image "logiandes/servicios:pf3" already present on machine and can be accessed by the pod
+45m         Normal    Created                            pod/notificaciones-844d695fb8-crjd6               Container created
+45m         Normal    Created                            pod/notificaciones-844d695fb8-brvb9               Container created
+45m         Normal    Pulled                             pod/notificaciones-844d695fb8-brvb9               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+45m         Normal    Started                            pod/notificaciones-844d695fb8-crjd6               Container started
+45m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-q6fdq                  Startup probe failed: HTTP probe failed with statuscode: 503
+45m         Normal    Started                            pod/notificaciones-844d695fb8-brvb9               Container started
+45m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-crjd6               Startup probe failed: HTTP probe failed with statuscode: 502
+45m         Normal    Created                            pod/notificaciones-844d695fb8-brvb9               Container created
+45m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-crjd6               Startup probe failed: HTTP probe failed with statuscode: 503
+45m         Normal    Pulled                             pod/notificaciones-844d695fb8-brvb9               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+45m         Normal    Started                            pod/notificaciones-844d695fb8-brvb9               Container started
+45m         Normal    IssuedLeafCertificate              serviceaccount/notificaciones                     issued certificate for notificaciones.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:13:47 +0000 UTC: e1f1b7a00bf089a25978960d7b00308d55dc0852d322d8519b29dbfd3c854599
+45m         Normal    Created                            pod/notificaciones-844d695fb8-brvb9               Container created
+45m         Normal    Pulled                             pod/notificaciones-844d695fb8-brvb9               Container image "logiandes/servicios:pf3" already present on machine and can be accessed by the pod
+45m         Normal    Started                            pod/notificaciones-844d695fb8-brvb9               Container started
+45m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-brvb9               Startup probe failed: HTTP probe failed with statuscode: 502
+45m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-brvb9               Startup probe failed: HTTP probe failed with statuscode: 503
+44m         Normal    SuccessfulRescale                  horizontalpodautoscaler/keda-hpa-facturacion      New size: 3; reason: All metrics below target
+44m         Normal    SuccessfulDelete                   replicaset/facturacion-64645cfb98                 Deleted pod: facturacion-64645cfb98-krjn6
+44m         Normal    ScalingReplicaSet                  deployment/facturacion                            Scaled down replica set facturacion-64645cfb98 from 4 to 3
+44m         Normal    Killing                            pod/facturacion-64645cfb98-krjn6                  Stopping container linkerd-proxy
+44m         Normal    Killing                            pod/facturacion-64645cfb98-krjn6                  Stopping container facturacion
+44m         Warning   Unhealthy                          pod/facturacion-64645cfb98-krjn6                  Readiness probe failed: HTTP probe failed with statuscode: 503
+44m         Normal    SuccessfulRescale                  horizontalpodautoscaler/keda-hpa-facturacion      New size: 1; reason: All metrics below target
+44m         Normal    SuccessfulDelete                   replicaset/facturacion-64645cfb98                 Deleted pod: facturacion-64645cfb98-6g8v8
+44m         Normal    Killing                            pod/facturacion-64645cfb98-snj5n                  Stopping container linkerd-proxy
+44m         Normal    ScalingReplicaSet                  deployment/facturacion                            Scaled down replica set facturacion-64645cfb98 from 3 to 1
+44m         Normal    Killing                            pod/facturacion-64645cfb98-snj5n                  Stopping container facturacion
+44m         Normal    Killing                            pod/facturacion-64645cfb98-6g8v8                  Stopping container facturacion
+44m         Normal    Killing                            pod/facturacion-64645cfb98-6g8v8                  Stopping container linkerd-proxy
+44m         Normal    SuccessfulDelete                   replicaset/facturacion-64645cfb98                 Deleted pod: facturacion-64645cfb98-snj5n
+44m         Warning   Unhealthy                          pod/facturacion-64645cfb98-snj5n                  Readiness probe failed: HTTP probe failed with statuscode: 503
+44m         Warning   Unhealthy                          pod/facturacion-64645cfb98-6g8v8                  Readiness probe failed: HTTP probe failed with statuscode: 503
+44m         Normal    SuccessfulDelete                   replicaset/notificaciones-844d695fb8              Deleted pod: notificaciones-844d695fb8-crjd6
+44m         Normal    Killing                            pod/notificaciones-844d695fb8-5p9p5               Stopping container linkerd-proxy
+44m         Normal    ScalingReplicaSet                  deployment/orquestador                            Scaled down replica set orquestador-54cfd9b99b from 3 to 2
+44m         Normal    Killing                            pod/notificaciones-844d695fb8-5p9p5               Stopping container notificaciones
+44m         Normal    SuccessfulDelete                   replicaset/notificaciones-844d695fb8              Deleted pod: notificaciones-844d695fb8-brvb9
+44m         Normal    SuccessfulDelete                   replicaset/notificaciones-844d695fb8              Deleted pod: notificaciones-844d695fb8-5p9p5
+44m         Normal    Killing                            pod/notificaciones-844d695fb8-crjd6               Stopping container linkerd-proxy
+44m         Normal    SuccessfulRescale                  horizontalpodautoscaler/keda-hpa-orquestador      New size: 2; reason: All metrics below target
+44m         Normal    SuccessfulDelete                   replicaset/orquestador-54cfd9b99b                 Deleted pod: orquestador-54cfd9b99b-q6fdq
+44m         Normal    Killing                            pod/notificaciones-844d695fb8-crjd6               Stopping container notificaciones
+44m         Normal    Killing                            pod/notificaciones-844d695fb8-brvb9               Stopping container notificaciones
+44m         Normal    Killing                            pod/notificaciones-844d695fb8-brvb9               Stopping container linkerd-proxy
+44m         Normal    Killing                            pod/orquestador-54cfd9b99b-q6fdq                  Stopping container orquestador
+44m         Normal    Killing                            pod/orquestador-54cfd9b99b-q6fdq                  Stopping container linkerd-proxy
+44m         Normal    ScalingReplicaSet                  deployment/notificaciones                         Scaled down replica set notificaciones-844d695fb8 from 4 to 1
+44m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-brvb9               Readiness probe failed: HTTP probe failed with statuscode: 503
+44m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-q6fdq                  Readiness probe failed: HTTP probe failed with statuscode: 503
+44m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-5p9p5               Readiness probe failed: HTTP probe failed with statuscode: 503
+44m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-brvb9               Readiness probe failed: HTTP probe failed with statuscode: 502
+44m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-crjd6               Readiness probe failed: HTTP probe failed with statuscode: 503
+44m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-q6fdq                  Readiness probe failed: Get "http://10.244.0.21:8081/salud/listo": dial tcp 10.244.0.21:8081: connect: connection refused
+44m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-crjd6               Readiness probe failed: Get "http://10.244.2.31:4191/ready": dial tcp 10.244.2.31:4191: connect: connection refused
+44m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-5p9p5               Readiness probe failed: Get "http://10.244.1.42:8081/salud/listo": dial tcp 10.244.1.42:8081: connect: connection refused
+43m         Normal    Killing                            pod/orquestador-54cfd9b99b-ssrpr                  Stopping container linkerd-proxy
+43m         Normal    ScalingReplicaSet                  deployment/orquestador                            Scaled down replica set orquestador-54cfd9b99b from 2 to 1
+43m         Normal    SuccessfulDelete                   replicaset/orquestador-54cfd9b99b                 Deleted pod: orquestador-54cfd9b99b-ssrpr
+43m         Normal    SuccessfulRescale                  horizontalpodautoscaler/keda-hpa-orquestador      New size: 1; reason: All metrics below target
+43m         Normal    Killing                            pod/orquestador-54cfd9b99b-ssrpr                  Stopping container orquestador
+43m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-ssrpr                  Readiness probe failed: HTTP probe failed with statuscode: 503
+42m         Normal    Killing                            pod/facturacion-64645cfb98-gnknw                  Stopping container linkerd-proxy
+42m         Normal    ScalingReplicaSet                  deployment/facturacion                            Scaled down replica set facturacion-64645cfb98 from 1 to 0
+42m         Normal    SuccessfulDelete                   replicaset/facturacion-64645cfb98                 Deleted pod: facturacion-64645cfb98-gnknw
+42m         Normal    Killing                            pod/facturacion-64645cfb98-gnknw                  Stopping container facturacion
+42m         Warning   Unhealthy                          pod/facturacion-64645cfb98-gnknw                  Readiness probe failed: HTTP probe failed with statuscode: 503
+42m         Normal    SuccessfulDelete                   replicaset/notificaciones-844d695fb8              Deleted pod: notificaciones-844d695fb8-rww55
+42m         Normal    Killing                            pod/notificaciones-844d695fb8-rww55               Stopping container linkerd-proxy
+42m         Normal    Killing                            pod/notificaciones-844d695fb8-rww55               Stopping container notificaciones
+42m         Normal    ScalingReplicaSet                  deployment/notificaciones                         Scaled down replica set notificaciones-844d695fb8 from 1 to 0
+41m         Warning   Unhealthy                          pod/notificaciones-844d695fb8-rww55               Readiness probe failed: HTTP probe failed with statuscode: 503
+37m         Normal    ScalingReplicaSet                  deployment/orquestador                            Scaled up replica set orquestador-647bc9596b from 0 to 1
+37m         Normal    SuccessfulCreate                   replicaset/orquestador-647bc9596b                 Created pod: orquestador-647bc9596b-llstn
+37m         Normal    ScalingReplicaSet                  deployment/pedidos                                Scaled up replica set pedidos-78b5db6f56 from 0 to 1
+37m         Normal    SuccessfulCreate                   replicaset/pedidos-78b5db6f56                     Created pod: pedidos-78b5db6f56-5446t
+37m         Normal    Injected                           deployment/rastreo                                Linkerd sidecar proxy injected
+37m         Normal    ScalingReplicaSet                  deployment/rastreo                                Scaled up replica set rastreo-695d6bddc9 from 0 to 1
+37m         Normal    SuccessfulCreate                   replicaset/rastreo-695d6bddc9                     Created pod: rastreo-695d6bddc9-8qtsk
+37m         Normal    Pulled                             pod/rastreo-695d6bddc9-8qtsk                      Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+37m         Normal    Created                            pod/orquestador-647bc9596b-llstn                  Container created
+37m         Normal    Pulled                             pod/orquestador-647bc9596b-llstn                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+37m         Normal    Pulled                             pod/pedidos-78b5db6f56-5446t                      Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+37m         Normal    Created                            pod/pedidos-78b5db6f56-5446t                      Container created
+37m         Normal    Started                            pod/orquestador-647bc9596b-llstn                  Container started
+37m         Normal    Started                            pod/rastreo-695d6bddc9-8qtsk                      Container started
+37m         Normal    Created                            pod/rastreo-695d6bddc9-8qtsk                      Container created
+37m         Normal    Started                            pod/pedidos-78b5db6f56-5446t                      Container started
+37m         Normal    Created                            pod/orquestador-647bc9596b-llstn                  Container created
+37m         Normal    Created                            pod/pedidos-78b5db6f56-5446t                      Container created
+37m         Normal    Pulled                             pod/rastreo-695d6bddc9-8qtsk                      Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+37m         Normal    Pulled                             pod/orquestador-647bc9596b-llstn                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+37m         Normal    Pulled                             pod/pedidos-78b5db6f56-5446t                      Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+37m         Normal    IssuedLeafCertificate              serviceaccount/orquestador                        issued certificate for orquestador.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:21:46 +0000 UTC: 13e37bbacf9a6fcbd65e17df9d6f9bfd0d4e44142992549443459065c53bf810
+37m         Normal    Started                            pod/pedidos-78b5db6f56-5446t                      Container started
+37m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-5446t                      Startup probe failed: HTTP probe failed with statuscode: 503
+37m         Warning   Unhealthy                          pod/orquestador-647bc9596b-llstn                  Startup probe failed: HTTP probe failed with statuscode: 503
+37m         Normal    IssuedLeafCertificate              serviceaccount/pedidos                            issued certificate for pedidos.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:21:46 +0000 UTC: f294123306121fc8a03e2bab2cdc31423c8f06037b04b59d4ae2303884be0d76
+37m         Normal    Started                            pod/rastreo-695d6bddc9-8qtsk                      Container started
+37m         Normal    Started                            pod/orquestador-647bc9596b-llstn                  Container started
+37m         Normal    IssuedLeafCertificate              serviceaccount/rastreo                            issued certificate for rastreo.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:21:46 +0000 UTC: 58819c84669b35a0887fbd01dee2489ad9bd06352a1e10149b6957267f9ae2b2
+37m         Normal    Created                            pod/rastreo-695d6bddc9-8qtsk                      Container created
+37m         Normal    Pulling                            pod/orquestador-647bc9596b-llstn                  Pulling image "logiandes/servicios:pf4"
+37m         Normal    Pulling                            pod/pedidos-78b5db6f56-5446t                      Pulling image "logiandes/servicios:pf4"
+37m         Normal    Pulled                             pod/rastreo-695d6bddc9-8qtsk                      Successfully pulled image "logiandes/servicios:pf4" in 421ms (421ms including waiting). Image size: 60801543 bytes.
+37m         Normal    Started                            pod/orquestador-647bc9596b-llstn                  Container started
+37m         Normal    Created                            pod/rastreo-695d6bddc9-8qtsk                      Container created
+37m         Normal    Pulled                             pod/orquestador-647bc9596b-llstn                  Successfully pulled image "logiandes/servicios:pf4" in 656ms (656ms including waiting). Image size: 60801543 bytes.
+37m         Normal    Pulled                             pod/pedidos-78b5db6f56-5446t                      Successfully pulled image "logiandes/servicios:pf4" in 181ms (836ms including waiting). Image size: 60801543 bytes.
+37m         Normal    Created                            pod/orquestador-647bc9596b-llstn                  Container created
+37m         Normal    Started                            pod/rastreo-695d6bddc9-8qtsk                      Container started
+37m         Normal    Pulling                            pod/rastreo-695d6bddc9-8qtsk                      Pulling image "logiandes/servicios:pf4"
+37m         Warning   Unhealthy                          pod/orquestador-647bc9596b-llstn                  Startup probe failed: HTTP probe failed with statuscode: 502
+37m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-5446t                      Startup probe failed: HTTP probe failed with statuscode: 502
+37m         Warning   Unhealthy                          pod/rastreo-695d6bddc9-8qtsk                      Startup probe failed: HTTP probe failed with statuscode: 502
+37m         Warning   Unhealthy                          pod/orquestador-647bc9596b-llstn                  Startup probe failed: HTTP probe failed with statuscode: 503
+37m         Warning   Unhealthy                          pod/rastreo-695d6bddc9-8qtsk                      Startup probe failed: HTTP probe failed with statuscode: 503
+37m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-5446t                      Startup probe failed: HTTP probe failed with statuscode: 503
+37m         Normal    ScalingReplicaSet                  deployment/orquestador                            Scaled down replica set orquestador-54cfd9b99b from 1 to 0
+37m         Normal    SuccessfulDelete                   replicaset/orquestador-54cfd9b99b                 Deleted pod: orquestador-54cfd9b99b-gzsms
+37m         Normal    Killing                            pod/orquestador-54cfd9b99b-gzsms                  Stopping container linkerd-proxy
+37m         Normal    Killing                            pod/orquestador-54cfd9b99b-gzsms                  Stopping container orquestador
+37m         Normal    ScalingReplicaSet                  deployment/pedidos                                Scaled down replica set pedidos-75c799dd44 from 2 to 1
+37m         Normal    Killing                            pod/pedidos-75c799dd44-6w8pz                      Stopping container pedidos
+37m         Normal    SuccessfulDelete                   replicaset/pedidos-75c799dd44                     Deleted pod: pedidos-75c799dd44-6w8pz
+37m         Normal    ScalingReplicaSet                  deployment/rastreo                                Scaled down replica set rastreo-856476449 from 1 to 0
+37m         Normal    Killing                            pod/pedidos-75c799dd44-6w8pz                      Stopping container linkerd-proxy
+37m         Normal    ScalingReplicaSet                  deployment/pedidos                                Scaled up replica set pedidos-78b5db6f56 from 1 to 2
+37m         Normal    Killing                            pod/rastreo-856476449-7mhq7                       Stopping container rastreo
+37m         Normal    SuccessfulDelete                   replicaset/rastreo-856476449                      Deleted pod: rastreo-856476449-7mhq7
+37m         Normal    Killing                            pod/rastreo-856476449-7mhq7                       Stopping container linkerd-proxy
+37m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-gzsms                  Readiness probe failed: HTTP probe failed with statuscode: 503
+37m         Normal    SuccessfulCreate                   replicaset/pedidos-78b5db6f56                     Created pod: pedidos-78b5db6f56-hzxz7
+37m         Warning   Unhealthy                          pod/pedidos-75c799dd44-6w8pz                      Readiness probe failed: HTTP probe failed with statuscode: 503
+37m         Normal    Pulled                             pod/pedidos-78b5db6f56-hzxz7                      Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+37m         Normal    Created                            pod/pedidos-78b5db6f56-hzxz7                      Container created
+37m         Normal    Started                            pod/pedidos-78b5db6f56-hzxz7                      Container started
+37m         Normal    Created                            pod/pedidos-78b5db6f56-hzxz7                      Container created
+37m         Normal    Pulled                             pod/pedidos-78b5db6f56-hzxz7                      Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+37m         Normal    Started                            pod/pedidos-78b5db6f56-hzxz7                      Container started
+37m         Normal    IssuedLeafCertificate              serviceaccount/pedidos                            issued certificate for pedidos.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:22:09 +0000 UTC: 5205a1ac59aa1be907a62301dec79c1cbec851a987cf97ae4eca2877fe84a784
+37m         Normal    Pulling                            pod/pedidos-78b5db6f56-hzxz7                      Pulling image "logiandes/servicios:pf4"
+37m         Normal    Pulled                             pod/pedidos-78b5db6f56-hzxz7                      Successfully pulled image "logiandes/servicios:pf4" in 344ms (344ms including waiting). Image size: 60801543 bytes.
+37m         Warning   Unhealthy                          pod/rastreo-856476449-7mhq7                       Readiness probe failed: HTTP probe failed with statuscode: 503
+37m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-hzxz7                      Startup probe failed: HTTP probe failed with statuscode: 502
+37m         Normal    SuccessfulDelete                   replicaset/pedidos-75c799dd44                     Deleted pod: pedidos-75c799dd44-42h96
+37m         Normal    Killing                            pod/pedidos-75c799dd44-42h96                      Stopping container pedidos
+37m         Normal    Killing                            pod/pedidos-75c799dd44-42h96                      Stopping container linkerd-proxy
+37m         Normal    ScalingReplicaSet                  deployment/pedidos                                Scaled down replica set pedidos-75c799dd44 from 1 to 0
+37m         Normal    SuccessfulCreate                   replicaset/gateway-6f84484d4c                     Created pod: gateway-6f84484d4c-6m44q
+37m         Normal    ScalingReplicaSet                  deployment/gateway                                Scaled up replica set gateway-6f84484d4c from 0 to 1
+37m         Warning   FailedGetContainerResourceMetric   horizontalpodautoscaler/api-pedidos               failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+37m         Normal    Created                            pod/gateway-6f84484d4c-6m44q                      Container created
+37m         Normal    Started                            pod/gateway-6f84484d4c-6m44q                      Container started
+37m         Warning   FailedComputeMetricsReplicas       horizontalpodautoscaler/api-pedidos               invalid metrics (1 invalid out of 2), first error is: failed to get pedidos container metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+37m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-gzsms                  Readiness probe failed: Get "http://10.244.1.34:4191/ready": dial tcp 10.244.1.34:4191: connect: connection refused
+37m         Normal    Pulled                             pod/gateway-6f84484d4c-6m44q                      Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+37m         Normal    Pulled                             pod/gateway-6f84484d4c-6m44q                      Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+37m         Normal    Created                            pod/gateway-6f84484d4c-6m44q                      Container created
+37m         Normal    Started                            pod/gateway-6f84484d4c-6m44q                      Container started
+37m         Warning   Unhealthy                          pod/pedidos-75c799dd44-42h96                      Readiness probe failed: HTTP probe failed with statuscode: 503
+37m         Normal    IssuedLeafCertificate              serviceaccount/gateway                            issued certificate for gateway.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:22:22 +0000 UTC: f3769e10b583f2906d20c3088d847a81c3a8039e4cbbd29d08af65aa7d231bd2
+37m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-gzsms                  Readiness probe failed: Get "http://10.244.1.34:8081/salud/listo": dial tcp 10.244.1.34:8081: connect: connection refused
+37m         Normal    Started                            pod/gateway-6f84484d4c-6m44q                      Container started
+37m         Normal    Pulled                             pod/gateway-6f84484d4c-6m44q                      Container image "owasp/modsecurity-crs:4.25.2-nginx-lts" already present on machine and can be accessed by the pod
+37m         Normal    Started                            pod/gateway-6f84484d4c-6m44q                      Container started
+37m         Normal    Created                            pod/gateway-6f84484d4c-6m44q                      Container created
+37m         Normal    Pulled                             pod/gateway-6f84484d4c-6m44q                      Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+37m         Normal    Created                            pod/gateway-6f84484d4c-6m44q                      Container created
+36m         Warning   Unhealthy                          pod/gateway-6f84484d4c-6m44q                      Startup probe failed: dial tcp 10.244.1.45:8443: connect: connection refused
+36m         Warning   Unhealthy                          pod/orquestador-54cfd9b99b-gzsms                  Liveness probe failed: Get "http://10.244.1.34:4191/live": dial tcp 10.244.1.34:4191: connect: connection refused
+36m         Normal    Killing                            pod/gateway-766d96df74-nl2wz                      Stopping container gateway
+36m         Normal    Killing                            pod/gateway-766d96df74-nl2wz                      Stopping container exportador
+36m         Normal    Killing                            pod/gateway-766d96df74-nl2wz                      Stopping container linkerd-proxy
+36m         Normal    SuccessfulDelete                   replicaset/gateway-766d96df74                     Deleted pod: gateway-766d96df74-nl2wz
+36m         Normal    ScalingReplicaSet                  deployment/gateway                                Scaled down replica set gateway-766d96df74 from 2 to 1
+36m         Normal    ScalingReplicaSet                  deployment/gateway                                Scaled up replica set gateway-6f84484d4c from 1 to 2
+36m         Normal    SuccessfulCreate                   replicaset/gateway-6f84484d4c                     Created pod: gateway-6f84484d4c-g6d6q
+36m         Normal    Created                            pod/gateway-6f84484d4c-g6d6q                      Container created
+36m         Normal    Pulled                             pod/gateway-6f84484d4c-g6d6q                      Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+36m         Normal    Pulled                             pod/gateway-6f84484d4c-g6d6q                      Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+36m         Normal    Created                            pod/gateway-6f84484d4c-g6d6q                      Container created
+36m         Normal    Started                            pod/gateway-6f84484d4c-g6d6q                      Container started
+36m         Normal    Started                            pod/gateway-6f84484d4c-g6d6q                      Container started
+36m         Normal    IssuedLeafCertificate              serviceaccount/gateway                            issued certificate for gateway.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:22:30 +0000 UTC: 327d92a8a2a02715963d8b8fcd223989c3dd4896492add345faefc000bcfca42
+36m         Normal    Pulled                             pod/gateway-6f84484d4c-g6d6q                      Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+36m         Normal    Created                            pod/gateway-6f84484d4c-g6d6q                      Container created
+36m         Normal    Created                            pod/gateway-6f84484d4c-g6d6q                      Container created
+36m         Normal    Pulled                             pod/gateway-6f84484d4c-g6d6q                      Container image "owasp/modsecurity-crs:4.25.2-nginx-lts" already present on machine and can be accessed by the pod
+36m         Normal    Started                            pod/gateway-6f84484d4c-g6d6q                      Container started
+36m         Normal    Started                            pod/gateway-6f84484d4c-g6d6q                      Container started
+36m         Warning   Unhealthy                          pod/gateway-6f84484d4c-g6d6q                      Startup probe failed: dial tcp 10.244.2.33:8443: connect: connection refused
+36m         Normal    Killing                            pod/gateway-766d96df74-4stkm                      Stopping container exportador
+36m         Normal    ScalingReplicaSet                  deployment/gateway                                Scaled down replica set gateway-766d96df74 from 1 to 0
+36m         Normal    Killing                            pod/gateway-766d96df74-4stkm                      Stopping container linkerd-proxy
+36m         Normal    SuccessfulDelete                   replicaset/gateway-766d96df74                     Deleted pod: gateway-766d96df74-4stkm
+36m         Normal    Killing                            pod/gateway-766d96df74-4stkm                      Stopping container gateway
+36m         Warning   Unhealthy                          pod/gateway-766d96df74-nl2wz                      Readiness probe failed: dial tcp 10.244.2.28:8443: connect: connection refused
+36m         Warning   Unhealthy                          pod/gateway-766d96df74-4stkm                      Readiness probe failed: dial tcp 10.244.0.17:8443: connect: connection refused
+35m         Normal    SuccessfulCreate                   replicaset/facturacion-59f9d5dcf6                 Created pod: facturacion-59f9d5dcf6-nzkcw
+35m         Normal    Created                            pod/facturacion-59f9d5dcf6-nzkcw                  Container created
+35m         Normal    Started                            pod/facturacion-59f9d5dcf6-nzkcw                  Container started
+35m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-nzkcw                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+35m         Normal    Started                            pod/facturacion-59f9d5dcf6-nzkcw                  Container started
+35m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-nzkcw                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+35m         Normal    Created                            pod/facturacion-59f9d5dcf6-nzkcw                  Container created
+35m         Normal    IssuedLeafCertificate              serviceaccount/facturacion                        issued certificate for facturacion.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:24:17 +0000 UTC: 2867ceedfc3060f23c3a091366e22b223730f23d71c2305114f91efdaa8523a1
+35m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-nzkcw                  Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+35m         Normal    Started                            pod/facturacion-59f9d5dcf6-nzkcw                  Container started
+35m         Normal    Created                            pod/facturacion-59f9d5dcf6-nzkcw                  Container created
+35m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-nzkcw                  Startup probe failed: HTTP probe failed with statuscode: 502
+35m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-nzkcw                  Startup probe failed: HTTP probe failed with statuscode: 503
+34m         Normal    SuccessfulCreate                   replicaset/notificaciones-6df599c8bb              Created pod: notificaciones-6df599c8bb-hfmxm
+34m         Normal    Created                            pod/notificaciones-6df599c8bb-hfmxm               Container created
+34m         Normal    Pulled                             pod/notificaciones-6df599c8bb-hfmxm               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+34m         Normal    Started                            pod/notificaciones-6df599c8bb-hfmxm               Container started
+34m         Normal    IssuedLeafCertificate              serviceaccount/notificaciones                     issued certificate for notificaciones.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:24:36 +0000 UTC: 91261fb869a68f3cbe8a4cb1d045888ae2059dc224013b7a227de5fd0070df3c
+34m         Normal    Started                            pod/notificaciones-6df599c8bb-hfmxm               Container started
+34m         Normal    Created                            pod/notificaciones-6df599c8bb-hfmxm               Container created
+34m         Normal    Pulled                             pod/notificaciones-6df599c8bb-hfmxm               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+34m         Normal    Created                            pod/notificaciones-6df599c8bb-hfmxm               Container created
+34m         Normal    Pulled                             pod/notificaciones-6df599c8bb-hfmxm               Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+34m         Normal    Started                            pod/notificaciones-6df599c8bb-hfmxm               Container started
+34m         Warning   Unhealthy                          pod/notificaciones-6df599c8bb-hfmxm               Startup probe failed: HTTP probe failed with statuscode: 502
+34m         Normal    Pulled                             pod/gateway-9b99846f4-p6xn8                       Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+34m         Normal    ScalingReplicaSet                  deployment/gateway                                Scaled up replica set gateway-9b99846f4 from 0 to 1
+34m         Normal    SuccessfulCreate                   replicaset/gateway-9b99846f4                      Created pod: gateway-9b99846f4-p6xn8
+34m         Normal    Created                            pod/gateway-9b99846f4-p6xn8                       Container created
+34m         Normal    Started                            pod/gateway-9b99846f4-p6xn8                       Container started
+34m         Normal    IssuedLeafCertificate              serviceaccount/gateway                            issued certificate for gateway.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:25:00 +0000 UTC: b1992f188c4264bc5a0853425bfbf796fa29cc44523d0a2bba0e817b5b668a7a
+34m         Normal    Created                            pod/gateway-9b99846f4-p6xn8                       Container created
+34m         Normal    Pulled                             pod/gateway-9b99846f4-p6xn8                       Container image "owasp/modsecurity-crs:4.25.2-nginx-lts" already present on machine and can be accessed by the pod
+34m         Normal    Created                            pod/gateway-9b99846f4-p6xn8                       Container created
+34m         Normal    Pulled                             pod/gateway-9b99846f4-p6xn8                       Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+34m         Normal    Started                            pod/gateway-9b99846f4-p6xn8                       Container started
+34m         Warning   Unhealthy                          pod/gateway-9b99846f4-p6xn8                       Startup probe failed: dial tcp 10.244.0.29:8443: connect: connection refused
+34m         Normal    Started                            pod/gateway-9b99846f4-p6xn8                       Container started
+34m         Normal    Killing                            pod/gateway-6f84484d4c-g6d6q                      Stopping container gateway
+34m         Normal    ScalingReplicaSet                  deployment/gateway                                Scaled up replica set gateway-9b99846f4 from 1 to 2
+34m         Normal    ScalingReplicaSet                  deployment/gateway                                Scaled down replica set gateway-6f84484d4c from 2 to 1
+34m         Normal    SuccessfulDelete                   replicaset/gateway-6f84484d4c                     Deleted pod: gateway-6f84484d4c-g6d6q
+34m         Normal    Killing                            pod/gateway-6f84484d4c-g6d6q                      Stopping container linkerd-proxy
+34m         Normal    Killing                            pod/gateway-6f84484d4c-g6d6q                      Stopping container exportador
+34m         Normal    Injected                           deployment/gateway                                Linkerd sidecar proxy injected
+34m         Normal    SuccessfulCreate                   replicaset/gateway-9b99846f4                      Created pod: gateway-9b99846f4-mdhts
+34m         Normal    Pulled                             pod/gateway-9b99846f4-mdhts                       Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+34m         Normal    Created                            pod/gateway-9b99846f4-mdhts                       Container created
+34m         Normal    Started                            pod/gateway-9b99846f4-mdhts                       Container started
+34m         Normal    Started                            pod/gateway-9b99846f4-mdhts                       Container started
+34m         Normal    Created                            pod/gateway-9b99846f4-mdhts                       Container created
+34m         Normal    Pulled                             pod/gateway-9b99846f4-mdhts                       Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+34m         Normal    IssuedLeafCertificate              serviceaccount/gateway                            issued certificate for gateway.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:25:09 +0000 UTC: e0558c4b55af9af8974e110ed18c1afbbdd85ad5fed03d1c563f148a6192a853
+34m         Normal    Created                            pod/gateway-9b99846f4-mdhts                       Container created
+34m         Normal    Started                            pod/gateway-9b99846f4-mdhts                       Container started
+34m         Normal    Pulled                             pod/gateway-9b99846f4-mdhts                       Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+34m         Normal    Pulled                             pod/gateway-9b99846f4-mdhts                       Container image "owasp/modsecurity-crs:4.25.2-nginx-lts" already present on machine and can be accessed by the pod
+34m         Normal    Created                            pod/gateway-9b99846f4-mdhts                       Container created
+34m         Normal    Started                            pod/gateway-9b99846f4-mdhts                       Container started
+34m         Normal    Killing                            pod/gateway-6f84484d4c-6m44q                      Stopping container gateway
+34m         Normal    Killing                            pod/gateway-6f84484d4c-6m44q                      Stopping container exportador
+34m         Normal    Killing                            pod/gateway-6f84484d4c-6m44q                      Stopping container linkerd-proxy
+34m         Normal    ScalingReplicaSet                  deployment/gateway                                Scaled down replica set gateway-6f84484d4c from 1 to 0
+34m         Normal    SuccessfulDelete                   replicaset/gateway-6f84484d4c                     Deleted pod: gateway-6f84484d4c-6m44q
+33m         Warning   Unhealthy                          pod/gateway-6f84484d4c-g6d6q                      Readiness probe failed: dial tcp 10.244.2.33:8443: connect: connection refused
+33m         Warning   Unhealthy                          pod/gateway-6f84484d4c-6m44q                      Readiness probe failed: dial tcp 10.244.1.45:8443: connect: connection refused
+31m         Normal    SuccessfulDelete                   replicaset/facturacion-59f9d5dcf6                 Deleted pod: facturacion-59f9d5dcf6-nzkcw
+31m         Normal    Killing                            pod/facturacion-59f9d5dcf6-nzkcw                  Stopping container facturacion
+31m         Normal    Killing                            pod/facturacion-59f9d5dcf6-nzkcw                  Stopping container linkerd-proxy
+31m         Normal    ScalingReplicaSet                  deployment/facturacion                            Scaled down replica set facturacion-59f9d5dcf6 from 1 to 0
+31m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-nzkcw                  Readiness probe failed: HTTP probe failed with statuscode: 503
+31m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-nzkcw                  Readiness probe failed: Get "http://10.244.0.27:8081/salud/listo": dial tcp 10.244.0.27:8081: connect: connection refused
+31m         Normal    Killing                            pod/notificaciones-6df599c8bb-hfmxm               Stopping container linkerd-proxy
+31m         Normal    ScalingReplicaSet                  deployment/notificaciones                         Scaled down replica set notificaciones-6df599c8bb from 1 to 0
+31m         Normal    SuccessfulDelete                   replicaset/notificaciones-6df599c8bb              Deleted pod: notificaciones-6df599c8bb-hfmxm
+31m         Normal    Killing                            pod/notificaciones-6df599c8bb-hfmxm               Stopping container notificaciones
+31m         Warning   Unhealthy                          pod/notificaciones-6df599c8bb-hfmxm               Readiness probe failed: HTTP probe failed with statuscode: 503
+31m         Normal    ScalingReplicaSet                  deployment/facturacion                            Scaled up replica set facturacion-59f9d5dcf6 from 0 to 1
+31m         Normal    SuccessfulCreate                   replicaset/facturacion-59f9d5dcf6                 Created pod: facturacion-59f9d5dcf6-vmkkr
+31m         Normal    Created                            pod/facturacion-59f9d5dcf6-vmkkr                  Container created
+31m         Normal    Created                            pod/facturacion-59f9d5dcf6-vmkkr                  Container created
+31m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-vmkkr                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+31m         Normal    Started                            pod/facturacion-59f9d5dcf6-vmkkr                  Container started
+31m         Normal    Started                            pod/facturacion-59f9d5dcf6-vmkkr                  Container started
+31m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-vmkkr                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+31m         Normal    IssuedLeafCertificate              serviceaccount/facturacion                        issued certificate for facturacion.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:28:06 +0000 UTC: d9197940066ee35dd7e3d3ed8c1ddeac4effde6f76b0a284d018b7467c5441f9
+31m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-vmkkr                  Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+31m         Normal    Started                            pod/facturacion-59f9d5dcf6-vmkkr                  Container started
+31m         Normal    Created                            pod/facturacion-59f9d5dcf6-vmkkr                  Container created
+31m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-vmkkr                  Startup probe failed: HTTP probe failed with statuscode: 502
+30m         Normal    SuccessfulCreate                   replicaset/notificaciones-6df599c8bb              Created pod: notificaciones-6df599c8bb-k9cm2
+30m         Normal    ScalingReplicaSet                  deployment/notificaciones                         Scaled up replica set notificaciones-6df599c8bb from 0 to 1
+30m         Normal    Pulled                             pod/notificaciones-6df599c8bb-k9cm2               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+30m         Normal    Created                            pod/notificaciones-6df599c8bb-k9cm2               Container created
+30m         Normal    Created                            pod/notificaciones-6df599c8bb-k9cm2               Container created
+30m         Normal    Started                            pod/notificaciones-6df599c8bb-k9cm2               Container started
+30m         Normal    Pulled                             pod/notificaciones-6df599c8bb-k9cm2               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+30m         Normal    IssuedLeafCertificate              serviceaccount/notificaciones                     issued certificate for notificaciones.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:28:26 +0000 UTC: 1c60156c1299b07fce0e1d27b1a564030812f8b48945b0a4ee8482ef808a18f4
+30m         Normal    Started                            pod/notificaciones-6df599c8bb-k9cm2               Container started
+30m         Normal    Created                            pod/notificaciones-6df599c8bb-k9cm2               Container created
+30m         Normal    Pulled                             pod/notificaciones-6df599c8bb-k9cm2               Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+30m         Warning   Unhealthy                          pod/notificaciones-6df599c8bb-k9cm2               Startup probe failed: HTTP probe failed with statuscode: 502
+30m         Normal    Started                            pod/notificaciones-6df599c8bb-k9cm2               Container started
+30m         Normal    SuccessfulRescale                  horizontalpodautoscaler/keda-hpa-notificaciones   New size: 3; reason: external metric s0-rabbitmq-q-notificaciones(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: notificaciones,},MatchExpressions:[]LabelSelectorRequirement{},}) above target
+30m         Normal    Injected                           deployment/notificaciones                         Linkerd sidecar proxy injected
+30m         Normal    SuccessfulCreate                   replicaset/notificaciones-6df599c8bb              Created pod: notificaciones-6df599c8bb-pccqr
+30m         Normal    SuccessfulCreate                   replicaset/notificaciones-6df599c8bb              Created pod: notificaciones-6df599c8bb-65vwr
+30m         Normal    ScalingReplicaSet                  deployment/notificaciones                         Scaled up replica set notificaciones-6df599c8bb from 1 to 3
+30m         Normal    Created                            pod/notificaciones-6df599c8bb-65vwr               Container created
+30m         Normal    Created                            pod/notificaciones-6df599c8bb-pccqr               Container created
+30m         Normal    Pulled                             pod/notificaciones-6df599c8bb-65vwr               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+30m         Normal    Pulled                             pod/notificaciones-6df599c8bb-pccqr               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+30m         Normal    Started                            pod/notificaciones-6df599c8bb-65vwr               Container started
+30m         Normal    Started                            pod/notificaciones-6df599c8bb-pccqr               Container started
+30m         Normal    Started                            pod/notificaciones-6df599c8bb-65vwr               Container started
+30m         Normal    Pulled                             pod/notificaciones-6df599c8bb-65vwr               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+30m         Normal    Created                            pod/notificaciones-6df599c8bb-pccqr               Container created
+30m         Normal    Created                            pod/notificaciones-6df599c8bb-65vwr               Container created
+30m         Normal    IssuedLeafCertificate              serviceaccount/notificaciones                     issued certificate for notificaciones.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:28:33 +0000 UTC: 9dca3da71bc1b59704af60b506cdb123bfcf05ac895b81817a496534ea514d77
+30m         Normal    Pulled                             pod/notificaciones-6df599c8bb-pccqr               Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+30m         Normal    Started                            pod/notificaciones-6df599c8bb-pccqr               Container started
+30m         Normal    IssuedLeafCertificate              serviceaccount/notificaciones                     issued certificate for notificaciones.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:28:34 +0000 UTC: 2e7829c076359fdb2734e4875965a47cc2735bb86eed7f327f839d0dd70f5eb6
+30m         Normal    Pulled                             pod/notificaciones-6df599c8bb-65vwr               Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+30m         Normal    Started                            pod/notificaciones-6df599c8bb-65vwr               Container started
+30m         Normal    Created                            pod/notificaciones-6df599c8bb-65vwr               Container created
+30m         Normal    Created                            pod/notificaciones-6df599c8bb-pccqr               Container created
+30m         Normal    Pulled                             pod/notificaciones-6df599c8bb-pccqr               Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+30m         Normal    Started                            pod/notificaciones-6df599c8bb-pccqr               Container started
+30m         Warning   Unhealthy                          pod/notificaciones-6df599c8bb-pccqr               Startup probe failed: HTTP probe failed with statuscode: 502
+30m         Warning   Unhealthy                          pod/notificaciones-6df599c8bb-65vwr               Startup probe failed: HTTP probe failed with statuscode: 502
+30m         Warning   Unhealthy                          pod/notificaciones-6df599c8bb-pccqr               Startup probe failed: HTTP probe failed with statuscode: 503
+29m         Normal    SuccessfulRescale                  horizontalpodautoscaler/api-pedidos               New size: 3; reason: cpu container resource utilization (percentage of request) above target
+29m         Normal    ScalingReplicaSet                  deployment/pedidos                                Scaled up replica set pedidos-78b5db6f56 from 2 to 3
+29m         Normal    SuccessfulCreate                   replicaset/pedidos-78b5db6f56                     Created pod: pedidos-78b5db6f56-wpn9g
+29m         Normal    Pulled                             pod/pedidos-78b5db6f56-wpn9g                      Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+29m         Normal    Started                            pod/pedidos-78b5db6f56-wpn9g                      Container started
+29m         Normal    Created                            pod/pedidos-78b5db6f56-wpn9g                      Container created
+29m         Normal    Pulled                             pod/pedidos-78b5db6f56-wpn9g                      Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+29m         Normal    Created                            pod/pedidos-78b5db6f56-wpn9g                      Container created
+29m         Normal    IssuedLeafCertificate              serviceaccount/pedidos                            issued certificate for pedidos.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:30:03 +0000 UTC: 8c22db6002bedc70a26f52749c52c7866a0f1b5271b316d56c422a6aa593926e
+29m         Normal    Started                            pod/pedidos-78b5db6f56-wpn9g                      Container started
+29m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-wpn9g                      Startup probe failed: HTTP probe failed with statuscode: 502
+28m         Normal    ScalingReplicaSet                  deployment/notificaciones                         (combined from similar events): Scaled down replica set notificaciones-6df599c8bb from 3 to 1
+28m         Normal    Killing                            pod/notificaciones-6df599c8bb-65vwr               Stopping container linkerd-proxy
+28m         Normal    SuccessfulRescale                  horizontalpodautoscaler/keda-hpa-notificaciones   New size: 1; reason: All metrics below target
+28m         Normal    Killing                            pod/notificaciones-6df599c8bb-65vwr               Stopping container notificaciones
+28m         Normal    SuccessfulDelete                   replicaset/notificaciones-6df599c8bb              Deleted pod: notificaciones-6df599c8bb-65vwr
+28m         Normal    SuccessfulDelete                   replicaset/notificaciones-6df599c8bb              Deleted pod: notificaciones-6df599c8bb-k9cm2
+28m         Normal    Killing                            pod/notificaciones-6df599c8bb-k9cm2               Stopping container notificaciones
+28m         Normal    Killing                            pod/notificaciones-6df599c8bb-k9cm2               Stopping container linkerd-proxy
+28m         Warning   Unhealthy                          pod/notificaciones-6df599c8bb-k9cm2               Readiness probe failed: HTTP probe failed with statuscode: 503
+28m         Warning   Unhealthy                          pod/notificaciones-6df599c8bb-65vwr               Readiness probe failed: HTTP probe failed with statuscode: 503
+28m         Warning   Unhealthy                          pod/notificaciones-6df599c8bb-k9cm2               Readiness probe failed: Get "http://10.244.1.47:8081/salud/listo": dial tcp 10.244.1.47:8081: connect: connection refused
+27m         Normal    ScalingReplicaSet                  deployment/pedidos                                Scaled up replica set pedidos-78b5db6f56 from 3 to 4
+27m         Normal    SuccessfulRescale                  horizontalpodautoscaler/api-pedidos               New size: 4; reason: cpu container resource utilization (percentage of request) above target
+27m         Normal    SuccessfulCreate                   replicaset/pedidos-78b5db6f56                     Created pod: pedidos-78b5db6f56-6ssbz
+27m         Normal    Injected                           deployment/pedidos                                Linkerd sidecar proxy injected
+27m         Normal    Pulled                             pod/pedidos-78b5db6f56-6ssbz                      Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+27m         Normal    Created                            pod/pedidos-78b5db6f56-6ssbz                      Container created
+27m         Normal    Started                            pod/pedidos-78b5db6f56-6ssbz                      Container started
+27m         Normal    Pulled                             pod/pedidos-78b5db6f56-6ssbz                      Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+27m         Normal    Created                            pod/pedidos-78b5db6f56-6ssbz                      Container created
+27m         Normal    IssuedLeafCertificate              serviceaccount/pedidos                            issued certificate for pedidos.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:32:08 +0000 UTC: a6464b5b29de2f01a2bea03b2ef37df9f9571760673d735761b3fe167d539d22
+27m         Normal    Started                            pod/pedidos-78b5db6f56-6ssbz                      Container started
+27m         Normal    SuccessfulRescale                  horizontalpodautoscaler/keda-hpa-orquestador      New size: 3; reason: external metric s0-rabbitmq-q-orquestador(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: orquestador,},MatchExpressions:[]LabelSelectorRequirement{},}) above target
+27m         Normal    ScalingReplicaSet                  deployment/orquestador                            Scaled up replica set orquestador-647bc9596b from 1 to 3
+27m         Normal    Injected                           deployment/orquestador                            Linkerd sidecar proxy injected
+27m         Normal    SuccessfulCreate                   replicaset/orquestador-647bc9596b                 Created pod: orquestador-647bc9596b-jdmrx
+27m         Normal    SuccessfulCreate                   replicaset/orquestador-647bc9596b                 Created pod: orquestador-647bc9596b-xmbhd
+27m         Normal    Pulled                             pod/orquestador-647bc9596b-xmbhd                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+27m         Normal    Pulled                             pod/orquestador-647bc9596b-jdmrx                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+27m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-6ssbz                      Startup probe failed: HTTP probe failed with statuscode: 502
+27m         Normal    Created                            pod/orquestador-647bc9596b-xmbhd                  Container created
+27m         Normal    Created                            pod/orquestador-647bc9596b-jdmrx                  Container created
+27m         Normal    Started                            pod/orquestador-647bc9596b-jdmrx                  Container started
+27m         Normal    Started                            pod/orquestador-647bc9596b-xmbhd                  Container started
+27m         Normal    Pulled                             pod/orquestador-647bc9596b-xmbhd                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+27m         Normal    Pulled                             pod/orquestador-647bc9596b-jdmrx                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+27m         Normal    Created                            pod/orquestador-647bc9596b-jdmrx                  Container created
+27m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-6ssbz                      Startup probe failed: HTTP probe failed with statuscode: 503
+27m         Normal    Created                            pod/orquestador-647bc9596b-xmbhd                  Container created
+27m         Normal    Started                            pod/orquestador-647bc9596b-xmbhd                  Container started
+27m         Warning   Unhealthy                          pod/orquestador-647bc9596b-xmbhd                  Startup probe failed: HTTP probe failed with statuscode: 403
+27m         Normal    Started                            pod/orquestador-647bc9596b-jdmrx                  Container started
+27m         Warning   Unhealthy                          pod/orquestador-647bc9596b-jdmrx                  Startup probe failed: HTTP probe failed with statuscode: 403
+27m         Normal    Created                            pod/orquestador-647bc9596b-xmbhd                  Container created
+27m         Normal    Pulled                             pod/orquestador-647bc9596b-xmbhd                  Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+27m         Normal    Pulled                             pod/orquestador-647bc9596b-jdmrx                  Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+27m         Normal    IssuedLeafCertificate              serviceaccount/orquestador                        issued certificate for orquestador.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:32:21 +0000 UTC: 0dd9f97b61b3c19b8166cc8e6cc4ee8d25d1a26d6394ba2090ca9175fc649355
+27m         Normal    IssuedLeafCertificate              serviceaccount/orquestador                        issued certificate for orquestador.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:32:21 +0000 UTC: 978867f855944e06e16dbf1e4a48bc32f3cd7e10af959855db39c063355e8026
+27m         Normal    Started                            pod/orquestador-647bc9596b-xmbhd                  Container started
+27m         Normal    Started                            pod/orquestador-647bc9596b-jdmrx                  Container started
+27m         Normal    Created                            pod/orquestador-647bc9596b-jdmrx                  Container created
+26m         Warning   Unhealthy                          pod/orquestador-647bc9596b-jdmrx                  Startup probe failed: HTTP probe failed with statuscode: 502
+26m         Warning   Unhealthy                          pod/orquestador-647bc9596b-xmbhd                  Startup probe failed: HTTP probe failed with statuscode: 502
+26m         Warning   Unhealthy                          pod/orquestador-647bc9596b-jdmrx                  Startup probe failed: HTTP probe failed with statuscode: 503
+26m         Warning   Unhealthy                          pod/orquestador-647bc9596b-xmbhd                  Startup probe failed: HTTP probe failed with statuscode: 503
+26m         Normal    SuccessfulRescale                  horizontalpodautoscaler/keda-hpa-facturacion      New size: 5; reason: external metric s0-rabbitmq-q-facturacion(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: facturacion,},MatchExpressions:[]LabelSelectorRequirement{},}) above target
+26m         Normal    ScalingReplicaSet                  deployment/facturacion                            Scaled up replica set facturacion-59f9d5dcf6 from 1 to 5
+26m         Normal    SuccessfulCreate                   replicaset/facturacion-59f9d5dcf6                 Created pod: facturacion-59f9d5dcf6-mtnwn
+26m         Normal    SuccessfulCreate                   replicaset/facturacion-59f9d5dcf6                 Created pod: facturacion-59f9d5dcf6-n2vnb
+26m         Normal    Injected                           deployment/facturacion                            Linkerd sidecar proxy injected
+26m         Normal    SuccessfulCreate                   replicaset/facturacion-59f9d5dcf6                 Created pod: facturacion-59f9d5dcf6-wrw99
+26m         Normal    SuccessfulCreate                   replicaset/facturacion-59f9d5dcf6                 Created pod: facturacion-59f9d5dcf6-w6gxq
+26m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-n2vnb                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+26m         Normal    Created                            pod/facturacion-59f9d5dcf6-n2vnb                  Container created
+26m         Normal    Created                            pod/facturacion-59f9d5dcf6-wrw99                  Container created
+26m         Normal    Started                            pod/facturacion-59f9d5dcf6-n2vnb                  Container started
+26m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-wrw99                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+26m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-mtnwn                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+26m         Normal    Created                            pod/facturacion-59f9d5dcf6-mtnwn                  Container created
+26m         Normal    Started                            pod/facturacion-59f9d5dcf6-wrw99                  Container started
+26m         Normal    Created                            pod/facturacion-59f9d5dcf6-n2vnb                  Container created
+26m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-n2vnb                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+26m         Normal    Started                            pod/facturacion-59f9d5dcf6-mtnwn                  Container started
+26m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-w6gxq                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+26m         Normal    Created                            pod/facturacion-59f9d5dcf6-w6gxq                  Container created
+26m         Normal    Started                            pod/facturacion-59f9d5dcf6-n2vnb                  Container started
+26m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-wrw99                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+26m         Normal    Created                            pod/facturacion-59f9d5dcf6-wrw99                  Container created
+26m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-n2vnb                  Startup probe failed: HTTP probe failed with statuscode: 503
+26m         Normal    IssuedLeafCertificate              serviceaccount/facturacion                        issued certificate for facturacion.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:33:01 +0000 UTC: 7dc08d2f07bfac471ae01f27d3b2703484006788dca3f84485d3ed3d22404d28
+26m         Normal    Started                            pod/facturacion-59f9d5dcf6-w6gxq                  Container started
+26m         Normal    Created                            pod/facturacion-59f9d5dcf6-n2vnb                  Container created
+26m         Normal    Created                            pod/facturacion-59f9d5dcf6-mtnwn                  Container created
+26m         Normal    Started                            pod/facturacion-59f9d5dcf6-wrw99                  Container started
+26m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-wrw99                  Startup probe failed: Get "http://10.244.1.51:4191/ready": dial tcp 10.244.1.51:4191: connect: connection refused
+26m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-n2vnb                  Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+26m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-mtnwn                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+26m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-wrw99                  Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+26m         Normal    IssuedLeafCertificate              serviceaccount/facturacion                        issued certificate for facturacion.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:33:03 +0000 UTC: 8109fd4a3c568c18099bd3b3b08dee099065a126cf39acd450c0e84e1d2013e9
+26m         Normal    Created                            pod/facturacion-59f9d5dcf6-w6gxq                  Container created
+26m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-w6gxq                  Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+26m         Normal    Created                            pod/facturacion-59f9d5dcf6-wrw99                  Container created
+26m         Normal    Started                            pod/facturacion-59f9d5dcf6-n2vnb                  Container started
+26m         Normal    Started                            pod/facturacion-59f9d5dcf6-mtnwn                  Container started
+26m         Normal    Started                            pod/facturacion-59f9d5dcf6-wrw99                  Container started
+26m         Normal    Started                            pod/facturacion-59f9d5dcf6-w6gxq                  Container started
+26m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-mtnwn                  Startup probe failed: HTTP probe failed with statuscode: 403
+26m         Normal    IssuedLeafCertificate              serviceaccount/facturacion                        issued certificate for facturacion.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:33:06 +0000 UTC: d52e03dc1439e4ef88720192b2b6e00e405c41656aad42eb3a57b2262152c9dc
+26m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-wrw99                  Startup probe failed: HTTP probe failed with statuscode: 502
+26m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-w6gxq                  Startup probe failed: HTTP probe failed with statuscode: 403
+26m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-mtnwn                  Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+26m         Normal    IssuedLeafCertificate              serviceaccount/facturacion                        issued certificate for facturacion.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:33:07 +0000 UTC: 8fff250624f39e8c36537dd3c4802b0623d833efef2b8897bc581975e11cb3ba
+26m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-n2vnb                  Startup probe failed: HTTP probe failed with statuscode: 502
+26m         Normal    Created                            pod/facturacion-59f9d5dcf6-mtnwn                  Container created
+26m         Normal    Created                            pod/facturacion-59f9d5dcf6-w6gxq                  Container created
+26m         Normal    Started                            pod/facturacion-59f9d5dcf6-mtnwn                  Container started
+26m         Normal    Pulled                             pod/facturacion-59f9d5dcf6-w6gxq                  Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+26m         Normal    Started                            pod/facturacion-59f9d5dcf6-w6gxq                  Container started
+26m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-n2vnb                  Startup probe failed: HTTP probe failed with statuscode: 503
+26m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-wrw99                  Startup probe failed: HTTP probe failed with statuscode: 503
+26m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-mtnwn                  Startup probe failed: HTTP probe failed with statuscode: 502
+26m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-w6gxq                  Startup probe failed: HTTP probe failed with statuscode: 502
+25m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-mtnwn                  Startup probe failed: Get "http://10.244.0.31:8081/salud/inicio": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+25m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-w6gxq                  Startup probe failed: Get "http://10.244.0.32:8081/salud/inicio": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+25m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-w6gxq                  Startup probe failed: HTTP probe failed with statuscode: 503
+25m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-mtnwn                  Startup probe failed: HTTP probe failed with statuscode: 503
+24m         Warning   Unhealthy                          pod/rabbitmq-2                                    Readiness probe failed: command timed out: "bash -c exec 3<>/dev/tcp/127.0.0.1/15672" timed out after 5s
+24m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-hzxz7                      Readiness probe failed: Get "http://10.244.2.32:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+24m         Warning   Unhealthy                          pod/gateway-9b99846f4-p6xn8                       Liveness probe failed: Get "http://10.244.0.29:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+24m         Normal    Killing                            pod/gateway-9b99846f4-p6xn8                       Init container linkerd-proxy failed liveness probe
+24m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-5446t                      Liveness probe failed: Get "http://10.244.0.22:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+24m         Normal    Pulled                             pod/gateway-9b99846f4-p6xn8                       Container image "cr.l5d.io/linkerd/proxy:edge-26.12.3" already present on machine and can be accessed by the pod
+24m         Warning   Unhealthy                          pod/gateway-9b99846f4-p6xn8                       Readiness probe failed: Get "http://10.244.0.29:4191/ready": dial tcp 10.244.0.29:4191: connect: connection refused
+24m         Normal    Created                            pod/gateway-9b99846f4-p6xn8                       Container created
+24m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-wpn9g                      Liveness probe failed: Get "http://10.244.1.48:8080/salud/vida": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+23m         Normal    Started                            pod/gateway-9b99846f4-p6xn8                       Container started
+23m         Warning   Unhealthy                          pod/gateway-9b99846f4-p6xn8                       Startup probe failed: HTTP probe failed with statuscode: 503
+23m         Normal    IssuedLeafCertificate              serviceaccount/gateway                            issued certificate for gateway.logiandes.serviceaccount.identity.linkerd.cluster.local until 2026-12-18 18:35:51 +0000 UTC: ae361595daa1934a9f9451a7dd0dd7d57d4a3a810a04946663b0c041ee30b97d
+21m         Warning   FailedGetExternalMetric            horizontalpodautoscaler/keda-hpa-orquestador      unable to get external metric logiandes/s0-rabbitmq-q-orquestador/&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: orquestador,},MatchExpressions:[]LabelSelectorRequirement{},}: unable to fetch metrics from external metrics API: the server was unable to return a response in the time allotted, but may still be processing the request (get s0-rabbitmq-q-orquestador.external.metrics.k8s.io)
+21m         Warning   FailedGetExternalMetric            horizontalpodautoscaler/keda-hpa-facturacion      unable to get external metric logiandes/s0-rabbitmq-q-facturacion/&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: facturacion,},MatchExpressions:[]LabelSelectorRequirement{},}: unable to fetch metrics from external metrics API: the server was unable to return a response in the time allotted, but may still be processing the request (get s0-rabbitmq-q-facturacion.external.metrics.k8s.io)
+21m         Warning   FailedGetExternalMetric            horizontalpodautoscaler/keda-hpa-notificaciones   unable to get external metric logiandes/s0-rabbitmq-q-notificaciones/&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: notificaciones,},MatchExpressions:[]LabelSelectorRequirement{},}: unable to fetch metrics from external metrics API: the server was unable to return a response in the time allotted, but may still be processing the request (get s0-rabbitmq-q-notificaciones.external.metrics.k8s.io)
+21m         Warning   FailedComputeMetricsReplicas       horizontalpodautoscaler/keda-hpa-rastreo          invalid metrics (1 invalid out of 1), first error is: failed to get s0-rabbitmq-q-rastreo external metric value: failed to get s0-rabbitmq-q-rastreo external metric: unable to get external metric logiandes/s0-rabbitmq-q-rastreo/&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: rastreo,},MatchExpressions:[]LabelSelectorRequirement{},}: unable to fetch metrics from external metrics API: the server was unable to return a response in the time allotted, but may still be processing the request (get s0-rabbitmq-q-rastreo.external.metrics.k8s.io)
+21m         Warning   FailedGetExternalMetric            horizontalpodautoscaler/keda-hpa-rastreo          unable to get external metric logiandes/s0-rabbitmq-q-rastreo/&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: rastreo,},MatchExpressions:[]LabelSelectorRequirement{},}: unable to fetch metrics from external metrics API: the server was unable to return a response in the time allotted, but may still be processing the request (get s0-rabbitmq-q-rastreo.external.metrics.k8s.io)
+21m         Warning   FailedComputeMetricsReplicas       horizontalpodautoscaler/keda-hpa-orquestador      invalid metrics (1 invalid out of 1), first error is: failed to get s0-rabbitmq-q-orquestador external metric value: failed to get s0-rabbitmq-q-orquestador external metric: unable to get external metric logiandes/s0-rabbitmq-q-orquestador/&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: orquestador,},MatchExpressions:[]LabelSelectorRequirement{},}: unable to fetch metrics from external metrics API: the server was unable to return a response in the time allotted, but may still be processing the request (get s0-rabbitmq-q-orquestador.external.metrics.k8s.io)
+21m         Warning   FailedComputeMetricsReplicas       horizontalpodautoscaler/keda-hpa-facturacion      invalid metrics (1 invalid out of 1), first error is: failed to get s0-rabbitmq-q-facturacion external metric value: failed to get s0-rabbitmq-q-facturacion external metric: unable to get external metric logiandes/s0-rabbitmq-q-facturacion/&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: facturacion,},MatchExpressions:[]LabelSelectorRequirement{},}: unable to fetch metrics from external metrics API: the server was unable to return a response in the time allotted, but may still be processing the request (get s0-rabbitmq-q-facturacion.external.metrics.k8s.io)
+21m         Warning   FailedComputeMetricsReplicas       horizontalpodautoscaler/keda-hpa-notificaciones   invalid metrics (1 invalid out of 1), first error is: failed to get s0-rabbitmq-q-notificaciones external metric value: failed to get s0-rabbitmq-q-notificaciones external metric: unable to get external metric logiandes/s0-rabbitmq-q-notificaciones/&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: notificaciones,},MatchExpressions:[]LabelSelectorRequirement{},}: unable to fetch metrics from external metrics API: the server was unable to return a response in the time allotted, but may still be processing the request (get s0-rabbitmq-q-notificaciones.external.metrics.k8s.io)
+21m         Warning   FailedGetPodsMetric                horizontalpodautoscaler/api-pedidos               unable to get metric http_requests_per_second: unable to fetch metrics from custom metrics API: Internal error occurred: unable to fetch metrics
+21m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-5446t                      Readiness probe failed: Get "http://10.244.0.22:8080/salud/listo": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+21m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-6ssbz                      Liveness probe failed: Get "http://10.244.1.49:8080/salud/vida": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+21m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-wpn9g                      Readiness probe failed: Get "http://10.244.1.48:8080/salud/listo": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+20m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-hzxz7                      Liveness probe failed: Get "http://10.244.2.32:8080/salud/vida": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+20m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-hzxz7                      Readiness probe failed: Get "http://10.244.2.32:8080/salud/listo": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+19m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-wpn9g                      Startup probe failed: Get "http://10.244.1.48:8080/salud/inicio": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+17m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-5446t                      Liveness probe failed: Get "http://10.244.0.22:8080/salud/vida": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+17m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-6ssbz                      Readiness probe failed: Get "http://10.244.1.49:8080/salud/listo": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+17m         Normal    Killing                            pod/pedidos-78b5db6f56-wpn9g                      Container pedidos failed liveness probe, will be restarted
+16m         Normal    Killing                            pod/pedidos-78b5db6f56-5446t                      Container pedidos failed liveness probe, will be restarted
+16m         Normal    Killing                            pod/pedidos-78b5db6f56-hzxz7                      Container pedidos failed liveness probe, will be restarted
+16m         Normal    Killing                            pod/pedidos-78b5db6f56-6ssbz                      Container pedidos failed liveness probe, will be restarted
+15m         Normal    Killing                            pod/pedidos-78b5db6f56-wpn9g                      Container pedidos failed startup probe, will be restarted
+15m         Normal    Killing                            pod/pedidos-78b5db6f56-5446t                      Container pedidos failed startup probe, will be restarted
+15m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-hzxz7                      Startup probe failed: HTTP probe failed with statuscode: 503
+15m         Normal    Pulled                             pod/pedidos-78b5db6f56-wpn9g                      Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+15m         Normal    Created                            pod/pedidos-78b5db6f56-wpn9g                      Container created
+15m         Normal    Killing                            pod/pedidos-78b5db6f56-hzxz7                      Container pedidos failed startup probe, will be restarted
+15m         Normal    Started                            pod/pedidos-78b5db6f56-wpn9g                      Container started
+15m         Normal    Created                            pod/pedidos-78b5db6f56-5446t                      Container created
+15m         Normal    Pulled                             pod/pedidos-78b5db6f56-5446t                      Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+15m         Normal    Killing                            pod/pedidos-78b5db6f56-6ssbz                      Container pedidos failed startup probe, will be restarted
+15m         Normal    Started                            pod/pedidos-78b5db6f56-5446t                      Container started
+15m         Normal    Pulled                             pod/pedidos-78b5db6f56-hzxz7                      Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+15m         Normal    Created                            pod/pedidos-78b5db6f56-hzxz7                      Container created
+15m         Normal    Started                            pod/pedidos-78b5db6f56-hzxz7                      Container started
+15m         Normal    Created                            pod/pedidos-78b5db6f56-6ssbz                      Container created
+15m         Normal    Pulled                             pod/pedidos-78b5db6f56-6ssbz                      Container image "logiandes/servicios:pf4" already present on machine and can be accessed by the pod
+15m         Normal    Started                            pod/pedidos-78b5db6f56-6ssbz                      Container started
+14m         Warning   FailedGetPodsMetric                horizontalpodautoscaler/api-pedidos               unable to get metric http_requests_per_second: unable to fetch metrics from custom metrics API: Internal error occurred: unable to fetch metrics
+14m         Warning   Unhealthy                          pod/gateway-9b99846f4-p6xn8                       Readiness probe failed: Get "http://10.244.0.29:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/notificaciones-6df599c8bb-pccqr               Readiness probe failed: Get "http://10.244.0.30:4191/ready": EOF (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/rabbitmq-2                                    Readiness probe failed: Get "http://10.244.0.6:4191/ready": EOF (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/keycloak-6d47b7bdd8-j2qlk                     Readiness probe failed: Get "http://10.244.2.6:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-w6gxq                  Liveness probe failed: Get "http://10.244.0.32:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/orquestador-647bc9596b-jdmrx                  Liveness probe failed: Get "http://10.244.2.36:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-wpn9g                      Liveness probe failed: Get "http://10.244.1.48:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/rastreo-695d6bddc9-8qtsk                      Liveness probe failed: Get "http://10.244.1.44:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/orquestador-647bc9596b-llstn                  Readiness probe failed: Get "http://10.244.0.23:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/rabbitmq-1                                    Readiness probe failed: Get "http://10.244.1.5:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/orquestador-647bc9596b-xmbhd                  Liveness probe failed: Get "http://10.244.1.50:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/orquestador-647bc9596b-xmbhd                  Readiness probe failed: Get "http://10.244.1.50:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-mtnwn                  Liveness probe failed: Get "http://10.244.0.31:8081/salud/vida": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/orquestador-647bc9596b-xmbhd                  Liveness probe failed: Get "http://10.244.1.50:8081/salud/vida": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-mtnwn                  Readiness probe failed: Get "http://10.244.0.31:8081/salud/listo": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-vmkkr                  Liveness probe failed: Get "http://10.244.1.46:8081/salud/vida": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-wrw99                  Liveness probe failed: Get "http://10.244.1.51:8081/salud/vida": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/keycloak-6d47b7bdd8-j2qlk                     Liveness probe failed: Get "http://10.244.2.6:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/orquestador-647bc9596b-jdmrx                  Liveness probe failed: Get "http://10.244.2.36:8081/salud/vida": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/rastreo-695d6bddc9-8qtsk                      Liveness probe failed: Get "http://10.244.1.44:8081/salud/vida": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/gateway-9b99846f4-mdhts                       Liveness probe failed: Get "http://10.244.2.34:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-n2vnb                  Liveness probe failed: Get "http://10.244.2.37:8081/salud/vida": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/rastreo-695d6bddc9-8qtsk                      Readiness probe failed: Get "http://10.244.1.44:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-mtnwn                  Readiness probe failed: Get "http://10.244.0.31:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/gateway-9b99846f4-p6xn8                       Readiness probe failed: dial tcp 10.244.0.29:8443: i/o timeout
+10m         Warning   Unhealthy                          pod/notificaciones-6df599c8bb-pccqr               Readiness probe failed: Get "http://10.244.0.30:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-w6gxq                  Readiness probe failed: Get "http://10.244.0.32:8081/salud/listo": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/orquestador-647bc9596b-xmbhd                  Readiness probe failed: Get "http://10.244.1.50:8081/salud/listo": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-wrw99                  Liveness probe failed: Get "http://10.244.1.51:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-6ssbz                      Readiness probe failed: Get "http://10.244.1.49:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/notificaciones-6df599c8bb-pccqr               Liveness probe failed: Get "http://10.244.0.30:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-n2vnb                  Readiness probe failed: Get "http://10.244.2.37:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/rastreo-695d6bddc9-8qtsk                      Readiness probe failed: Get "http://10.244.1.44:8081/salud/listo": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/rabbitmq-0                                    Readiness probe failed: Get "http://10.244.2.5:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-vmkkr                  Readiness probe failed: Get "http://10.244.1.46:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-wrw99                  Readiness probe failed: Get "http://10.244.1.51:8081/salud/listo": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-wrw99                  Readiness probe failed: Get "http://10.244.1.51:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-vmkkr                  Readiness probe failed: Get "http://10.244.1.46:8081/salud/listo": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/pedidos-78b5db6f56-hzxz7                      Liveness probe failed: Get "http://10.244.2.32:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/gateway-9b99846f4-mdhts                       Liveness probe failed: dial tcp 10.244.2.34:8443: i/o timeout
+10m         Warning   Unhealthy                          pod/orquestador-647bc9596b-jdmrx                  Liveness probe failed: Get "http://10.244.2.36:4191/live": EOF (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/orquestador-647bc9596b-jdmrx                  Readiness probe failed: Get "http://10.244.2.36:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/gateway-9b99846f4-mdhts                       Liveness probe failed: Get "http://10.244.2.34:4191/live": EOF (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/keycloak-6d47b7bdd8-j2qlk                     Liveness probe failed: Get "http://10.244.2.6:4191/live": EOF (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/notificaciones-6df599c8bb-pccqr               Liveness probe failed: Get "http://10.244.0.30:8081/salud/vida": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/rabbitmq-0                                    Liveness probe failed: Get "http://10.244.2.5:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/gateway-9b99846f4-mdhts                       Readiness probe failed: dial tcp 10.244.2.34:8443: i/o timeout
+10m         Warning   Unhealthy                          pod/orquestador-647bc9596b-jdmrx                  Readiness probe failed: Get "http://10.244.2.36:8081/salud/listo": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/rabbitmq-2                                    Readiness probe failed: Get "http://10.244.0.6:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-n2vnb                  Readiness probe failed: Get "http://10.244.2.37:8081/salud/listo": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/keycloak-6d47b7bdd8-j2qlk                     Readiness probe failed: Get "http://10.244.2.6:4191/ready": EOF (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-n2vnb                  Liveness probe failed: Get "http://10.244.2.37:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/gateway-9b99846f4-mdhts                       Readiness probe failed: Get "http://10.244.2.34:4191/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/notificaciones-6df599c8bb-pccqr               Readiness probe failed: Get "http://10.244.0.30:8081/salud/listo": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   Unhealthy                          pod/orquestador-647bc9596b-llstn                  Readiness probe failed: Get "http://10.244.0.23:8081/salud/listo": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+10m         Warning   FailedUpdateStatus                 horizontalpodautoscaler/api-pedidos               Put "https://172.18.0.5:6443/apis/autoscaling/v2/namespaces/logiandes/horizontalpodautoscalers/api-pedidos/status": context canceled
+9m48s       Warning   Unhealthy                          pod/keycloak-6d47b7bdd8-j2qlk                     Liveness probe failed: Get "http://10.244.2.6:9000/health/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+8m47s       Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-vmkkr                  Liveness probe failed: Get "http://10.244.1.46:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+8m18s       Warning   Unhealthy                          pod/keycloak-6d47b7bdd8-j2qlk                     Readiness probe failed: Get "http://10.244.2.6:9000/health/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+8m7s        Warning   Unhealthy                          pod/rabbitmq-1                                    Liveness probe failed: Get "http://10.244.1.5:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+7m21s       Warning   Unhealthy                          pod/rabbitmq-2                                    Liveness probe failed: Get "http://10.244.0.6:4191/live": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+3m49s       Normal    ScalingReplicaSet                  deployment/facturacion                            Scaled down replica set facturacion-59f9d5dcf6 from 5 to 0
+3m48s       Normal    SuccessfulDelete                   replicaset/facturacion-59f9d5dcf6                 Deleted pod: facturacion-59f9d5dcf6-vmkkr
+3m48s       Normal    Killing                            pod/facturacion-59f9d5dcf6-mtnwn                  Stopping container facturacion
+3m48s       Normal    Killing                            pod/facturacion-59f9d5dcf6-w6gxq                  Stopping container facturacion
+3m48s       Normal    Killing                            pod/facturacion-59f9d5dcf6-w6gxq                  Stopping container linkerd-proxy
+3m48s       Normal    Killing                            pod/facturacion-59f9d5dcf6-vmkkr                  Stopping container linkerd-proxy
+3m48s       Normal    SuccessfulDelete                   replicaset/facturacion-59f9d5dcf6                 Deleted pod: facturacion-59f9d5dcf6-mtnwn
+3m48s       Normal    Killing                            pod/facturacion-59f9d5dcf6-wrw99                  Stopping container linkerd-proxy
+3m48s       Normal    Killing                            pod/facturacion-59f9d5dcf6-vmkkr                  Stopping container facturacion
+3m48s       Normal    SuccessfulDelete                   replicaset/facturacion-59f9d5dcf6                 Deleted pod: facturacion-59f9d5dcf6-n2vnb
+3m48s       Normal    Killing                            pod/facturacion-59f9d5dcf6-mtnwn                  Stopping container linkerd-proxy
+3m48s       Normal    Killing                            pod/facturacion-59f9d5dcf6-wrw99                  Stopping container facturacion
+3m48s       Normal    SuccessfulDelete                   replicaset/facturacion-59f9d5dcf6                 Deleted pod: facturacion-59f9d5dcf6-wrw99
+3m48s       Normal    Killing                            pod/facturacion-59f9d5dcf6-n2vnb                  Stopping container linkerd-proxy
+3m48s       Normal    Killing                            pod/facturacion-59f9d5dcf6-n2vnb                  Stopping container facturacion
+3m48s       Normal    SuccessfulDelete                   replicaset/facturacion-59f9d5dcf6                 Deleted pod: facturacion-59f9d5dcf6-w6gxq
+3m46s       Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-w6gxq                  Readiness probe failed: HTTP probe failed with statuscode: 503
+3m46s       Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-mtnwn                  Readiness probe failed: HTTP probe failed with statuscode: 503
+3m43s       Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-wrw99                  Readiness probe failed: HTTP probe failed with statuscode: 503
+3m42s       Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-n2vnb                  Readiness probe failed: HTTP probe failed with statuscode: 503
+3m41s       Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-vmkkr                  Readiness probe failed: HTTP probe failed with statuscode: 503
+3m38s       Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-wrw99                  (combined from similar events): Liveness probe failed: Get "http://10.244.1.51:4191/live": dial tcp 10.244.1.51:4191: connect: connection refused
+3m38s       Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-wrw99                  Readiness probe failed: Get "http://10.244.1.51:8081/salud/listo": dial tcp 10.244.1.51:8081: connect: connection refused
+3m38s       Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-vmkkr                  Liveness probe failed: Get "http://10.244.1.46:4191/live": dial tcp 10.244.1.46:4191: connect: connection refused
+3m38s       Warning   Unhealthy                          pod/facturacion-59f9d5dcf6-n2vnb                  Liveness probe failed: Get "http://10.244.2.37:4191/live": dial tcp 10.244.2.37:4191: connect: connection refused
+2m55s       Warning   FailedUpdateStatus                 horizontalpodautoscaler/keda-hpa-orquestador      Operation cannot be fulfilled on horizontalpodautoscalers.autoscaling "keda-hpa-orquestador": the object has been modified; please apply your changes to the latest version and try again
+2m55s       Warning   FailedUpdateStatus                 horizontalpodautoscaler/keda-hpa-notificaciones   Operation cannot be fulfilled on horizontalpodautoscalers.autoscaling "keda-hpa-notificaciones": the object has been modified; please apply your changes to the latest version and try again
+91s         Normal    SuccessfulDelete                   replicaset/orquestador-647bc9596b                 Deleted pod: orquestador-647bc9596b-xmbhd
+91s         Normal    Killing                            pod/orquestador-647bc9596b-llstn                  Stopping container orquestador
+91s         Normal    SuccessfulRescale                  horizontalpodautoscaler/keda-hpa-orquestador      New size: 1; reason: All metrics below target
+91s         Normal    Killing                            pod/orquestador-647bc9596b-xmbhd                  Stopping container linkerd-proxy
+91s         Normal    Killing                            pod/orquestador-647bc9596b-xmbhd                  Stopping container orquestador
+91s         Normal    Killing                            pod/orquestador-647bc9596b-llstn                  Stopping container linkerd-proxy
+91s         Normal    SuccessfulDelete                   replicaset/orquestador-647bc9596b                 Deleted pod: orquestador-647bc9596b-llstn
+91s         Normal    ScalingReplicaSet                  deployment/orquestador                            Scaled down replica set orquestador-647bc9596b from 3 to 1
+87s         Warning   Unhealthy                          pod/orquestador-647bc9596b-llstn                  Readiness probe failed: HTTP probe failed with statuscode: 503
+84s         Warning   Unhealthy                          pod/orquestador-647bc9596b-xmbhd                  Readiness probe failed: HTTP probe failed with statuscode: 503
+65s         Warning   Unhealthy                          pod/orquestador-647bc9596b-llstn                  Readiness probe failed: Get "http://10.244.0.23:4191/ready": dial tcp 10.244.0.23:4191: connect: connection refused
+62s         Warning   Unhealthy                          pod/orquestador-647bc9596b-llstn                  Readiness probe failed: Get "http://10.244.0.23:8081/salud/listo": dial tcp 10.244.0.23:8081: connect: connection refused
+61s         Warning   Unhealthy                          pod/orquestador-647bc9596b-llstn                  Liveness probe failed: Get "http://10.244.0.23:4191/live": dial tcp 10.244.0.23:4191: connect: connection refused
+49s         Normal    ScalingReplicaSet                  deployment/notificaciones                         Scaled down replica set notificaciones-6df599c8bb from 1 to 0
+49s         Normal    Killing                            pod/notificaciones-6df599c8bb-pccqr               Stopping container linkerd-proxy
+49s         Normal    Killing                            pod/notificaciones-6df599c8bb-pccqr               Stopping container notificaciones
+49s         Normal    SuccessfulDelete                   replicaset/notificaciones-6df599c8bb              Deleted pod: notificaciones-6df599c8bb-pccqr
+44s         Normal    SuccessfulRescale                  horizontalpodautoscaler/api-pedidos               New size: 3; reason: All metrics below target
+44s         Normal    ScalingReplicaSet                  deployment/pedidos                                Scaled down replica set pedidos-78b5db6f56 from 4 to 3
+44s         Normal    Killing                            pod/pedidos-78b5db6f56-6ssbz                      Stopping container pedidos
+44s         Normal    SuccessfulDelete                   replicaset/pedidos-78b5db6f56                     Deleted pod: pedidos-78b5db6f56-6ssbz
+44s         Normal    Killing                            pod/pedidos-78b5db6f56-6ssbz                      Stopping container linkerd-proxy
+44s         Warning   Unhealthy                          pod/pedidos-78b5db6f56-6ssbz                      (combined from similar events): Readiness probe failed: HTTP probe failed with statuscode: 503
+41s         Warning   Unhealthy                          pod/notificaciones-6df599c8bb-pccqr               Readiness probe failed: HTTP probe failed with statuscode: 503
+39s         Warning   Unhealthy                          pod/pedidos-78b5db6f56-6ssbz                      Readiness probe failed: HTTP probe failed with statuscode: 503
+14s         Normal    Killing                            pod/pedidos-78b5db6f56-hzxz7                      Stopping container linkerd-proxy
+14s         Normal    ScalingReplicaSet                  deployment/pedidos                                Scaled down replica set pedidos-78b5db6f56 from 3 to 2
+14s         Normal    SuccessfulRescale                  horizontalpodautoscaler/api-pedidos               New size: 2; reason: All metrics below target
+14s         Normal    SuccessfulDelete                   replicaset/pedidos-78b5db6f56                     Deleted pod: pedidos-78b5db6f56-hzxz7
+14s         Normal    Killing                            pod/pedidos-78b5db6f56-hzxz7                      Stopping container pedidos
+10s         Warning   Unhealthy                          pod/pedidos-78b5db6f56-hzxz7                      (combined from similar events): Readiness probe failed: HTTP probe failed with statuscode: 503

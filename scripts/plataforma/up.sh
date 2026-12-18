@@ -19,6 +19,8 @@ medir() {
 
 requisitos() {
   docker info --format 'Docker: {{.NCPU}} CPU, {{.MemTotal}} bytes' || { error "abre Docker Desktop"; exit 1; }
+  bash "$RAIZ/scripts/plataforma/api-local.sh"
+  if [ -s "$SECRETOS/kubeconfig" ]; then export KUBECONFIG="$SECRETOS/kubeconfig"; else unset KUBECONFIG; fi
   kubectl config current-context >/dev/null 2>&1 || kubectl config use-context docker-desktop
   [ "$(kubectl config current-context)" = docker-desktop ] || { error "el contexto de kubectl no es docker-desktop"; exit 1; }
   kubectl wait --for=condition=Ready nodes --all --timeout=300s
@@ -75,6 +77,7 @@ capa_datos() {
 }
 capa_almacen() { bash "$RAIZ/storage/01-levantar.sh"; bash "$RAIZ/storage/07-aprovisionar.sh"; }
 esquema() {
+  bash "$RAIZ/data/07-parametros.sh"
   { echo "SET ROLE logiandes;"; cat "$RAIZ/db/init.sql"; } | sql_bd
   sql_bd -c "SELECT schemaname||'.'||tablename FROM pg_tables WHERE tableowner='logiandes' ORDER BY 1" < /dev/null
   bash "$RAIZ/data/06-respaldo-plataforma.sh"
@@ -91,9 +94,15 @@ encender() {   # tras reiniciar el PC: los contenedores de datos no arrancan sol
   fi
   if grep -q '^04 ' "$PASOS"; then
     (cd "$RAIZ/storage" && docker compose up -d vault)
-    sleep 5
-    if docker exec vault vault status 2>/dev/null | grep -qE "Sealed +true"; then bash "$RAIZ/storage/desellar-vault.sh"; fi
-    (cd "$RAIZ/storage" && docker compose up -d)
+    # "vault status" termina con código 2 cuando está sellado: se guarda la salida en vez de encadenarla con una tubería
+    local s=""
+    for _ in $(seq 1 30); do s=$(docker exec vault vault status 2>/dev/null || true); case "$s" in *Sealed*) break;; esac; sleep 2; done
+    if echo "$s" | grep -qE 'Sealed +true'; then bash "$RAIZ/storage/desellar-vault.sh"; fi
+    s=$(docker exec vault vault status 2>/dev/null || true)
+    echo "$s" | grep -qE 'Sealed +false' || { error "Vault sigue sellado: sin él no hay claves para MinIO"; exit 1; }
+    (cd "$RAIZ/storage" && docker compose up -d && docker compose restart kes)
+    for _ in $(seq 1 60); do docker exec cliente-s3 mc ready logiandes >/dev/null 2>&1 && break; sleep 3; done
+    docker exec cliente-s3 mc ready logiandes || { error "MinIO no responde"; (cd "$RAIZ/storage" && docker compose logs --tail 5 kes minio1); exit 1; }
     ok "Vault desellado y MinIO encendido"
   fi
 }

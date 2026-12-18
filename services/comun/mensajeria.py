@@ -71,6 +71,10 @@ def _publicar_lote(canal, tamano=25):
             (tamano,),
         )
         filas = cur.fetchall()
+        if filas:
+            # Esta transacción solo anota "ya enviado". Si se perdiera en una caída, el mensaje se reenviaría y el consumidor
+            # lo descartaría por message_id: no necesita esperar al disco ni a la réplica. Las de negocio SÍ esperan (RPO 0).
+            cur.execute("SET LOCAL synchronous_commit TO off")
         for id_, message_id, exchange, routing_key, tipo, cuerpo, traza in filas:
             # Con confirm_delivery + mandatory, basic_publish espera el ACK del broker
             # (la cola de quórum ya replicó el mensaje en la mayoría de nodos) y lanza
@@ -184,6 +188,7 @@ def _aplicar(canal, canal_reintentos, entrega, props, cuerpo, dominio, manejador
                 log.info("Duplicado descartado: %s (%s)", props.message_id, tipo)
         canal.basic_ack(entrega.delivery_tag)                      # ack SOLO tras el COMMIT
         metricas.MENSAJES.labels("ok").inc()
+        metricas.observar_edad(mensaje.get("ocurrido_en"))
         log.info("%s procesado (pedido %s)", tipo, props.correlation_id)
     except MensajeInvalido as e:
         trazas.fallo(tramo, e)

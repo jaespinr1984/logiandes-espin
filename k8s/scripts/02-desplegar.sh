@@ -7,8 +7,10 @@ set -euo pipefail
 K="kubectl -n $NS"
 
 paso "1/8 Imagen de los servicios (Docker Desktop la comparte con su Kubernetes)"
-docker build -t logiandes/servicios:pf2 "$RAIZ/services"
-docker run --rm logiandes/servicios:pf2 python -m pruebas.prueba_trazas   # si falla, no se despliega nada
+docker build -t logiandes/servicios:pf5 "$RAIZ/services"
+docker run --rm logiandes/servicios:pf5 python -m pruebas.prueba_trazas   # si falla, no se despliega nada
+
+bash "$RAIZ/k8s/scripts/00b-linkerd-ha.sh"
 
 paso "2/8 ConfigMaps a partir de los archivos del repositorio"
 cm() { $K create configmap "$@" --dry-run=client -o yaml | kubectl apply -f -; }

@@ -23,10 +23,24 @@ def iniciar(servicio):
     from opentelemetry.sdk.resources import Resource
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import BatchSpanProcessor
+    from opentelemetry.sdk.trace.sampling import ALWAYS_ON, ParentBased, Sampler, TraceIdRatioBased
+
+    class Muestreo(Sampler):
+        """Una fracción de los pedidos, o siempre si se pide. Los demás servicios respetan la decisión del primero."""
+
+        def __init__(self, fraccion):
+            self._fraccion = TraceIdRatioBased(fraccion)
+
+        def should_sample(self, parent_context, trace_id, name, kind=None, attributes=None, links=None, trace_state=None):
+            elegido = ALWAYS_ON if (attributes or {}).get("logiandes.trazar") else self._fraccion
+            return elegido.should_sample(parent_context, trace_id, name, kind, attributes, links, trace_state)
+
+        def get_description(self):
+            return "Muestreo"
 
     recurso = Resource.create({"service.name": servicio, "service.namespace": "logiandes",
                                "service.instance.id": os.environ.get("HOSTNAME", servicio)})
-    _proveedor = TracerProvider(resource=recurso)          # muestreo: OTEL_TRACES_SAMPLER(_ARG)
+    _proveedor = TracerProvider(resource=recurso, sampler=ParentBased(Muestreo(float(os.environ.get("MUESTREO_TRAZAS", "1")))))
     _proveedor.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(timeout=3)))
     trace.set_tracer_provider(_proveedor)
     logging.getLogger("opentelemetry").setLevel(logging.CRITICAL)   # sin recolector se pierden trazas, no pedidos
@@ -75,7 +89,8 @@ def instrumentar_flask(app):
         # Inicio de la traza: el borde elimina cualquier traceparent externo
         g.span = tracer.start_span(f"{request.method} {ruta}", context=context.Context(), kind=SpanKind.SERVER,
                                    attributes={"http.request.method": request.method, "http.route": ruta,
-                                               "http.request.id": request.headers.get("X-Request-ID", "")})
+                                               "http.request.id": request.headers.get("X-Request-ID", ""),
+                                               "logiandes.trazar": request.headers.get("X-Traza") == "completa"})
         g.ficha = context.attach(trace.set_span_in_context(g.span))
 
     @app.after_request

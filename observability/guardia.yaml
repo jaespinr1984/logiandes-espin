@@ -1,0 +1,30 @@
+# Proyecto final · quién recibe los avisos: page -> /guardia (atender ya), ticket -> /ticket (en horario de trabajo)
+apiVersion: v1
+kind: Service
+metadata: {name: guardia, namespace: monitoreo, labels: {app: guardia}}
+spec:
+  selector: {app: guardia}
+  ports: [{name: http, port: 8088}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: guardia, namespace: monitoreo}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: guardia}}
+  template:
+    metadata: {labels: {app: guardia}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: guardia
+          image: logiandes/servicios:pf5
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "guardia.receptor"]
+          ports: [{containerPort: 8088}]
+          readinessProbe: {httpGet: {path: /, port: 8088}, periodSeconds: 10}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 5m, memory: 24Mi}
+            limits: {memory: 64Mi}

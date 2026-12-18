@@ -73,11 +73,25 @@ class _Cursor(psycopg2.extensions.cursor):
             return super().execute(sql, vars)
 
 
+class Saturado(Exception):
+    """No hay una conexión libre a tiempo: es mejor rechazar ya que hacer esperar a todos."""
+
+
 @contextlib.contextmanager
-def transaccion(operacion="negocio"):
+def _cupo(espera):
+    if not _cupos.acquire(timeout=espera):
+        raise Saturado()
+    try:
+        yield
+    finally:
+        _cupos.release()
+
+
+@contextlib.contextmanager
+def transaccion(operacion="negocio", espera=None):
     """Abre una transacción: COMMIT si todo va bien, ROLLBACK si hay excepción."""
     pool = _obtener_pool()
-    with _cupos:
+    with _cupo(espera):
         con = _tomar(pool)
         t0 = time.perf_counter()
         try:

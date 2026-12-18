@@ -10,7 +10,7 @@ C=$(api -o "$DESCARTE" -w '%{http_code}' https://api.logiandes.local/api/pedidos
 ok "sin token: 401"
 printf '{"cliente":"prueba-de-humo","origen":"Quito","destino":"Cuenca","peso_kg":120,"valor":450}' > "$SECRETOS/cuerpo.json"
 INICIO=$(date +%s)
-ID=$(api -D "$SECRETOS/cabeceras.txt" -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" --data-binary "@$SECRETOS/cuerpo.json" \
+ID=$(api -D "$SECRETOS/cabeceras.txt" -X POST -H "X-Traza: completa" -H "Authorization: Bearer $T" -H "Content-Type: application/json" --data-binary "@$SECRETOS/cuerpo.json" \
   https://api.logiandes.local/api/pedidos | tr -d ' \n' | campo_json pedido_id)
 [ -n "$ID" ] || { error "la API no creó el pedido"; exit 1; }
 TRAZA=$(tr -d '\r' < "$SECRETOS/cabeceras.txt" | sed -n 's/^[Xx]-[Tt]race-[Ii]d: *//p')

@@ -2,6 +2,8 @@
 
 SLO: 99,9 % de las solicitudes válidas a la API sin error 5xx en 30 días (presupuesto: 0,1 %, unos 43 min de caída total al mes) y p95 < 400 ms. Se mide en el borde.
 
+**Canales:** `page` → guardia, se atiende de inmediato; `ticket` → horario de trabajo. Se ven en `kubectl -n monitoreo logs deploy/guardia`.
+
 **Siempre primero:** abrir el tablero *LogiAndes · SLO y operación* y anotar la hora de inicio. ¿Error, latencia o cola? ¿Un servicio o todos? En *Avisos y errores*, abrir un registro y pulsar **Traza**: el tramo en rojo señala el componente.
 
 ## PresupuestoConsumoRapido
@@ -22,6 +24,9 @@ Errores pequeños y constantes. Crear tarea. Si el presupuesto restante baja del
 1. *Transacciones en la base: p95*. Si subió, el problema está en los datos: ¿réplica síncrona lenta?, ¿conexiones al límite?
 2. Si la base está bien, comprobar réplicas y CPU: `kubectl -n logiandes get hpa`. ¿Está en el máximo?
 3. En el máximo y con demanda real: subir `maxReplicas` solo si caben las conexiones (réplicas × 12 < 300).
+
+## AvisosTardios
+Los avisos esperan en `q.notificaciones`. Ver **ColaAtascada**. El pedido no está en riesgo: solo se retrasa el aviso.
 
 ## BaseSinPrimario
 Patroni promueve una réplica solo; lo normal es recuperarse en unos 30 s.

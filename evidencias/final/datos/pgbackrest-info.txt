@@ -3,16 +3,10 @@ stanza: logiandes
     cipher: aes-256-cbc
 
     db (current)
-        wal archive min/max (17): 000000010000000000000001/00000001000000000000001E
+        wal archive min/max (17): 000000010000000000000001/000000010000000000000006
 
-        full backup: 20261217-031704F
-            timestamp start/stop: 2026-12-17 03:17:04+00 / 2026-12-17 03:17:53+00
-            wal start/stop: 000000010000000000000006 / 000000010000000000000007
-            database size: 37.8MB, database backup size: 37.8MB
+        full backup: 20261218-030809F
+            timestamp start/stop: 2026-12-18 03:08:09+00 / 2026-12-18 03:08:55+00
+            wal start/stop: 000000010000000000000006 / 000000010000000000000006
+            database size: 37.9MB, database backup size: 37.9MB
             repo1: backup set size: 4.5MB, backup size: 4.5MB
-
-        full backup: 20261217-153520F
-            timestamp start/stop: 2026-12-17 15:35:20+00 / 2026-12-17 15:36:14+00
-            wal start/stop: 00000001000000000000001E / 00000001000000000000001E
-            database size: 43.6MB, database backup size: 43.6MB
-            repo1: backup set size: 4.9MB, backup size: 4.9MB

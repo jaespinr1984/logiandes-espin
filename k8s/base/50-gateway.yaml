@@ -70,7 +70,7 @@ spec:
             - {name: nginx, mountPath: /etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf, subPath: REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf}
             - {name: tls, mountPath: /etc/nginx/tls, readOnly: true}
         - name: exportador              # métricas del borde (ver services/borde/exportador.py)
-          image: logiandes/servicios:pf2
+          image: logiandes/servicios:pf5
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "borde.exportador"]
           ports: [{containerPort: 9113, name: metricas}]

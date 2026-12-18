@@ -20,7 +20,7 @@
    Pool: 1
 
 ●  minio4.datos.logiandes.local:9000
-   Uptime: 7 seconds
+   Uptime: 6 seconds
    Version: 2026-08-04T00:00:00Z
    Network: 4/4 OK 
    Drives: 1/1 OK 

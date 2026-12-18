@@ -1,0 +1,78 @@
+23:09:03
+desktop-control-plane   Ready   control-plane   64m   v1.36.1
+desktop-worker          Ready   <none>          64m   v1.36.1
+desktop-worker2         Ready   <none>          64m   v1.36.1
+gateway-c48c9747c-726dg     3/3   Running   1 (54s ago)    2m44s   10.244.0.18   desktop-control-plane   <none>   <none>
+gateway-c48c9747c-p8szm     3/3   Running   0              3m5s    10.244.2.24   desktop-worker          <none>   <none>
+keycloak-577cb65d4b-xgjjq   2/2   Running   4 (10m ago)    54m     10.244.2.10   desktop-worker          <none>   <none>
+pedidos-6f4489999c-ncjlx    2/2   Running   14 (14m ago)   46m     10.244.0.15   desktop-control-plane   <none>   <none>
+pedidos-6f4489999c-nk256    2/2   Running   0              53m     10.244.1.8    desktop-worker2         <none>   <none>
+rabbitmq-0                  2/2   Running   0              58m     10.244.1.7    desktop-worker2         <none>   <none>
+rabbitmq-1                  2/2   Running   0              55m     10.244.2.9    desktop-worker          <none>   <none>
+rabbitmq-2                  2/2   Running   7 (16m ago)    55m     10.244.0.9    desktop-control-plane   <none>   <none>
+23:09:29
+desktop-control-plane   Ready      control-plane   65m   v1.36.1
+desktop-worker          NotReady   <none>          65m   v1.36.1
+desktop-worker2         Ready      <none>          65m   v1.36.1
+gateway-c48c9747c-726dg     3/3   Running   1 (81s ago)    3m11s   10.244.0.18   desktop-control-plane   <none>   <none>
+gateway-c48c9747c-p8szm     3/3   Running   0              3m32s   10.244.2.24   desktop-worker          <none>   <none>
+keycloak-577cb65d4b-xgjjq   2/2   Running   4 (10m ago)    55m     10.244.2.10   desktop-worker          <none>   <none>
+pedidos-6f4489999c-ncjlx    2/2   Running   14 (15m ago)   47m     10.244.0.15   desktop-control-plane   <none>   <none>
+pedidos-6f4489999c-nk256    2/2   Running   0              53m     10.244.1.8    desktop-worker2         <none>   <none>
+rabbitmq-0                  2/2   Running   0              58m     10.244.1.7    desktop-worker2         <none>   <none>
+rabbitmq-1                  2/2   Running   0              56m     10.244.2.9    desktop-worker          <none>   <none>
+rabbitmq-2                  2/2   Running   7 (16m ago)    55m     10.244.0.9    desktop-control-plane   <none>   <none>
+23:09:55
+desktop-control-plane   Ready      control-plane   65m   v1.36.1
+desktop-worker          NotReady   <none>          65m   v1.36.1
+desktop-worker2         Ready      <none>          65m   v1.36.1
+gateway-c48c9747c-726dg     3/3   Running   1 (107s ago)   3m37s   10.244.0.18   desktop-control-plane   <none>   <none>
+gateway-c48c9747c-p8szm     3/3   Running   0              3m58s   10.244.2.24   desktop-worker          <none>   <none>
+keycloak-577cb65d4b-xgjjq   2/2   Running   4 (11m ago)    55m     10.244.2.10   desktop-worker          <none>   <none>
+pedidos-6f4489999c-ncjlx    2/2   Running   14 (15m ago)   47m     10.244.0.15   desktop-control-plane   <none>   <none>
+pedidos-6f4489999c-nk256    2/2   Running   0              54m     10.244.1.8    desktop-worker2         <none>   <none>
+rabbitmq-0                  2/2   Running   0              59m     10.244.1.7    desktop-worker2         <none>   <none>
+rabbitmq-1                  2/2   Running   0              56m     10.244.2.9    desktop-worker          <none>   <none>
+rabbitmq-2                  2/2   Running   7 (16m ago)    56m     10.244.0.9    desktop-control-plane   <none>   <none>
+23:10:21
+desktop-control-plane   Ready      control-plane   66m   v1.36.1
+desktop-worker          NotReady   <none>          66m   v1.36.1
+desktop-worker2         Ready      <none>          66m   v1.36.1
+gateway-c48c9747c-726dg     3/3   Running           1 (2m13s ago)   4m3s    10.244.0.18   desktop-control-plane   <none>   <none>
+gateway-c48c9747c-lzwjn     3/3   Running           0               23s     10.244.1.24   desktop-worker2         <none>   <none>
+gateway-c48c9747c-p8szm     3/3   Terminating       0               4m24s   10.244.2.24   desktop-worker          <none>   <none>
+keycloak-577cb65d4b-5grgb   1/2   PodInitializing   0               23s     10.244.1.23   desktop-worker2         <none>   <none>
+keycloak-577cb65d4b-xgjjq   2/2   Terminating       4 (11m ago)     56m     10.244.2.10   desktop-worker          <none>   <none>
+pedidos-6f4489999c-ncjlx    2/2   Running           14 (16m ago)    47m     10.244.0.15   desktop-control-plane   <none>   <none>
+pedidos-6f4489999c-nk256    2/2   Running           0               54m     10.244.1.8    desktop-worker2         <none>   <none>
+rabbitmq-0                  2/2   Running           0               59m     10.244.1.7    desktop-worker2         <none>   <none>
+rabbitmq-1                  2/2   Running           0               57m     10.244.2.9    desktop-worker          <none>   <none>
+rabbitmq-2                  2/2   Running           7 (17m ago)     56m     10.244.0.9    desktop-control-plane   <none>   <none>
+23:10:47
+desktop-control-plane   Ready      control-plane   66m   v1.36.1
+desktop-worker          NotReady   <none>          66m   v1.36.1
+desktop-worker2         Ready      <none>          66m   v1.36.1
+gateway-c48c9747c-726dg     3/3   Running       1 (2m40s ago)   4m30s   10.244.0.18   desktop-control-plane   <none>   <none>
+gateway-c48c9747c-lzwjn     3/3   Running       0               50s     10.244.1.24   desktop-worker2         <none>   <none>
+gateway-c48c9747c-p8szm     3/3   Terminating   0               4m51s   10.244.2.24   desktop-worker          <none>   <none>
+keycloak-577cb65d4b-5grgb   1/2   Running       0               50s     10.244.1.23   desktop-worker2         <none>   <none>
+keycloak-577cb65d4b-xgjjq   2/2   Terminating   4 (12m ago)     56m     10.244.2.10   desktop-worker          <none>   <none>
+pedidos-6f4489999c-ncjlx    2/2   Running       14 (16m ago)    48m     10.244.0.15   desktop-control-plane   <none>   <none>
+pedidos-6f4489999c-nk256    2/2   Running       0               55m     10.244.1.8    desktop-worker2         <none>   <none>
+rabbitmq-0                  2/2   Running       0               59m     10.244.1.7    desktop-worker2         <none>   <none>
+rabbitmq-1                  2/2   Running       0               57m     10.244.2.9    desktop-worker          <none>   <none>
+rabbitmq-2                  2/2   Running       7 (17m ago)     57m     10.244.0.9    desktop-control-plane   <none>   <none>
+23:11:14
+desktop-control-plane   Ready      control-plane   67m   v1.36.1
+desktop-worker          NotReady   <none>          66m   v1.36.1
+desktop-worker2         Ready      <none>          66m   v1.36.1
+gateway-c48c9747c-726dg     3/3   Running       1 (3m6s ago)   4m56s   10.244.0.18   desktop-control-plane   <none>   <none>
+gateway-c48c9747c-lzwjn     3/3   Running       0              76s     10.244.1.24   desktop-worker2         <none>   <none>
+gateway-c48c9747c-p8szm     3/3   Terminating   0              5m17s   10.244.2.24   desktop-worker          <none>   <none>
+keycloak-577cb65d4b-5grgb   1/2   Running       0              76s     10.244.1.23   desktop-worker2         <none>   <none>
+keycloak-577cb65d4b-xgjjq   2/2   Terminating   4 (12m ago)    56m     10.244.2.10   desktop-worker          <none>   <none>
+pedidos-6f4489999c-ncjlx    2/2   Running       14 (16m ago)   48m     10.244.0.15   desktop-control-plane   <none>   <none>
+pedidos-6f4489999c-nk256    2/2   Running       0              55m     10.244.1.8    desktop-worker2         <none>   <none>
+rabbitmq-0                  2/2   Running       0              60m     10.244.1.7    desktop-worker2         <none>   <none>
+rabbitmq-1                  2/2   Running       0              58m     10.244.2.9    desktop-worker          <none>   <none>
+rabbitmq-2                  2/2   Running       7 (18m ago)    57m     10.244.0.9    desktop-control-plane   <none>   <none>

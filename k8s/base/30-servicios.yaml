@@ -1,5 +1,5 @@
 # Servicios de la Tarea 5 en Kubernetes: una ServiceAccount (= identidad en la malla) por servicio.
-# La imagen se construye en tu PC con:  docker build -t logiandes/servicios:pf2 services/
+# La imagen se construye en tu PC con:  docker build -t logiandes/servicios:pf5 services/
 # Tarea 7: requests, limits, tres sondas y puerto de métricas 9090. Las líneas "# dimensionado:" las
 # actualiza scaling/scripts/04-dimensionar.sh con el consumo medido.
 ---
@@ -10,7 +10,16 @@ automountServiceAccountToken: false
 ---
 apiVersion: v1
 kind: Service
-metadata: {name: pedidos, namespace: logiandes, labels: {app: pedidos}}
+metadata:
+  name: pedidos
+  namespace: logiandes
+  labels: {app: pedidos}
+  annotations:                           # cortacircuitos de la malla: una réplica que no responde deja de recibir tráfico
+    timeout.linkerd.io/request: 8s
+    balancer.linkerd.io/failure-accrual: consecutive
+    balancer.linkerd.io/failure-accrual-consecutive-max-failures: "3"
+    balancer.linkerd.io/failure-accrual-consecutive-min-penalty: 5s
+    balancer.linkerd.io/failure-accrual-consecutive-max-penalty: 30s
 spec:
   selector: {app: pedidos}
   ports: [{name: http, port: 8080, targetPort: 8080}]
@@ -25,6 +34,7 @@ spec:
     metadata:
       labels: {app: pedidos}
       annotations:                       # recursos del proxy de la malla (también cuentan en el nodo)
+        config.linkerd.io/skip-outbound-ports: "5432"     # la base está fuera de la malla y ya usa TLS verificado
         config.linkerd.io/proxy-cpu-request: 20m
         config.linkerd.io/proxy-memory-request: 20Mi
         config.linkerd.io/proxy-memory-limit: 128Mi
@@ -39,15 +49,14 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: pedidos
-          image: logiandes/servicios:pf2
+          image: logiandes/servicios:pf5
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "pedidos.app"]
           ports: [{containerPort: 8080, name: http}, {containerPort: 9090, name: metricas}]
           env:
             - {name: SERVICIO, value: pedidos}
             - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.monitoreo.svc.cluster.local:4318"}
-            - {name: OTEL_TRACES_SAMPLER, value: parentbased_traceidratio}
-            - {name: OTEL_TRACES_SAMPLER_ARG, value: "1.0"}   # 1.0 = todas las trazas
+            - {name: MUESTREO_TRAZAS, value: "0.1"}   # 10 % de los pedidos; con la cabecera "X-Traza: completa", siempre
             - {name: RABBIT_HOSTS, value: rabbitmq}
             - {name: RABBIT_USER, value: pedidos}
             - name: RABBIT_PASS
@@ -74,8 +83,8 @@ spec:
           livenessProbe:                 # solo el proceso; no depende de BD, RabbitMQ ni Keycloak
             httpGet: {path: /salud/vida, port: http}
             periodSeconds: 10
-            timeoutSeconds: 5
-            failureThreshold: 6
+            timeoutSeconds: 10
+            failureThreshold: 12          # 2 min: con sobrecarga, reiniciar Pods vivos empeora el colapso
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
           resources:
             requests: {cpu: 130m, memory: 96Mi}  # dimensionado:pedidos
@@ -111,6 +120,7 @@ spec:
     metadata:
       labels: {app: orquestador}
       annotations:                       # recursos del proxy de la malla (también cuentan en el nodo)
+        config.linkerd.io/skip-outbound-ports: "5432"     # la base está fuera de la malla y ya usa TLS verificado
         config.linkerd.io/proxy-cpu-request: 20m
         config.linkerd.io/proxy-memory-request: 20Mi
         config.linkerd.io/proxy-memory-limit: 128Mi
@@ -125,15 +135,14 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: orquestador
-          image: logiandes/servicios:pf2
+          image: logiandes/servicios:pf5
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "orquestador.app"]
           ports: [{containerPort: 8081, name: salud}, {containerPort: 9090, name: metricas}]
           env:
             - {name: SERVICIO, value: orquestador}
             - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.monitoreo.svc.cluster.local:4318"}
-            - {name: OTEL_TRACES_SAMPLER, value: parentbased_traceidratio}
-            - {name: OTEL_TRACES_SAMPLER_ARG, value: "1.0"}   # 1.0 = todas las trazas
+            - {name: MUESTREO_TRAZAS, value: "0.1"}   # 10 % de los pedidos; con la cabecera "X-Traza: completa", siempre
             - {name: RABBIT_HOSTS, value: rabbitmq}
             - {name: RABBIT_USER, value: orquestador}
             - name: RABBIT_PASS
@@ -156,8 +165,8 @@ spec:
           livenessProbe:                 # solo el proceso; no depende de BD, RabbitMQ ni Keycloak
             httpGet: {path: /salud/vida, port: salud}
             periodSeconds: 10
-            timeoutSeconds: 5
-            failureThreshold: 6
+            timeoutSeconds: 10
+            failureThreshold: 12          # 2 min: con sobrecarga, reiniciar Pods vivos empeora el colapso
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
           resources:
             requests: {cpu: 220m, memory: 48Mi}  # dimensionado:orquestador
@@ -193,6 +202,7 @@ spec:
     metadata:
       labels: {app: facturacion}
       annotations:                       # recursos del proxy de la malla (también cuentan en el nodo)
+        config.linkerd.io/skip-outbound-ports: "5432"     # la base está fuera de la malla y ya usa TLS verificado
         config.linkerd.io/proxy-cpu-request: 20m
         config.linkerd.io/proxy-memory-request: 20Mi
         config.linkerd.io/proxy-memory-limit: 128Mi
@@ -207,15 +217,14 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: facturacion
-          image: logiandes/servicios:pf2
+          image: logiandes/servicios:pf5
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "facturacion.app"]
           ports: [{containerPort: 8081, name: salud}, {containerPort: 9090, name: metricas}]
           env:
             - {name: SERVICIO, value: facturacion}
             - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.monitoreo.svc.cluster.local:4318"}
-            - {name: OTEL_TRACES_SAMPLER, value: parentbased_traceidratio}
-            - {name: OTEL_TRACES_SAMPLER_ARG, value: "1.0"}   # 1.0 = todas las trazas
+            - {name: MUESTREO_TRAZAS, value: "0.1"}   # 10 % de los pedidos; con la cabecera "X-Traza: completa", siempre
             - {name: RABBIT_HOSTS, value: rabbitmq}
             - {name: RABBIT_USER, value: facturacion}
             - name: RABBIT_PASS
@@ -240,8 +249,8 @@ spec:
           livenessProbe:                 # solo el proceso; no depende de BD, RabbitMQ ni Keycloak
             httpGet: {path: /salud/vida, port: salud}
             periodSeconds: 10
-            timeoutSeconds: 5
-            failureThreshold: 6
+            timeoutSeconds: 10
+            failureThreshold: 12          # 2 min: con sobrecarga, reiniciar Pods vivos empeora el colapso
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
           resources:
             requests: {cpu: 80m, memory: 48Mi}  # dimensionado:facturacion
@@ -277,6 +286,7 @@ spec:
     metadata:
       labels: {app: rastreo}
       annotations:                       # recursos del proxy de la malla (también cuentan en el nodo)
+        config.linkerd.io/skip-outbound-ports: "5432"     # la base está fuera de la malla y ya usa TLS verificado
         config.linkerd.io/proxy-cpu-request: 20m
         config.linkerd.io/proxy-memory-request: 20Mi
         config.linkerd.io/proxy-memory-limit: 128Mi
@@ -291,15 +301,14 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: rastreo
-          image: logiandes/servicios:pf2
+          image: logiandes/servicios:pf5
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "rastreo.app"]
           ports: [{containerPort: 8081, name: salud}, {containerPort: 9090, name: metricas}]
           env:
             - {name: SERVICIO, value: rastreo}
             - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.monitoreo.svc.cluster.local:4318"}
-            - {name: OTEL_TRACES_SAMPLER, value: parentbased_traceidratio}
-            - {name: OTEL_TRACES_SAMPLER_ARG, value: "1.0"}   # 1.0 = todas las trazas
+            - {name: MUESTREO_TRAZAS, value: "0.1"}   # 10 % de los pedidos; con la cabecera "X-Traza: completa", siempre
             - {name: RABBIT_HOSTS, value: rabbitmq}
             - {name: RABBIT_USER, value: rastreo}
             - name: RABBIT_PASS
@@ -323,8 +332,8 @@ spec:
           livenessProbe:                 # solo el proceso; no depende de BD, RabbitMQ ni Keycloak
             httpGet: {path: /salud/vida, port: salud}
             periodSeconds: 10
-            timeoutSeconds: 5
-            failureThreshold: 6
+            timeoutSeconds: 10
+            failureThreshold: 12          # 2 min: con sobrecarga, reiniciar Pods vivos empeora el colapso
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
           resources:
             requests: {cpu: 60m, memory: 48Mi}  # dimensionado:rastreo
@@ -360,6 +369,7 @@ spec:
     metadata:
       labels: {app: notificaciones}
       annotations:                       # recursos del proxy de la malla (también cuentan en el nodo)
+        config.linkerd.io/skip-outbound-ports: "5432"     # la base está fuera de la malla y ya usa TLS verificado
         config.linkerd.io/proxy-cpu-request: 20m
         config.linkerd.io/proxy-memory-request: 20Mi
         config.linkerd.io/proxy-memory-limit: 128Mi
@@ -374,15 +384,14 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: notificaciones
-          image: logiandes/servicios:pf2
+          image: logiandes/servicios:pf5
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "notificaciones.app"]
           ports: [{containerPort: 8081, name: salud}, {containerPort: 9090, name: metricas}]
           env:
             - {name: SERVICIO, value: notificaciones}
             - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.monitoreo.svc.cluster.local:4318"}
-            - {name: OTEL_TRACES_SAMPLER, value: parentbased_traceidratio}
-            - {name: OTEL_TRACES_SAMPLER_ARG, value: "1.0"}   # 1.0 = todas las trazas
+            - {name: MUESTREO_TRAZAS, value: "0.1"}   # 10 % de los pedidos; con la cabecera "X-Traza: completa", siempre
             - {name: RABBIT_HOSTS, value: rabbitmq}
             - {name: RABBIT_USER, value: notificaciones}
             - name: RABBIT_PASS
@@ -404,8 +413,8 @@ spec:
           livenessProbe:                 # solo el proceso; no depende de BD, RabbitMQ ni Keycloak
             httpGet: {path: /salud/vida, port: salud}
             periodSeconds: 10
-            timeoutSeconds: 5
-            failureThreshold: 6
+            timeoutSeconds: 10
+            failureThreshold: 12          # 2 min: con sobrecarga, reiniciar Pods vivos empeora el colapso
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
           resources:
             requests: {cpu: 30m, memory: 48Mi}  # dimensionado:notificaciones

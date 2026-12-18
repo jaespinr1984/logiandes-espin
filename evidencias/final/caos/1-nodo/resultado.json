@@ -1,0 +1,20 @@
+{
+ "solicitudes": 1845,
+ "con_error": 477,
+ "errores_antes_del_fallo": 46,
+ "rto_segundos": 178,
+ "p95_antes_ms": 6639,
+ "p95_primer_minuto_ms": 15001,
+ "p95_final_ms": 15001,
+ "tasa_de_error": 0.2585,
+ "confirmados_al_cliente": 1367,
+ "perdidos": 0,
+ "saga_sin_terminar": 0,
+ "entregas_confirmadas": 1173,
+ "facturas_emitidas": 1173,
+ "pedidos_con_factura_duplicada": 0,
+ "confirmados_sin_aviso": 0,
+ "primarios_min": 1,
+ "primarios_max": 1,
+ "cola_facturacion_max": 1386
+}

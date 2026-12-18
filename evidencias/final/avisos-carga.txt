@@ -1,0 +1,8 @@
+Receptor de avisos listo
+[TICKET] DISPARADA LatenciaAltaApi · Menos del 95 % de las solicitudes responde en 400 ms · inicio 2026-12-18T03:33:10 · guía https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#latenciaaltaapi
+[GUARDIA] DISPARADA PresupuestoConsumoRapido · La API consume su presupuesto de error 14 veces más rápido de lo permitido · inicio 2026-12-18T03:34:40 · guía https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#presupuestoconsumorapido
+[GUARDIA] RESUELTA PresupuestoConsumoRapido · La API consume su presupuesto de error 14 veces más rápido de lo permitido · inicio 2026-12-18T03:34:40 · guía https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#presupuestoconsumorapido
+[GUARDIA] DISPARADA PresupuestoConsumoMedio · La API consume su presupuesto de error 6 veces más rápido de lo permitido · inicio 2026-12-18T03:37:25 · guía https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#presupuestoconsumomedio
+[TICKET] RESUELTA LatenciaAltaApi · Menos del 95 % de las solicitudes responde en 400 ms · inicio 2026-12-18T03:33:10 · guía https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#latenciaaltaapi
+[TICKET] DISPARADA AvisosTardios · Más del 1 % de los avisos al cliente tarda más de 5 minutos · inicio 2026-12-18T03:55:55 · guía https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#avisostardios
+[TICKET] DISPARADA PresupuestoConsumoLento · Errores persistentes: el presupuesto del mes se agotaría · inicio 2026-12-18T04:02:25 · guía https://github.com/jaespinr1984/logiandes-espin/blob/main/observability/runbook.md#presupuestoconsumolento

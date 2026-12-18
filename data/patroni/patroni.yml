@@ -36,7 +36,12 @@ bootstrap:
         max_replication_slots: 10
         archive_mode: "on"
         archive_command: "pgbackrest --stanza=logiandes archive-push %p"
-        archive_timeout: 60
+        archive_timeout: 300          # RPO de pérdida total del sitio: 5 min (objetivo <= 15)
+        wal_compression: "on"
+        commit_delay: 1000              # agrupa los COMMIT simultáneos (hasta 1 ms) en una sola escritura a disco
+        commit_siblings: 5
+        checkpoint_timeout: 15min
+        max_wal_size: 2GB
         log_line_prefix: "%m [%p] "
   initdb:
     - encoding: UTF8

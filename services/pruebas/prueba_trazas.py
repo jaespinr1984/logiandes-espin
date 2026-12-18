@@ -1,5 +1,5 @@
 """Comprueba, sin RabbitMQ ni PostgreSQL, que una solicitud y su mensaje quedan en la MISMA traza.
-Uso: docker run --rm logiandes/servicios:pf2 python -m pruebas.prueba_trazas"""
+Uso: docker run --rm logiandes/servicios:pf5 python -m pruebas.prueba_trazas"""
 import contextlib
 import io
 import json
@@ -98,4 +98,13 @@ for e, u in (("201", "201"), ("403", ""), ("429", ""), ("502", "502, 502"), ("40
 v = exportador.SOLICITUDES
 assert v.labels("api", "POST", "403", "waf")._value.get() == 1 and v.labels("api", "POST", "403", "servicio")._value.get() == 1
 assert v.labels("api", "POST", "429", "limite")._value.get() == 1 and v.labels("api", "POST", "502", "servicio")._value.get() == 1
+# 5. Muestreo: la fracción 0 no registra nada salvo que se pida; y el resto de servicios hereda la decisión
+os.environ.update(OTEL_EXPORTER_OTLP_ENDPOINT="http://127.0.0.1:9", MUESTREO_TRAZAS="0")
+trace._TRACER_PROVIDER_SET_ONCE._done = False
+trazas.iniciar("pedidos")
+t2 = trazas._proveedor.get_tracer("x")
+no, si = t2.start_span("a", attributes={"logiandes.trazar": False}), t2.start_span("a", attributes={"logiandes.trazar": True})
+hijo = t2.start_span("b", context=trace.set_span_in_context(si))
+assert not no.is_recording() and si.is_recording() and hijo.is_recording()
+
 print("OK: HTTP -> outbox -> RabbitMQ -> consumidor en una sola traza; registros y métricas del borde correctos")

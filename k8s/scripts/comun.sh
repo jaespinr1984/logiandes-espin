@@ -7,6 +7,8 @@ NS=logiandes
 # programas de Windows (kubectl.exe, docker.exe) aunque MSYS_NO_PATHCONV esté activo.
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && (pwd -W 2>/dev/null || pwd))"
 SECRETOS="$RAIZ/.secretos"            # fuera de Git (.gitignore): contraseñas, claves y certificados
+# Si Docker Desktop no publica bien la API de Kubernetes, scripts/plataforma/api-local.sh crea esta configuración alternativa
+if [ -s "$SECRETOS/kubeconfig" ]; then export KUBECONFIG="$SECRETOS/kubeconfig"; fi
 # Por dónde se llega al borde. Lo decide esperar_borde y queda en .secretos/borde:
 #   127.0.0.1:443   el LoadBalancer que publica Docker Desktop
 #   127.0.0.1:8443  nuestro balanceador externo (scripts/plataforma/balanceador.sh), con los 3 nodos detrás

@@ -1,0 +1,17 @@
+[05:53:09] Restaurando desde MinIO hasta el punto 'verificacion-20261218055249'
+2026-12-18 05:53:10.242 P00   INFO: restore command begin 2.60.1: --exec-id=12-50ba7d53 --log-level-console=info --log-level-file=detail --pg1-path=/var/lib/postgresql/data/pgdata --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/logiandes --repo1-s3-bucket=pg-backups --repo1-s3-endpoint=s3.datos.logiandes.local --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-2 --repo1-s3-uri-style=path --repo1-storage-ca-file=/certs-almacen/ca.crt --repo1-storage-port=9000 --repo1-storage-verify-tls --repo1-type=s3 --spool-path=/var/spool/pgbackrest --stanza=logiandes --target=verificacion-20261218055249 --target-action=promote --type=name
+2026-12-18 05:53:11.465 P00   INFO: repo1: restore backup set 20261218-030809F, recovery will start at 2026-12-18 03:08:09
+2026-12-18 05:54:40.577 P00   INFO: write updated /var/lib/postgresql/data/pgdata/postgresql.auto.conf
+2026-12-18 05:54:40.837 P00   INFO: restore global/pg_control (performed last to ensure aborted restores cannot be started)
+2026-12-18 05:54:40.841 P00   INFO: restore size = 37.9MB, file total = 1680
+2026-12-18 05:54:40.848 P00   INFO: restore command end: completed successfully (90641ms)
+[05:54:41] Archivos restaurados; aplicando WAL
+waiting for server to start....... done
+server started
+[05:55:03] Base restaurada y promovida
+2026-12-18 05:54:58.910 UTC [31] LOG:  recovery stopping at restore point "verificacion-20261218055249", time 2026-12-18 05:52:56.264758+00
+2026-12-18 05:54:59.661 UTC [31] LOG:  selected new timeline ID: 3
+2026-12-18 05:54:59.796 UTC [31] LOG:  archive recovery complete
+HUELLA facturas 11098 a0f4232d751b617a246adbe88fbebdb9
+HUELLA notificaciones 11668 3e65a2dc68a93c7348584a5610c8e8bf
+HUELLA pedidos 11668 1fca2a0e924cffda77c36d9c4a79b8f0

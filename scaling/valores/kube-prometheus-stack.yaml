@@ -1,6 +1,25 @@
 # Prometheus + Grafana recortados para un clúster de laboratorio (un nodo, ~7 GB).
 fullnameOverride: kps                      # servicio: kps-prometheus.monitoreo:9090
-alertmanager:                              # proyecto final: agrupa y silencia las alertas de observability/alertas.yaml
+alertmanager:                              # proyecto final: agrupa, inhibe y enruta las alertas de observability/alertas.yaml
+  config:
+    route:
+      receiver: ticket
+      group_by: [alertname]
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 4h
+      routes:
+        - {matchers: ['severity="page"'], receiver: guardia}
+    inhibit_rules:                         # una causa, un aviso: si no hay base, no avisar además de sus consecuencias
+      - source_matchers: ['alertname=~"BaseSinPrimario|BaseConDosPrimarios"']
+        target_matchers: ['alertname=~"Presupuesto.*|LatenciaAltaApi|ColaAtascada"']
+        equal: [servicio]
+      - source_matchers: ['alertname="PresupuestoConsumoRapido"']
+        target_matchers: ['alertname=~"PresupuestoConsumoMedio|PresupuestoConsumoLento"']
+        equal: [servicio]
+    receivers:
+      - {name: guardia, webhook_configs: [{url: "http://guardia.monitoreo.svc.cluster.local:8088/guardia", send_resolved: true}]}
+      - {name: ticket, webhook_configs: [{url: "http://guardia.monitoreo.svc.cluster.local:8088/ticket", send_resolved: true}]}
   alertmanagerSpec:
     resources:
       requests: {cpu: 10m, memory: 32Mi}
@@ -15,7 +34,7 @@ kubeControllerManager: {enabled: false}
 kubeProxy: {enabled: false}
 prometheus:
   prometheusSpec:
-    scrapeInterval: 5s                     # la rúbrica pide muestras cada 15 s o menos
+    scrapeInterval: 15s                    # servicios, borde, colas y base: 5 s (en sus monitores)
     evaluationInterval: 15s
     retention: 30d                         # ventana del SLO
     retentionSize: 4GB
@@ -37,6 +56,10 @@ prometheusOperator:
     requests: {cpu: 20m, memory: 64Mi}
     limits: {memory: 256Mi}
 grafana:
+  grafana.ini:
+    analytics: {reporting_enabled: false, check_for_updates: false, check_for_plugin_updates: false}
+    plugins: {preinstall_disabled: true}
+    unified_alerting: {enabled: false}             # las alertas las evalúa Prometheus
   service: {type: NodePort, nodePort: 30300}      # http://127.0.0.1:3000 por el balanceador externo
   additionalDataSources:
     - name: Loki
@@ -63,4 +86,4 @@ grafana:
   admin: {existingSecret: grafana-admin, userKey: usuario, passwordKey: clave}   # lo crea 01-instalar.sh
   resources:
     requests: {cpu: 50m, memory: 128Mi}
-    limits: {memory: 512Mi}
+    limits: {memory: 1Gi}                  # con 512Mi trabajaba al límite y releía del disco sin parar

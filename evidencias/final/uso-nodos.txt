@@ -1,0 +1,4 @@
+NAME                    CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+desktop-control-plane   1019m        12%      2474Mi          24%         
+desktop-worker          3904m        48%      1947Mi          19%         
+desktop-worker2         619m         7%       2094Mi          21%         

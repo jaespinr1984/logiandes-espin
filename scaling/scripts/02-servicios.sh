@@ -3,8 +3,8 @@
 # Uso: ./scaling/scripts/02-servicios.sh
 set -euo pipefail
 . "$(dirname "$0")/comun.sh"
-paso "1/3 Imagen logiandes/servicios:pf2"
-docker build -t logiandes/servicios:pf2 "$RAIZ/services"
+paso "1/3 Imagen logiandes/servicios:pf5"
+docker build -t logiandes/servicios:pf5 "$RAIZ/services"
 paso "2/3 Políticas de la malla"
 kubectl apply -f "$RAIZ/k8s/base/60-politicas-malla.yaml" >/dev/null
 paso "RabbitMQ (reinicio nodo a nodo solo si cambió: 2-4 min)"

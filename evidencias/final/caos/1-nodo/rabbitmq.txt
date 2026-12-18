@@ -1,0 +1,13 @@
+Running Nodes
+
+rabbit@rabbitmq-0.rabbitmq-headless.logiandes.svc.cluster.local
+rabbit@rabbitmq-1.rabbitmq-headless.logiandes.svc.cluster.local
+rabbit@rabbitmq-2.rabbitmq-headless.logiandes.svc.cluster.local
+
+--
+Network Partitions
+
+Node rabbit@rabbitmq-1.rabbitmq-headless.logiandes.svc.cluster.local cannot communicate with rabbit@rabbitmq-0.rabbitmq-headless.logiandes.svc.cluster.local, rabbit@rabbitmq-2.rabbitmq-headless.logiandes.svc.cluster.local
+Node rabbit@rabbitmq-2.rabbitmq-headless.logiandes.svc.cluster.local cannot communicate with rabbit@rabbitmq-1.rabbitmq-headless.logiandes.svc.cluster.local
+
+Listeners

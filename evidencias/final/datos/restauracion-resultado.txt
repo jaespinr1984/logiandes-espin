@@ -1,0 +1,11 @@
+Punto de restauración: verificacion-20261218055249   (datos creados hasta 2026-12-18 05:52:42.732471+00)
+Primario:
+  facturas 11098 a0f4232d751b617a246adbe88fbebdb9
+  notificaciones 11668 3e65a2dc68a93c7348584a5610c8e8bf
+  pedidos 11668 1fca2a0e924cffda77c36d9c4a79b8f0
+Restaurado:
+  facturas 11098 a0f4232d751b617a246adbe88fbebdb9
+  notificaciones 11668 3e65a2dc68a93c7348584a5610c8e8bf
+  pedidos 11668 1fca2a0e924cffda77c36d9c4a79b8f0
+Duración de la restauración: 126 s
+Verificación: OK, los datos coinciden

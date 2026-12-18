@@ -5,6 +5,7 @@
   logiandes_bd_transaccion_segundos      duración de las transacciones (presupuesto de latencia de los datos).
   logiandes_mensajes_total               mensajes tratados por los consumidores, según el resultado.
 """
+import datetime
 import os
 import time
 
@@ -20,6 +21,19 @@ BD = Histogram(
     ["operacion"], buckets=(.002, .005, .01, .025, .05, .1, .2, .4, 1, 5),
 )
 MENSAJES = Counter("logiandes_mensajes_total", "Mensajes tratados por el consumidor", ["resultado"])
+
+
+RECHAZADAS = Counter("logiandes_solicitudes_rechazadas_total", "Solicitudes rechazadas con 503 por saturación")
+EDAD = Histogram(
+    "logiandes_mensaje_edad_segundos", "Tiempo desde que ocurrió el evento hasta que quedó tratado",
+    buckets=(.1, .25, .5, 1, 2, 5, 10, 30, 60, 300, 900),
+)
+
+
+def observar_edad(ocurrido_en):
+    if ocurrido_en:
+        t = datetime.datetime.fromisoformat(ocurrido_en)
+        EDAD.observe(max(0.0, (datetime.datetime.now(datetime.timezone.utc) - t).total_seconds()))
 
 
 def iniciar_metricas():

@@ -1,0 +1,15 @@
+{
+  "modo": "pf-final",
+  "synchronous_standby_names": "ANY 1 (\"pg-2\")",
+  "ultimo_ack": 1801,
+  "presentes_en_nuevo_primario": 1801,
+  "escrituras_confirmadas_perdidas": 0,
+  "ids_perdidos": [],
+  "rto_segundos": 38.7,
+  "latencia_p50_ms": 16.87,
+  "latencia_p95_ms": 72.29,
+  "intentos_fallidos_durante_caida": 113,
+  "reintentos_duplicados": 0,
+  "nuevo_primario": "10.0.21.11/32"
+}
+Grafica guardada en evidencias/grafica-pf-final.png

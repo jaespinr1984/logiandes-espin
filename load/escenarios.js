@@ -17,6 +17,8 @@ const ETAPAS = {
   pico:      [{ target: BASE, duration: '1m' }, { target: BASE, duration: '4m' },
               { target: 6 * BASE, duration: '10s' }, { target: 6 * BASE, duration: '3m' },
               { target: BASE, duration: '10s' }, { target: BASE, duration: '6m' }],
+  // carga media constante durante DURACION (experimentos de chaos/)
+  constante: [{ target: BASE, duration: '15s' }, { target: BASE, duration: __ENV.DURACION || '5m' }],
   // carga constante de 2x durante 22 min
   sostenida: [{ target: 2 * BASE, duration: '1m' }, { target: 2 * BASE, duration: '22m' }, { target: 0, duration: '30s' }],
 };
@@ -65,4 +67,6 @@ export default function (datos) {
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${datos.token}` }, timeout: '15s',
   });
   check(r, { creado: (x) => x.status === 201 });
+  // Identificador de cada pedido CONFIRMADO al cliente: después se comprueba que ninguno se haya perdido
+  if (__ENV.ACK && r.status === 201) console.log(`ACK ${r.json('pedido_id')}`);
 }

@@ -11,6 +11,7 @@ Tarea 6: con AUTH_REQUERIDA=true cada endpoint exige un JWT de Keycloak válido 
 Las rutas sin /api (de la Tarea 5) siguen funcionando para docker-compose.
 """
 import logging
+import os
 import threading
 import uuid
 
@@ -24,6 +25,9 @@ log = logging.getLogger("pedidos")
 app = Flask(__name__)
 metricas.instrumentar_flask(app)
 trazas.instrumentar_flask(app)
+# Con sobrecarga, una solicitud espera como mucho esto por una conexión; después recibe 503 y puede reintentar. Sin este
+# tope el servicio seguía trabajando para clientes que ya se habían ido y la API entera se bloqueaba (prueba del 17/12).
+ESPERA_MAXIMA = float(os.environ.get("ESPERA_MAXIMA", "1.5"))
 CAMPOS = ("cliente", "origen", "destino", "peso_kg", "valor")
 OPCIONALES = ("direccion_entrega", "observaciones")
 ESCRITURA = ("cliente-corporativo", "despachador")
@@ -39,6 +43,12 @@ def bd_no_disponible(e):
     return jsonify(error="servicio no disponible temporalmente"), 503, {"Retry-After": "5"}
 
 
+@app.errorhandler(bd.Saturado)
+def saturado(_e):
+    metricas.RECHAZADAS.inc()
+    return jsonify(error="servicio saturado, reintente"), 503, {"Retry-After": "2"}
+
+
 @app.post("/pedidos")
 @app.post("/api/pedidos")
 @requiere_rol(*ESCRITURA)
@@ -50,7 +60,7 @@ def crear_pedido():
 
     pedido_id = str(uuid.uuid4())
     trazas.trace.get_current_span().set_attribute("logiandes.pedido_id", pedido_id)
-    with bd.transaccion() as cur:                                   # T1: crear pedido
+    with bd.transaccion(espera=ESPERA_MAXIMA) as cur:                                   # T1: crear pedido
         cur.execute(
             "INSERT INTO pedidos.pedidos (pedido_id, cliente, origen, destino, peso_kg, valor, estado, "
             "direccion_entrega, observaciones) VALUES (%s, %s, %s, %s, %s, %s, 'PENDIENTE', %s, %s)",
@@ -65,7 +75,7 @@ def crear_pedido():
 @app.get("/api/pedidos")
 @requiere_rol(*LECTURA)
 def listar_pedidos():
-    with bd.transaccion() as cur:
+    with bd.transaccion(espera=ESPERA_MAXIMA) as cur:
         cur.execute("SELECT pedido_id, cliente, destino, estado FROM pedidos.pedidos "
                     "ORDER BY creado_en DESC LIMIT 20")
         filas = cur.fetchall()
@@ -80,7 +90,7 @@ def ver_pedido(pedido_id):
         uuid.UUID(pedido_id)
     except ValueError:
         return jsonify(error="pedido_id inválido"), 400
-    with bd.transaccion() as cur:
+    with bd.transaccion(espera=ESPERA_MAXIMA) as cur:
         cur.execute("SELECT estado, motivo FROM pedidos.pedidos WHERE pedido_id = %s", (pedido_id,))
         fila = cur.fetchone()
     if not fila:
